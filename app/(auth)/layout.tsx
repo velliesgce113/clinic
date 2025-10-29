@@ -1,7 +1,19 @@
 import Image from "next/image";
 import React from "react";
+import { getRole } from '@/utils/roles';
+import { auth } from '@clerk/nextjs/server';
+import { redirect } from 'next/navigation';
+import { checkAndAddNewUser } from '../actions/general-actions';
 
 const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
+   const { userId } = await auth();
+    const userRole = await getRole();
+  
+    if (userId && userRole) {
+      checkAndAddNewUser();
+  
+      redirect(`/${userRole}`);
+    }
   return (
     <div className="w-full h-screen flex items-center justify-center">
       <div className="w-1/2 h-full flex items-center justify-center">
