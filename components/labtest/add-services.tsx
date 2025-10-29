@@ -43,7 +43,6 @@ type DataType = {
   id?: number;
 };
 export const AddServiceDialog = ({ type = "create", data, id }: DataType) => {
-  console.log(data);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const form = useForm<z.infer<typeof ServicesSchema>>({

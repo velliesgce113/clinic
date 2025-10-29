@@ -41,7 +41,6 @@ export const getNotification = async () => {
       orderBy: { created_at: "desc" },
     });
 
-    console.log(data);
 
     return {
       data,

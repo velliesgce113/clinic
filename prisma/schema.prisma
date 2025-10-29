@@ -20,6 +20,7 @@ enum Role {
   CASHIER
   PHARMACY
   ACCOUNT
+  RECEPTION
 }
 
 enum Status {

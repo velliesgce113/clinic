@@ -1,7 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { getRole } from '@/utils/roles';
 import {
   Bell,
   ClipboardPlus,
@@ -18,6 +16,7 @@ import {
   UserRound,
   Users,
   UsersRound,
+  Airplay,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -32,6 +31,7 @@ const ACCESS_LEVELS_ALL = [
   'patient',
   'pharmacy',
   'account',
+  'reception',
 ];
 
 const STAFF_ONLY = [
@@ -41,6 +41,7 @@ const STAFF_ONLY = [
   'laboratory',
   'pharmacy',
   'account',
+  'reception',
 ];
 
 const SidebarIcon = ({ Icon }: { Icon: LucideIcon }) => {
@@ -51,10 +52,10 @@ export const LogoLink = () => (
   <div className="flex items-center justify-center lg:justify-start gap-2">
     <Link href="/" className="flex items-center gap-2">
       <div className="p-1.5 rounded-md bg-blue-600 text-white">
-        <SquareActivity size={22} />
+        <Airplay size={22} />
       </div>
       <span className="hidden lg:flex text-base 2xl:text-xl font-bold">
-        Kinda HMS
+        Clinic HMS
       </span>
     </Link>
   </div>
@@ -112,7 +113,7 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Appointments',
           href: '/record/appointments',
-          access: ['admin', 'doctor', 'nurse'],
+          access: ['admin', 'doctor', 'nurse', 'reception'],
           icon: ListOrdered,
         },
         {

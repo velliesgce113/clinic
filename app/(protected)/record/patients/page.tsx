@@ -83,6 +83,7 @@ const ManagePatient = async (props: SearchParamsProps) => {
 
   const isAdmin = await checkRole("ADMIN");
   const isNurse = await checkRole("NURSE");
+  const isReception = await checkRole("RECEPTION");
 
   const renderRow = (item: PatientProps) => {
     const lastVisit = item?.appointments[0]
@@ -158,7 +159,7 @@ const ManagePatient = async (props: SearchParamsProps) => {
         <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
           <SearchInput />
 
-          {(isAdmin || isNurse) && <PatientForm />}
+          {(isAdmin || isNurse || isReception) && <PatientForm />}
         </div>
       </div>
 

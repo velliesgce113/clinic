@@ -22,10 +22,11 @@ import { Button } from "../ui/button";
 import { Form } from "../ui/form";
 
 const TYPES = [
-  { label: "Nurse", value: "NURSE" },
-  { label: "Laboratory", value: "LABORATORY" },
-  { label: "Pharmacy", value: "PHARMACY" },
-  { label: "Account", value: "ACCOUNT" },
+  { label: 'Nurse', value: 'NURSE' },
+  { label: 'Laboratory', value: 'LABORATORY' },
+  { label: 'Pharmacy', value: 'PHARMACY' },
+  { label: 'Account', value: 'ACCOUNT' },
+  { label: 'Reception', value: 'RECEPTION' },
 ];
 
 export const StaffForm = () => {
