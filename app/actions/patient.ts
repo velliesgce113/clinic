@@ -78,7 +78,7 @@ export async function createNewPatient(data: any) {
       data: {
         title: "Welcome on board",
         message: `You are welcome to the Healthcare Management System Dr ${validatedData.first_name}  ${validatedData.last_name}.`,
-        user_id: "patient_id",
+        user_id: patient_id,
       },
     });
 
@@ -103,12 +103,12 @@ export async function updatePatient(data: any, pid: string) {
     }
 
     const validatedData = validateData.data;
-    const client = await clerkClient();
+    // const client = await clerkClient();
 
-    await client.users.updateUser(pid, {
-      firstName: validatedData.first_name,
-      lastName: validatedData.last_name,
-    });
+    // await client.users.updateUser(pid, {
+    //   firstName: validatedData.first_name,
+    //   lastName: validatedData.last_name,
+    // });
 
     await db.patient.update({
       data: {
