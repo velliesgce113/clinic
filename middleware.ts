@@ -28,7 +28,6 @@ export default clerkMiddleware(async (auth, req) => {
     return NextResponse.redirect(new URL('/sign-in', url.origin));
   }
 
-
   // Continue if the user is authorized
   return NextResponse.next();
 });
