@@ -11,11 +11,8 @@ export default clerkMiddleware(async (auth, req) => {
   const { userId, sessionClaims } = await auth();
   const url = new URL(req.url);
 
-  // Redirect root ("/") to sign-in for everyone
- 
   const userRole = (sessionClaims?.metadata as { role?: string })?.role;
 
-  console.log(userRole);
   const role = userId && userRole ? userRole : userId ? 'patient' : 'sign-in';
 
   const matchingRoute = matchers.find(({ matcher }) => matcher(req));
