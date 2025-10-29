@@ -7,7 +7,7 @@ import { PatientFormSchema } from "@/lib/schema";
 import { generateRandomColor } from "@/utils";
 import { isAuthenticatedUser } from "@/utils/is-authenticated";
 
-export async function createNewPatient(data: any, pid: string) {
+export async function createNewPatient(data: any) {
   try {
     await isAuthenticatedUser();
 
@@ -22,27 +22,27 @@ export async function createNewPatient(data: any, pid: string) {
     }
 
     const validatedData = validateData.data;
-    let patient_id = pid;
+    let patient_id = crypto.randomUUID();
 
-    const client = await clerkClient();
+    // const client = await clerkClient();
 
-    if (pid === "new-patient") {
-      const password = validatedData.last_name + "@" + validatedData.phone;
+    // if (pid === "new-patient") {
+    //   const password = validatedData.last_name + "@" + validatedData.phone;
 
-      const user = await client.users.createUser({
-        emailAddress: [validatedData.email],
-        password: password,
-        firstName: validatedData.first_name,
-        lastName: validatedData.last_name,
-        publicMetadata: { role: "patient" },
-      });
+    //   // const user = await client.users.createUser({
+    //   //   emailAddress: [validatedData.email],
+    //   //   password: password,
+    //   //   firstName: validatedData.first_name,
+    //   //   lastName: validatedData.last_name,
+    //   //   publicMetadata: { role: "patient" },
+    //   // });
 
-      patient_id = user.id;
-    } else {
-      await client.users.updateUser(pid, {
-        publicMetadata: { role: "patient" },
-      });
-    }
+      // patient_id = user.id;
+    // } else {
+    //   // await client.users.updateUser(pid, {
+    //   //   publicMetadata: { role: "patient" },
+    //   // });
+    // }
     const colorCode = generateRandomColor();
 
     await db.patient.create({
@@ -78,7 +78,7 @@ export async function createNewPatient(data: any, pid: string) {
       data: {
         title: "Welcome on board",
         message: `You are welcome to the Healthcare Management System Dr ${validatedData.first_name}  ${validatedData.last_name}.`,
-        user_id: patient_id,
+        user_id: "patient_id",
       },
     });
 

@@ -102,7 +102,7 @@ const Security = () => {
             Our Security Commitment
           </h2>
           <p className="text-gray-600 mb-8">
-            At Kinda HMS, we take security seriously. Our platform is built with
+            At Clinic HMS, we take security seriously. Our platform is built with
             multiple layers of security to ensure your hospital's data remains
             protected. We regularly update our security measures to stay ahead
             of potential threats and maintain compliance with industry

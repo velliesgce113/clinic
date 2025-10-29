@@ -1,19 +1,18 @@
-import Image from "next/image";
-import React from "react";
+import Image from 'next/image';
+import React from 'react';
 import { getRole } from '@/utils/roles';
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 import { checkAndAddNewUser } from '../actions/general-actions';
 
 const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
-   const { userId } = await auth();
-    const userRole = await getRole();
-  
-    if (userId && userRole) {
-      checkAndAddNewUser();
-  
-      redirect(`/${userRole}`);
-    }
+  const { userId } = await auth();
+  const userRole = await getRole();
+
+  if (userId && userRole) {
+    checkAndAddNewUser();
+    redirect(`/${userRole}`);
+  }
   return (
     <div className="w-full h-screen flex items-center justify-center">
       <div className="w-1/2 h-full flex items-center justify-center">
@@ -29,9 +28,9 @@ const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
         />
         <div className="absolute top-0 left-0 w-full h-full bg-black bg-opacity-40 z-10 flex flex-col items-center justify-center">
           <h1 className="text-3xl 2xl:text-5xl font-bold text-white">
-            Kinda HMS
+            Clinic HMS
           </h1>
-          <p className="text-blue-600 text-base 2xl:text-lg">You're welcome</p>
+          <p className="text-white text-base 2xl:text-lg">You're welcome</p>
         </div>
       </div>
     </div>

@@ -50,7 +50,7 @@ export const LogoLink = () => (
         <SquareActivity size={22} />
       </div>
       <span className="hidden lg:flex text-base 2xl:text-xl font-bold">
-        Kinda HMS
+        Clinic HMS
       </span>
     </Link>
   </div>

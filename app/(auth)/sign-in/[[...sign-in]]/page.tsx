@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { SignIn, useUser } from "@clerk/nextjs";
-import { dark } from "@clerk/themes";
-import { useTheme } from "next-themes";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { SignIn, useUser } from '@clerk/nextjs';
+import { dark } from '@clerk/themes';
+import { useTheme } from 'next-themes';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export default function SignInPage() {
   const { user } = useUser();
   const { theme } = useTheme();
-  console.log("THEME ======", theme);
+  console.log('THEME ======', theme);
   const router = useRouter();
 
   useEffect(() => {
@@ -23,10 +23,13 @@ export default function SignInPage() {
   return (
     <SignIn
       appearance={{
-        baseTheme: theme === "dark" ? dark : undefined,
+        baseTheme: theme === 'dark' ? dark : undefined,
         elements: {
-          formButtonPrimary: "py-2.5",
-          formFieldInput: "py-3",
+          formButtonPrimary: 'py-2.5',
+          formFieldInput: 'py-3',
+          footerAction: {
+            display: 'none', // Hides the “Don’t have an account? Sign up” section
+          },
         },
       }}
     />

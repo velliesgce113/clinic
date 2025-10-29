@@ -1,45 +1,45 @@
-"use client";
+'use client';
 
-import { useUser } from "@clerk/nextjs";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { SubmitHandler, useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { z } from "zod";
+import { useUser } from '@clerk/nextjs';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
 
-import { createNewPatient, updatePatient } from "@/app/actions/patient";
-import { PatientFormSchema } from "@/lib/schema";
-import { GENDER, MARITAL_STATUS, RELATION } from "@/utils";
-import { Doctor, Patient } from "@prisma/client";
-import { CustomInput } from "../custom-inputs";
-import { ImageUploader } from "../image-uploader";
-import { ProfileImage } from "../profile-image";
-import { Button } from "../ui/button";
+import { createNewPatient, updatePatient } from '@/app/actions/patient';
+import { PatientFormSchema } from '@/lib/schema';
+import { GENDER, MARITAL_STATUS, RELATION } from '@/utils';
+import { Doctor, Patient } from '@prisma/client';
+import { CustomInput } from '../custom-inputs';
+import { ImageUploader } from '../image-uploader';
+import { ProfileImage } from '../profile-image';
+import { Button } from '../ui/button';
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "../ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel } from "../ui/form";
+} from '../ui/card';
+import { Form, FormControl, FormField, FormItem, FormLabel } from '../ui/form';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from '../ui/select';
 
 interface DataProps {
   data?: Patient;
-  type: "create" | "update";
+  type: 'create' | 'update';
   physiciansData: Doctor[];
 }
 
-type M_STATUS = "married" | "single" | "divorced" | "widowed" | "separated";
-type RELATION_TYPE = "mother" | "father" | "husband" | "wife" | "other";
+type M_STATUS = 'married' | 'single' | 'divorced' | 'widowed' | 'separated';
+type RELATION_TYPE = 'mother' | 'father' | 'husband' | 'wife' | 'other';
 
 export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
   const { user } = useUser();
@@ -48,10 +48,10 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
   const [imgURL, setImgURL] = useState<any>();
 
   const userData = {
-    first_name: user?.firstName! || "",
-    last_name: user?.lastName! || "",
-    email: user?.emailAddresses[0].emailAddress || "",
-    phone: user?.phoneNumbers.toString() || "",
+    first_name: user?.firstName! || '',
+    last_name: user?.lastName! || '',
+    email: user?.emailAddresses[0].emailAddress || '',
+    phone: user?.phoneNumbers.toString() || '',
   };
 
   const userId = user?.id;
@@ -60,53 +60,50 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
     resolver: zodResolver(PatientFormSchema),
     defaultValues: {
       ...userData,
-      date_of_birth: new Date().toISOString().split("T")[0],
-      gender: "MALE",
-      marital_status: "single" as M_STATUS,
-      address: "",
-      emergency_contact_name: "",
-      emergency_contact_number: "",
-      relation: "mother" as RELATION_TYPE,
-      blood_group: "",
-      allergies: "",
-      medical_conditions: "",
-      medical_history: "",
-      insurance_provider: "",
-      insurance_number: "",
-      primaryPhysician: "",
+      date_of_birth: new Date().toISOString().split('T')[0],
+      gender: 'MALE',
+      marital_status: 'single' as M_STATUS,
+      address: '',
+      emergency_contact_name: '',
+      emergency_contact_number: '',
+      relation: 'mother' as RELATION_TYPE,
+      blood_group: '',
+      allergies: '',
+      medical_conditions: '',
+      medical_history: '',
+      insurance_provider: '',
+      insurance_number: '',
+      primaryPhysician: '',
     },
   });
 
   const onSubmit: SubmitHandler<z.infer<typeof PatientFormSchema>> = async (
-    values
+    values,
   ) => {
     setLoading(true);
     const res =
-      type === "create"
-        ? await createNewPatient(
-            { ...values, img: imgURL?.secure_url || "" },
-            userId!
-          )
+      type === 'create'
+        ? await createNewPatient({ ...values, img: imgURL?.secure_url || '' })
         : await updatePatient(
-            { ...values, img: imgURL?.secure_url || "" },
-            userId!
+            { ...values, img: imgURL?.secure_url || '' },
+            userId!,
           );
 
     setLoading(false);
     if (res?.success) {
       toast.success(res?.msg);
       form.reset();
-      router.push("/");
+      router.push('/');
     } else {
       console.log(res);
-      toast.error("Failed to register, Try again.");
+      toast.error('Failed to register, Try again.');
     }
   };
 
   useEffect(() => {
-    if (type === "create") {
+    if (type === 'create') {
       userData && form.reset({ ...userData });
-    } else if (type === "update") {
+    } else if (type === 'update') {
       data &&
         form.reset({
           first_name: data.first_name,
@@ -115,7 +112,7 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
           phone: data.phone,
           date_of_birth: new Date(data.date_of_birth)
             .toISOString()
-            .split("T")[0],
+            .split('T')[0],
           gender: data.gender,
           marital_status: data.marital_status as M_STATUS,
           address: data.address,
@@ -123,11 +120,11 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
           emergency_contact_number: data.emergency_contact_number,
           relation: data.relation as RELATION_TYPE,
           blood_group: data?.blood_group!,
-          allergies: data?.allergies! || "",
-          medical_conditions: data?.medical_conditions! || "",
-          medical_history: data?.medical_history! || "",
-          insurance_number: data.insurance_number! || "",
-          insurance_provider: data.insurance_provider! || "",
+          allergies: data?.allergies! || '',
+          medical_conditions: data?.medical_conditions! || '',
+          medical_history: data?.medical_history! || '',
+          insurance_number: data.insurance_number! || '',
+          insurance_provider: data.insurance_provider! || '',
           medical_consent: data.medical_consent,
           privacy_consent: data.privacy_consent,
           service_consent: data.service_consent,
@@ -287,7 +284,7 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
                   name="insurance_provider"
                   placeholder="Insurance provider"
                   label="Insurance provider"
-                />{" "}
+                />{' '}
                 <CustomInput
                   type="input"
                   control={form.control}
@@ -343,7 +340,7 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
               />
             </div>
 
-            {type !== "update" && (
+            {type !== 'update' && (
               <div className="">
                 <h3 className="text-lg font-semibold mb-2">Consent</h3>
 
@@ -394,7 +391,7 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
               type="submit"
               className="w-full md:w-fit px-6"
             >
-              {type === "create" ? "Submit" : "Update"}
+              {type === 'create' ? 'Submit' : 'Update'}
             </Button>
           </form>
         </Form>

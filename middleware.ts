@@ -21,7 +21,7 @@ export default clerkMiddleware(async (auth, req) => {
     // Redirect unauthorized roles to their respective default pages
     return NextResponse.redirect(new URL(`/${role}`, url.origin));
   } 
-  else if (url.pathname === '/') {
+  else if (url.pathname === '/' || url.pathname.startsWith('/sign-up')) {
     return NextResponse.redirect(new URL('/sign-in', url.origin));
   }
 

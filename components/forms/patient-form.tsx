@@ -96,7 +96,7 @@ export const PatientForm = () => {
   ) => {
     try {
       setIsLoading(true);
-      const resp = await createNewPatient(values, "new-patient");
+      const resp = await createNewPatient(values);
 
       if (resp.success) {
         toast.success(resp.msg);

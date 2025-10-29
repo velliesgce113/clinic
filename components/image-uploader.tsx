@@ -13,7 +13,7 @@ interface UploaderProps {
 export const ImageUploader = ({ imgURL, setImgURL }: UploaderProps) => {
   return (
     <CldUploadWidget
-      uploadPreset="kinda-hms"
+      uploadPreset="clinic-hms"
       onSuccess={(res, { widget }) => {
         setImgURL(res.info);
         widget.close();

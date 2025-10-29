@@ -35,7 +35,7 @@ const HomePage = async () => {
               <h1 className="text-4xl md:text-5xl font-bold text-center">
                 Welcome to <br />
                 <span className="text-blue-700 text-5xl md:text-6xl">
-                  Kinda HMS
+                  Clinic HMS
                 </span>
               </h1>
             </div>
