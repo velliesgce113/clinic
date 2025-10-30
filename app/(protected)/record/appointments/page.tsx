@@ -44,14 +44,6 @@ export default async function AppointmentListPage(props: SearchParamsProps) {
       role: userRole,
     });
 
-  // const { data, totalPages, totalRecord, currentPage }: any =
-  //   await getPatientAppointments({
-  //     page,
-  //     search: searchQuery,
-  //     id: queryId!,
-  //     role: userRole,
-  //   });
-
   return (
     <>
       {userRole === 'doctor' ? (
