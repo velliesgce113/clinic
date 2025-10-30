@@ -17,6 +17,7 @@ import {
   Users,
   UsersRound,
   Airplay,
+  Stethoscope,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -115,6 +116,12 @@ export const Sidebar = (userRole: any) => {
           href: '/record/appointments',
           access: ['admin', 'doctor', 'nurse', 'reception'],
           icon: ListOrdered,
+        },
+        {
+          name: 'Encounter',
+          href: '/record/encounters',
+          access: ['reception', 'doctor'],
+          icon: Stethoscope,
         },
         {
           name: 'Prescriptions',

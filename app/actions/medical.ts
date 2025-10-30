@@ -1,24 +1,24 @@
-"use server";
+'use server';
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from 'next/cache';
 
-import db from "@/lib/db";
+import db from '@/lib/db';
 import {
   DiagnosisSchema,
   LabRequestSchema,
   LabResultSchema,
   PatientBillSchema,
   PaymentSchema,
-} from "@/lib/schema";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { checkRole } from "@/utils/roles";
+} from '@/lib/schema';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
+import { checkRole } from '@/utils/roles';
 
 export async function addNewDiagnosis(data: any) {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "DOCTOR") {
-      throw new Error("Unauthorized user");
+    if (session.role !== 'DOCTOR') {
+      throw new Error('Unauthorized user');
     }
 
     const isValidData = DiagnosisSchema.safeParse(data);
@@ -52,7 +52,7 @@ export async function addNewDiagnosis(data: any) {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, msg: "Internal Server Error" };
+    return { success: false, msg: 'Internal Server Error' };
   }
 }
 
@@ -125,7 +125,7 @@ export async function addNewBill(data: any) {
     };
   } catch (error: any) {
     console.error(`Error in addNewBill: ${error.message || error}`);
-    return { success: false, msg: "Internal Server Error" };
+    return { success: false, msg: 'Internal Server Error' };
   }
 }
 
@@ -152,10 +152,21 @@ export async function generateBill(data: any) {
 
     await db.appointment.update({
       data: {
-        status: "COMPLETED",
+        status: 'COMPLETED',
       },
       where: { id: res.appointment_id },
     });
+
+    // ✅ When appointment is COMPLETED → mark encounter as COMPLETED
+    await db.queueToken.updateMany({
+      where: {
+        appointment_id: res.appointment_id,
+      },
+      data: {
+        status: 'COMPLETED',
+      },
+    });
+
     return {
       success: true,
       error: false,
@@ -163,7 +174,7 @@ export async function generateBill(data: any) {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, msg: "Internal Server Error" };
+    return { success: false, msg: 'Internal Server Error' };
   }
 }
 
@@ -205,7 +216,7 @@ export async function addLabRequest(data: any) {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, msg: "Internal Server Error" };
+    return { success: false, msg: 'Internal Server Error' };
   }
 }
 
@@ -213,17 +224,17 @@ export async function addLabResult(data: any) {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "LABORATORY") {
-      throw new Error("Unauthorized");
+    if (session.role !== 'LABORATORY') {
+      throw new Error('Unauthorized');
     }
 
-    const isLabTech = checkRole("LABORATORY");
+    const isLabTech = checkRole('LABORATORY');
 
     if (!isLabTech) {
       return {
         success: false,
         error: true,
-        message: "Only laboratory technicians can add lab results",
+        message: 'Only laboratory technicians can add lab results',
       };
     }
     const isValidData = LabResultSchema.safeParse(data);
@@ -232,7 +243,7 @@ export async function addLabResult(data: any) {
       return {
         success: false,
         error: true,
-        message: "Provide all required fields",
+        message: 'Provide all required fields',
       };
     }
 
@@ -255,7 +266,7 @@ export async function addLabResult(data: any) {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, msg: "Internal Server Error" };
+    return { success: false, msg: 'Internal Server Error' };
   }
 }
 
@@ -278,8 +289,8 @@ export async function createNewDiagnosis(data: {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "DOCTOR") {
-      throw new Error("Unauthorized");
+    if (session.role !== 'DOCTOR') {
+      throw new Error('Unauthorized');
     }
 
     const diagnosis = await db.diagnosis.create({
@@ -314,11 +325,11 @@ export async function createNewDiagnosis(data: {
     }
 
     revalidatePath(
-      `/record/appointments/${diagnosis?.medical?.appointment_id}`
+      `/record/appointments/${diagnosis?.medical?.appointment_id}`,
     );
     return { diagnosis };
   } catch (error) {
     console.log(error);
-    return { error: "Failed to create prescription" };
+    return { error: 'Failed to create prescription' };
   }
 }

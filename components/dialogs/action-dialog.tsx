@@ -215,6 +215,7 @@ const ActionDialog = ({
         setLoading(true);
         const res = await deleteDataById(id!, deleteType!);
 
+console.log({res});
         if (res.success === true) {
           toast.success("Record deleted successfully");
           router.refresh();

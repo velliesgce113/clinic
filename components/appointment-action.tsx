@@ -1,21 +1,22 @@
-"use client";
+'use client';
 
-import { appointmentAction } from "@/app/actions/appointment";
-import { AppointmentStatus } from "@prisma/client";
-import { useState } from "react";
-import { toast } from "sonner";
-import { Button } from "./ui/button";
-import { Textarea } from "./ui/textarea";
-import { useRouter } from "next/navigation";
+import { AppointmentStatus } from '@prisma/client';
+import { useState } from 'react';
+import { toast } from 'sonner';
+import { Button } from './ui/button';
+import { Textarea } from './ui/textarea';
+import { useRouter } from 'next/navigation';
+import { appointmentAction } from '@/app/actions/appointment';
 
 interface ActionProps {
   id: string | number;
   status: string;
+  onSuccess?: () => void;
 }
-export const AppointmentAction = ({ id, status }: ActionProps) => {
+export const AppointmentAction = ({ id, status, onSuccess }: ActionProps) => {
   const [isLoading, setIsLoading] = useState(false);
-  const [selected, setSelected] = useState("");
-  const [reason, setReason] = useState("");
+  const [selected, setSelected] = useState('');
+  const [reason, setReason] = useState('');
   const router = useRouter();
 
   const handleAction = async () => {
@@ -28,19 +29,19 @@ export const AppointmentAction = ({ id, status }: ActionProps) => {
       const resp = await appointmentAction(
         id,
         selected as AppointmentStatus,
-        newReason
+        newReason,
       );
 
       if (resp.success) {
         toast.success(resp.msg);
-
+        onSuccess?.();
         router.refresh();
       } else if (resp.error) {
         toast.error(resp.msg);
       }
     } catch (error) {
       console.log(error);
-      toast.error("Something went wrong. Try again later.");
+      toast.error('Something went wrong. Try again later.');
     } finally {
       setIsLoading(false);
     }
@@ -51,44 +52,42 @@ export const AppointmentAction = ({ id, status }: ActionProps) => {
       <div className="flex items-center space-x-3">
         <Button
           variant="outline"
-          disabled={status === "PENDING" || isLoading || status === "COMPLETED"}
+          disabled={status === 'PENDING' || isLoading || status === 'COMPLETED'}
           className="bg-yellow-200 text-black"
-          onClick={() => setSelected("PENDING")}
+          onClick={() => setSelected('PENDING')}
         >
           Pending
         </Button>
         <Button
           variant="outline"
-          disabled={
-            status === "SCHEDULED" || isLoading || status === "COMPLETED"
-          }
+          disabled={status === 'ARRIVED' || isLoading || status === 'COMPLETED'}
           className="bg-blue-200 text-black"
-          onClick={() => setSelected("SCHEDULED")}
+          onClick={() => setSelected('ARRIVED')}
         >
-          Approve
+          Arrived
         </Button>
         <Button
           variant="outline"
           disabled={
-            status === "COMPLETED" || isLoading || status === "COMPLETED"
+            status === 'COMPLETED' || isLoading || status === 'COMPLETED'
           }
           className="bg-emerald-200 text-black"
-          onClick={() => setSelected("COMPLETED")}
+          onClick={() => setSelected('COMPLETED')}
         >
           Completed
         </Button>
         <Button
           variant="outline"
           disabled={
-            status === "CANCELLED" || isLoading || status === "COMPLETED"
+            status === 'CANCELLED' || isLoading || status === 'COMPLETED'
           }
           className="bg-red-200 text-black"
-          onClick={() => setSelected("CANCELLED")}
+          onClick={() => setSelected('CANCELLED')}
         >
           Cancel
         </Button>
       </div>
-      {selected === "CANCELLED" && (
+      {selected === 'CANCELLED' && (
         <>
           <Textarea
             disabled={isLoading}

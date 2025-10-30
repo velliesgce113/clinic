@@ -118,6 +118,22 @@ export const USER_ROLES = {
   CASHIER: "CASHIER",
 };
 
+export const APPOINTMENT_STATUS = [
+  { label: 'All', value: '' },
+  { label: 'Pending', value: 'PENDING' },
+  { label: 'Arrived', value: 'ARRIVED' },
+  { label: 'Scheduled', value: 'SCHEDULED' },
+  { label: 'Cancelled', value: 'CANCELLED' },
+  { label: 'Completed', value: 'COMPLETED' },
+];
+
+export const ENCOUNTER_STATUS = [
+  { label: 'All', value: '' },
+  { label: 'Waiting', value: 'WAITING' },
+  { label: 'In Progress', value: 'IN_PROGRESS' },
+  { label: 'Completed', value: 'COMPLETED' },
+];
+
 export function calculateAge(dob: Date): string {
   const today = new Date();
   let years = today.getFullYear() - dob.getFullYear();

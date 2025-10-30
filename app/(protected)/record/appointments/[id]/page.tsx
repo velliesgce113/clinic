@@ -27,8 +27,8 @@ const Page = async (props: ParamsProps) => {
   return (
     <div className="px-0 md:p-6 flex flex-col-reverse lg:flex-row w-full min-h-screen gap-10">
       <div className="w-full lg:w-[65%] flex flex-col gap-6 mb-10 md:mb-0">
-        {cat === "charts" && <BloodChartContainer id={data?.patient_id!} />}
-        {cat === "appointment" && (
+        {cat === 'charts' && <BloodChartContainer id={data?.patient_id!} />}
+        {cat === 'appointment' && (
           <>
             <AppointmentDetail
               id={data?.id!}
@@ -45,7 +45,7 @@ const Page = async (props: ParamsProps) => {
             />
           </>
         )}
-        {cat === "diagnosis" && (
+        {cat === 'diagnosis' && (
           <DiagnosisContainer
             id={id}
             patientId={data?.patient_id!}
@@ -53,14 +53,14 @@ const Page = async (props: ParamsProps) => {
           />
         )}
 
-        {cat === "medical-history" && (
+        {cat === 'medical-history' && (
           <MedicalHistoryContainer id={id} patientId={data?.patient_id!} />
         )}
+        {/* <BillsContainer id={id} /> */}
+        {cat === 'bills' && <BillsContainer id={id} />}
+        {cat === 'payments' && <Payments patientId={data?.patient_id!} />}
 
-        {cat === "bills" && <BillsContainer id={id} />}
-        {cat === "payments" && <Payments patientId={data?.patient_id!} />}
-
-        {cat === "lab-test" && (
+        {cat === 'lab-test' && (
           <MedLabTest id={data?.patient_id!} appId={data?.id!} />
         )}
       </div>

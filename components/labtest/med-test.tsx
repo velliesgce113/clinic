@@ -41,6 +41,7 @@ export const MedLabTest = async ({
     select: { id: true, name: true },
   });
 
+console.log({ availableTest });
   if (!data) return null;
 
   return (

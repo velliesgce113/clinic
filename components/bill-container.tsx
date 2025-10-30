@@ -79,7 +79,7 @@ export const BillsContainer = async ({ id }: BillProps) => {
       })
     : null;
 
-  if (!data) return null;
+  // if (!data) return null;
 
   const renderRow = (item: PatientBills) => (
     <tr key={item.id} className="table-style">

@@ -41,8 +41,15 @@ enum Gender {
 
 enum AppointmentStatus {
   PENDING
+  ARRIVED
   SCHEDULED
   CANCELLED
+  COMPLETED
+}
+
+enum QueueStatus {
+  WAITING
+  IN_PROGRESS
   COMPLETED
 }
 
@@ -158,6 +165,7 @@ model Patient {
   labTest                  LabTest[]
   drugsIssuance            DrugIssuance[]
   prescriptions            Prescription[]
+  queueTokens              QueueToken[]
 
   created_at               DateTime @default(now())
   updated_at               DateTime @updatedAt
@@ -183,6 +191,7 @@ model Doctor {
   diagnosis             Diagnosis[] 
   patients              Patient[] @relation("PrimaryPhysician") // Explicit reverse relation
   prescriptions         Prescription[]
+  queueTokens           QueueToken[]
 
 
   created_at            DateTime @default(now())
@@ -224,21 +233,36 @@ model Staff {
 model Appointment {
   id                Int   @id @default(autoincrement())
   patient_id        String
-  doctor_id         String
+  doctor_id         String?
   appointment_date  DateTime
   time              String
   status            AppointmentStatus @default(PENDING)
   type              String
   note              String?
   patient           Patient  @relation(fields: [patient_id], references: [id], onDelete: Cascade)
-  doctor            Doctor   @relation(fields: [doctor_id], references: [id])
-
+  doctor            Doctor?  @relation(fields: [doctor_id], references: [id])
+  queueTokens       QueueToken[]
   bills             Payment[]
   medical           MedicalRecords[]
 
   reason            String?
   created_at        DateTime @default(now())
   updated_at        DateTime @updatedAt
+}
+
+model QueueToken {
+  id             Int      @id @default(autoincrement())
+  token_number   Int
+  date           DateTime @default(now())
+  appointment_id Int
+  doctor_id      String?
+  patient_id     String
+  status         String
+  created_at     DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointment_id], references: [id], onDelete: Cascade)
+  doctor      Doctor?     @relation(fields: [doctor_id], references: [id], onDelete: SetNull)
+  patient     Patient     @relation(fields: [patient_id], references: [id], onDelete: Cascade)
 }
 
 model Payment {

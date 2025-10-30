@@ -20,6 +20,7 @@ export const routeAccess: RouteAccessProps = {
     'nurse',
     'pharmacy',
     'account',
+    'reception',
   ],
   '/record/doctors(.*)': ['admin', 'doctor', 'nurse'],
   '/doctor(.*)': ['doctor'],

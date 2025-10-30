@@ -1,33 +1,55 @@
-import db from "@/lib/db";
-import { Prisma } from "@prisma/client";
-import { isAuthenticatedUser } from "../is-authenticated";
+import db from '@/lib/db';
+import { Prisma } from '@prisma/client';
+import { isAuthenticatedUser } from '../is-authenticated';
 
 interface AllAppointmentProps {
   page: number | string;
   limit?: number | string;
   search: string;
   id?: string;
+  role?: string;
 }
 
-export const buildQuery = (id?: string, search?: string) => {
+export const buildQuery = (id?: string, search?: string, role?: string) => {
+  const STATUS_ENUMS = [
+    'PENDING',
+    'ARRIVED',
+    'SCHEDULED',
+    'CANCELLED',
+    'COMPLETED',
+  ];
+
+  // detect if search matches a valid status
+  const searchUpper = search?.toUpperCase();
+  const isStatusSearch = searchUpper
+    ? STATUS_ENUMS.includes(searchUpper)
+    : false;
+
   const searchConditions: Prisma.AppointmentWhereInput = search
     ? {
         OR: [
           {
             patient: {
-              first_name: { contains: search, mode: "insensitive" },
+              first_name: { contains: search, mode: 'insensitive' },
             },
           },
           {
             patient: {
-              last_name: { contains: search, mode: "insensitive" },
+              last_name: { contains: search, mode: 'insensitive' },
             },
           },
           {
             doctor: {
-              name: { contains: search, mode: "insensitive" },
+              name: { contains: search, mode: 'insensitive' },
             },
           },
+          ...(isStatusSearch
+            ? [
+                {
+                  status: searchUpper as any, // direct match if enum
+                },
+              ]
+            : []),
         ],
       }
     : {};
@@ -39,15 +61,26 @@ export const buildQuery = (id?: string, search?: string) => {
       }
     : {};
 
-  // Combine both conditions with AND if both exist
+  // Role-based filtering
+  const roleConditions: Prisma.AppointmentWhereInput =
+    role === 'doctor'
+      ? {
+          status: {
+            in: ['SCHEDULED'], // or ["SCHEDULED", "ARRIVED"] if you want both
+          },
+        }
+      : {};
+
+  // Combine all filters
   const combinedQuery: Prisma.AppointmentWhereInput =
-    id || search
+    id || search || role
       ? {
           AND: [
             ...(Object.keys(searchConditions).length > 0
               ? [searchConditions]
               : []),
             ...(Object.keys(idConditions).length > 0 ? [idConditions] : []),
+            ...(Object.keys(roleConditions).length > 0 ? [roleConditions] : []),
           ],
         }
       : {};
@@ -62,7 +95,7 @@ export async function getPatientAppointmentsById(patientId: string) {
     if (!patientId) {
       return {
         success: false,
-        message: "Appointment id does not exist.",
+        message: 'Appointment id does not exist.',
         status: 404,
       };
     }
@@ -95,7 +128,7 @@ export async function getPatientAppointmentsById(patientId: string) {
     if (!data) {
       return {
         success: false,
-        message: "Appointment information not found",
+        message: 'Appointment information not found',
         status: 404,
       };
     }
@@ -103,7 +136,7 @@ export async function getPatientAppointmentsById(patientId: string) {
     return { success: true, data, status: 200 };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -114,7 +147,7 @@ export async function getAppointmentById(id: number) {
     if (!id) {
       return {
         success: false,
-        message: "Appointment id does not exist.",
+        message: 'Appointment id does not exist.',
         status: 404,
       };
     }
@@ -146,14 +179,14 @@ export async function getAppointmentById(id: number) {
     if (!data) {
       return {
         success: false,
-        message: "Appointment information not found",
+        message: 'Appointment information not found',
         status: 404,
       };
     }
     return { success: true, data, status: 200 };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -164,7 +197,7 @@ export async function getAppointmentWithMedicalRecordById(id: number) {
     if (!id) {
       return {
         success: false,
-        message: "Appointment id does not exist.",
+        message: 'Appointment id does not exist.',
         status: 404,
       };
     }
@@ -191,14 +224,14 @@ export async function getAppointmentWithMedicalRecordById(id: number) {
     if (!data) {
       return {
         success: false,
-        message: "Appointment information not found",
+        message: 'Appointment information not found',
         status: 404,
       };
     }
     return { success: true, data, status: 200 };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -207,6 +240,7 @@ export async function getPatientAppointments({
   limit,
   search,
   id,
+  role,
 }: AllAppointmentProps) {
   try {
     await isAuthenticatedUser();
@@ -218,7 +252,7 @@ export async function getPatientAppointments({
 
     const [data, totalRecord] = await Promise.all([
       db.appointment.findMany({
-        where: buildQuery(id, search),
+        where: buildQuery(id, search, role),
         skip: SKIP,
         take: LIMIT,
         select: {
@@ -252,7 +286,7 @@ export async function getPatientAppointments({
             },
           },
         },
-        orderBy: { appointment_date: "desc" },
+        orderBy: { appointment_date: 'desc' },
       }),
       db.appointment.count({
         where: buildQuery(id, search),
@@ -263,7 +297,7 @@ export async function getPatientAppointments({
       return {
         success: false,
         data: [],
-        message: "Data not found",
+        message: 'Data not found',
         status: 404,
       };
     }
@@ -272,6 +306,6 @@ export async function getPatientAppointments({
     return { data, totalRecord, totalPages, currentPage: PAGE_NUMBER };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }

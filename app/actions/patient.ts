@@ -24,25 +24,6 @@ export async function createNewPatient(data: any) {
     const validatedData = validateData.data;
     let patient_id = crypto.randomUUID();
 
-    // const client = await clerkClient();
-
-    // if (pid === "new-patient") {
-    //   const password = validatedData.last_name + "@" + validatedData.phone;
-
-    //   // const user = await client.users.createUser({
-    //   //   emailAddress: [validatedData.email],
-    //   //   password: password,
-    //   //   firstName: validatedData.first_name,
-    //   //   lastName: validatedData.last_name,
-    //   //   publicMetadata: { role: "patient" },
-    //   // });
-
-      // patient_id = user.id;
-    // } else {
-    //   // await client.users.updateUser(pid, {
-    //   //   publicMetadata: { role: "patient" },
-    //   // });
-    // }
     const colorCode = generateRandomColor();
 
     await db.patient.create({
@@ -92,6 +73,7 @@ export async function updatePatient(data: any, pid: string) {
   try {
     await isAuthenticatedUser();
 
+console.log({ pid });
     const validateData = PatientFormSchema.safeParse(data);
 
     if (!validateData.success) {

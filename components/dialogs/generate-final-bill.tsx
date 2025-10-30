@@ -43,7 +43,7 @@ export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
   const handleOnSubmit = async (values: z.infer<typeof PaymentSchema>) => {
     try {
       setIsLoading(true);
-      alert("Please");
+      // alert("Please");
       const resp = await generateBill(values);
 
       if (resp.success) {
