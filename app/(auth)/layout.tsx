@@ -13,6 +13,7 @@ const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
     checkAndAddNewUser();
     redirect(`/${userRole}`);
   }
+  
   return (
     <div className="w-full h-screen flex items-center justify-center">
       <div className="w-1/2 h-full flex items-center justify-center">
