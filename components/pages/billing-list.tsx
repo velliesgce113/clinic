@@ -36,56 +36,56 @@ import { Payment, PaymentDetails } from '@prisma/client';
 
 const columns = [
   {
-    header: "RNO",
-    key: "id",
+    header: 'RNO',
+    key: 'id',
   },
   {
-    header: "Patient",
-    key: "info",
-    className: "",
+    header: 'Patient',
+    key: 'info',
+    className: '',
   },
   {
-    header: "Contact",
-    key: "phone",
-    className: "hidden md:table-cell",
+    header: 'Contact',
+    key: 'phone',
+    className: 'hidden md:table-cell',
   },
   {
-    header: "Bill Date",
-    key: "bill_date",
-    className: "hidden md:table-cell",
+    header: 'Bill Date',
+    key: 'bill_date',
+    className: 'hidden md:table-cell',
   },
   {
-    header: "Total",
-    key: "total",
-    className: "hidden xl:table-cell",
+    header: 'Total',
+    key: 'total',
+    className: 'hidden xl:table-cell',
   },
   {
-    header: "Discount",
-    key: "discount",
-    className: "hidden xl:table-cell",
+    header: 'Discount',
+    key: 'discount',
+    className: 'hidden xl:table-cell',
   },
   {
-    header: "Payable",
-    key: "payable",
-    className: "hidden xl:table-cell",
+    header: 'Payable',
+    key: 'payable',
+    className: 'hidden xl:table-cell',
   },
   {
-    header: "Paid",
-    key: "paid",
-    className: "hidden xl:table-cell",
+    header: 'Paid',
+    key: 'paid',
+    className: 'hidden xl:table-cell',
   },
   {
-    header: "Status",
-    key: "status",
-    className: "hidden xl:table-cell",
+    header: 'Status',
+    key: 'status',
+    className: 'hidden xl:table-cell',
   },
   {
-    header: "Actions",
-    key: "action",
+    header: 'Actions',
+    key: 'action',
   },
 ];
 
-interface ExtendedPayment  {
+interface ExtendedPayment {
   data: any[] | undefined;
   totalPages?: number;
   totalRecords?: number;
@@ -194,23 +194,24 @@ export default function BillingListClient({
         </td>
 
         <td className="">
-          <div className="flex items-center">
+          <div className="flex items-center gap-2">
             <ViewAction
               href={`appointments/${item?.appointment_id}?cat=bills`}
-              disabled={
-                userRole === 'admin' ? false : userId !== item?.patient_id
-              }
+              // disabled={
+              //   userRole === 'admin' ? false : userId !== item?.patient_id
+              // }
             />
-            {((isReception || isAdmin) && item?.status === 'UNPAID') && (
-              <Button
-                variant="outline"
-                size="sm"
-                className="bg-green-500 text-white"
-                onClick={() => openPaymentModal('create', item)}
-              >
-                <UserPlus size={16} className="mr-1 " /> Pay
-              </Button>
-            )}
+            {(userRole === 'account' || isAdmin) &&
+              item?.status === 'UNPAID' && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="bg-green-500 text-white"
+                  onClick={() => openPaymentModal('create', item)}
+                >
+                  <UserPlus size={16} className="mr-1 " /> Pay
+                </Button>
+              )}
 
             {/* {isAdmin && (
               <ActionDialog
@@ -265,9 +266,7 @@ export default function BillingListClient({
         >
           <div className="flex justify-between mb-4">
             <SheetHeader>
-              <SheetTitle>
-                Payment Details
-              </SheetTitle>
+              <SheetTitle>Payment Details</SheetTitle>
             </SheetHeader>
             <div onClick={() => setOpen(false)}>
               <X className="h-4 w-4" />

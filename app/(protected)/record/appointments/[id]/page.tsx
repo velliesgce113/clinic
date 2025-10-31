@@ -56,7 +56,6 @@ const Page = async (props: ParamsProps) => {
         {cat === 'medical-history' && (
           <MedicalHistoryContainer id={id} patientId={data?.patient_id!} />
         )}
-        {/* <BillsContainer id={id} /> */}
         {cat === 'bills' && <BillsContainer id={id} />}
         {cat === 'payments' && <Payments patientId={data?.patient_id!} />}
 

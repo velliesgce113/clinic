@@ -8,7 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Plus, Edit, X, Users, UserPlus } from 'lucide-react';
+import { Plus, X, Users, UserPlus } from 'lucide-react';
 import { Table } from '@/components/tables/table';
 import { Pagination } from '@/components/pagination';
 import { DATA_LIMIT } from '@/utils/settings';
@@ -17,14 +17,8 @@ import { ProfileImage } from '@/components/profile-image';
 import SearchInput from '@/components/search-input';
 import { ViewAppointment } from '@/components/view-appointment';
 import { AppointmentStatusIndicator } from '@/components/appointment-status-indicator';
-import { AppointmentActionOptions } from '@/components/appointment-actions';
-import { EllipsisVertical, User } from 'lucide-react';
+import {  User } from 'lucide-react';
 import Link from 'next/link';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import { startDoctorConsultation } from '@/app/actions/appointment';
 import { toast } from 'sonner';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';

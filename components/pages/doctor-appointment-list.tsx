@@ -195,7 +195,7 @@ export default function AppointmentListClient({
                 startConsultation();
               }}
             >
-              <Plus size={16} className="mr-1" /> Start Appointment
+              <Plus size={16} className="mr-1" /> Start Consultation
             </Button>
           )}
         </div>
