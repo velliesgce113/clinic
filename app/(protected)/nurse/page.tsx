@@ -21,7 +21,7 @@ import { SearchParamsProps } from "@/types";
 import { isAuthenticatedUser } from "@/utils/is-authenticated";
 import { getNursesDashboardStatistics } from "@/utils/services/nurses";
 
-import { columns, DataProps } from "../record/appointments/page";
+// import { columns, DataProps } from '@prisma/client';
 
 const NursePage = async (props: SearchParamsProps) => {
   await isAuthenticatedUser();
@@ -82,71 +82,71 @@ const NursePage = async (props: SearchParamsProps) => {
     },
   ];
 
-  const renderRow = (item: DataProps) => {
-    const patient_name = `${item?.patient?.first_name} ${item?.patient?.last_name}`;
+  // const renderRow = (item: DataProps) => {
+  //   const patient_name = `${item?.patient?.first_name} ${item?.patient?.last_name}`;
 
-    return (
-      <tr key={item.id} className="table-style">
-        <td className="flex items-center gap-2 md:gap-4 py-2 xl:py-4">
-          <ProfileImage
-            url={item?.patient?.img!}
-            name={patient_name}
-            bgColor={item?.patient?.colorCode!}
-          />
-          <div>
-            <h3 className="font-semibold uppercase">{patient_name}</h3>
-            <span className="text-xs md:text-sm capitalize">
-              {item?.patient?.gender.toLowerCase()}
-            </span>
-          </div>
-        </td>
+  //   return (
+  //     <tr key={item.id} className="table-style">
+  //       <td className="flex items-center gap-2 md:gap-4 py-2 xl:py-4">
+  //         <ProfileImage
+  //           url={item?.patient?.img!}
+  //           name={patient_name}
+  //           bgColor={item?.patient?.colorCode!}
+  //         />
+  //         <div>
+  //           <h3 className="font-semibold uppercase">{patient_name}</h3>
+  //           <span className="text-xs md:text-sm capitalize">
+  //             {item?.patient?.gender.toLowerCase()}
+  //           </span>
+  //         </div>
+  //       </td>
 
-        <td className="hidden md:table-cell">
-          {format(item?.appointment_date, "yyyy-MM-dd")}
-        </td>
-        <td className="hidden md:table-cell">{item.time}</td>
-        <td className="hidden  items-center py-2  md:table-cell">
-          <div className="flex items-center  gap-2 md:gap-4">
-            <ProfileImage
-              url={item.doctor?.img!}
-              name={item.doctor?.name}
-              bgColor={item?.doctor?.colorCode!}
-              textClassName="text-black"
-            />
+  //       <td className="hidden md:table-cell">
+  //         {format(item?.appointment_date, "yyyy-MM-dd")}
+  //       </td>
+  //       <td className="hidden md:table-cell">{item.time}</td>
+  //       <td className="hidden  items-center py-2  md:table-cell">
+  //         <div className="flex items-center  gap-2 md:gap-4">
+  //           <ProfileImage
+  //             url={item.doctor?.img!}
+  //             name={item.doctor?.name}
+  //             bgColor={item?.doctor?.colorCode!}
+  //             textClassName="text-black"
+  //           />
 
-            <div>
-              <h3 className="font-semibold uppercase">{item.doctor?.name}</h3>
-              <span className="text-xs md:text-sm capitalize">
-                {item.doctor?.specialization}
-              </span>
-            </div>
-          </div>
-        </td>
-        <td className="hidden xl:table-cell">
-          <AppointmentStatusIndicator status={item.status!} />
-        </td>
-        <td>
-          <div className="flex items-center gap-2">
-            <ViewAppointment id={item?.id.toString()} />
+  //           <div>
+  //             <h3 className="font-semibold uppercase">{item.doctor?.name}</h3>
+  //             <span className="text-xs md:text-sm capitalize">
+  //               {item.doctor?.specialization}
+  //             </span>
+  //           </div>
+  //         </div>
+  //       </td>
+  //       <td className="hidden xl:table-cell">
+  //         <AppointmentStatusIndicator status={item.status!} />
+  //       </td>
+  //       <td>
+  //         <div className="flex items-center gap-2">
+  //           <ViewAppointment id={item?.id.toString()} />
 
-            {item?.status === "SCHEDULED" && (
-              <AddVitalSigns
-                key={new Date().getTime()}
-                patientId={item?.patient_id}
-                doctor_id={item?.doctor_id}
-                appointment_id={item?.id}
-                medicalId={item?.medical?.id || ""}
-              />
-            )}
-          </div>
-        </td>
-      </tr>
-    );
-  };
+  //           {item?.status === "SCHEDULED" && (
+  //             <AddVitalSigns
+  //               key={new Date().getTime()}
+  //               patientId={item?.patient_id}
+  //               doctor_id={item?.doctor_id}
+  //               appointment_id={item?.id}
+  //               medicalId={item?.medical?.id || ""}
+  //             />
+  //           )}
+  //         </div>
+  //       </td>
+  //     </tr>
+  //   );
+  // };
 
   return (
     <div className="">
-      <Card className="rounded-xl flex flex-col xl:flex-row gap-6 cursor-pointer">
+      <Card className="rounded-xl flex flex-col xl:flex-row gap-6 cursor-pointer p-4">
         {/* LEFT */}
         <div className="w-full xl:w-[69%]">
           <div className="rounded-xl p-4 mb-8">
@@ -180,7 +180,7 @@ const NursePage = async (props: SearchParamsProps) => {
         </div>
       </Card>
 
-      <Card>
+      {/* <Card>
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -202,7 +202,7 @@ const NursePage = async (props: SearchParamsProps) => {
             />
           </div>
         </CardContent>
-      </Card>
+      </Card> */}
     </div>
   );
 };

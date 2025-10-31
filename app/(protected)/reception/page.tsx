@@ -1,27 +1,17 @@
 import { format } from 'date-fns';
 import {
-  BriefcaseBusiness,
-  BriefcaseMedical,
   User,
-  Users,
   ListOrdered,
   LucideIcon,
   Clock,
   CalendarDays,
   Hash,
-  Stethoscope,
   ClipboardList,
   CheckCircle2,
   Hourglass,
 } from 'lucide-react';
 import { StatCard } from '@/components/cards/stat-card';
 import { ReceptionStatSummary } from '@/components/charts/reception-stat-summary';
-import { AddVitalSigns } from '@/components/dialogs/add-vital-signs';
-import { ViewAppointment } from '@/components/dialogs/view-appointment';
-import { ProfileImage } from '@/components/profile-image';
-import SearchInput from '@/components/search-input';
-import { AppointmentStatusIndicator } from '@/components/status';
-import { Table } from '@/components/tables/table';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -35,11 +25,7 @@ import Link from 'next/link';
 import { SearchParamsProps } from '@/types';
 import { isAuthenticatedUser } from '@/utils/is-authenticated';
 import { getReceptionDashboardStatistics } from '@/utils/services/reception';
-
-import { formatNumber } from '@/utils';
 import { cn } from '@/lib/utils';
-
-import { columns, DataProps } from '../record/appointments/page';
 
 const CardIcon = ({ icon: Icon }: { icon: LucideIcon }) => {
   return <Icon />;
@@ -133,8 +119,6 @@ const cardData = [
       { status: 'WAITING', count: waiting },
     ],
   };
-
-
 
   return (
     <div className="">
