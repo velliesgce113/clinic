@@ -272,3 +272,23 @@ export const invoiceSchema = z.object({
   purchaseDate: z.date(),
   notes: z.string().optional(),
 });
+
+export const PaymentFormSchema = z.object({
+  payment_id: z.string().min(1, 'Patient ID is required'),
+  patient_id: z.string().min(1, 'Patient ID is required'),
+  appointment_id: z.string().min(1, 'Appointment ID is required'),
+  total_amount: z
+    .string()
+    .min(1, 'Total amount is required')
+    .transform((val) => parseFloat(val)),
+  discount: z
+    .string()
+    .optional()
+    .transform((val) => (val ? parseFloat(val) : 0)),
+  amount_paid: z
+    .string()
+    .min(1, 'Amount paid is required')
+    .transform((val) => parseFloat(val)),
+  payment_method: z.enum(['CASH', 'GPAY']),
+  remarks: z.string().optional(),
+});

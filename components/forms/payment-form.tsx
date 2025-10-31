@@ -4,18 +4,18 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { z } from 'zod';
-import { SheetHeader } from '@/components/ui/sheet';
 import { Button } from '../ui/button';
 import { Form } from '../ui/form';
 import { CustomInput } from '../custom-inputs';
 import { toast } from 'sonner';
-import { StepProgress } from '../step-progress';
-import { PatientFormSchema } from '@/lib/schema';
-import { SubmitHandler, useForm } from 'react-hook-form';
-import { createNewPatient, updatePatient } from '@/app/actions/patient';
-import { GENDER, MARITAL_STATUS, RELATION } from '@/utils';
-import { format } from 'date-fns';
+import { useForm } from 'react-hook-form';
+import { PaymentFormSchema } from '@/lib/schema';
+import { createPaymentAndDetails } from '@/app/actions/payment';
 
+const TYPES = [
+  { label: 'Cash', value: 'CASH' },
+  { label: 'GPay', value: 'GPAY' },
+];
 
 export default function PaymentForm({
   type,
@@ -27,144 +27,118 @@ export default function PaymentForm({
   onSuccess?: () => void;
 }) {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [currentStep, setCurrentStep] = useState(0);
-  const [imgURL, setImgURL] = useState<any>();
 
-  const form = useForm<z.infer<typeof PatientFormSchema>>({
-    resolver: zodResolver(PatientFormSchema),
+  const form = useForm<z.infer<typeof PaymentFormSchema>>({
+    resolver: zodResolver(PaymentFormSchema),
     defaultValues: {
-      first_name: '',
-      last_name: '',
-      gender: 'MALE',
-      phone: '',
-      email: '',
-      marital_status: 'single',
-      address: '',
-      emergency_contact_name: '',
-      emergency_contact_number: '',
-      relation: 'father',
-      blood_group: '',
-      allergies: '',
-      medical_conditions: '',
-      medical_history: '',
-      insurance_provider: '',
-      insurance_number: '',
-      privacy_consent: true,
-      service_consent: true,
-      medical_consent: true,
-      ...data,
-      date_of_birth: data?.date_of_birth
-        ? format(new Date(data.date_of_birth), 'yyyy-MM-dd')
-        : '',
-      img: '',
+      payment_id: data?.id?.toString(),
+      patient_id: data?.patient_id?.toString() || '',
+      appointment_id: data?.appointment_id?.toString() || '',
+      total_amount: data?.total_amount?.toString() || '',
+      discount: data?.discount?.toString() || '0',
+      amount_paid: data?.amount_paid?.toString() || '',
+      payment_method: data?.payment_method || 'CASH',
+      remarks: data?.remarks || '',
     },
   });
 
-  const onSubmit: SubmitHandler<z.infer<typeof PatientFormSchema>> = async (
-    values,
-  ) => {
-    setLoading(true);
+  const onSubmit = async (values: z.infer<typeof PaymentFormSchema>) => {
+    try {
+      setIsLoading(true);
 
-    const res =
-      type === 'create'
-        ? await createNewPatient(values)
-        : await updatePatient(values, data?.id);
-
-    setLoading(false);
-
-    if (res?.success) {
-      toast.success(res.msg);
-      form.reset();
-      onSuccess?.(); // ✅ close modal when success
-      router.refresh(); // refresh the server page
-    } else {
-      console.log(res);
-      toast.error('Failed to create patient');
+      const res = await createPaymentAndDetails(values);
+      if (res.success) {
+        toast.success(res?.msg || 'Payment saved successfully');
+        form.reset();
+        onSuccess?.();
+        router.refresh();
+      } else {
+        toast.error(res?.msg || 'Failed to save payment');
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error('Something went wrong');
+    } finally {
+      setIsLoading(false);
     }
   };
- 
-
+  console.log('⚠️ Form errors:', form.formState.errors);
   return (
     <div>
-      <div>
-        <Form {...form}>
-          <form
-            onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-8 mt-5 2xl:mt-10"
-          >
-            <>
-             
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-8 mt-5 2xl:mt-10"
+        >
+          <>
+            <CustomInput
+              type="input"
+              control={form.control}
+              name="patient_id"
+              placeholder="pat_001"
+              label="Patient ID"
+            />
 
+            <CustomInput
+              type="input"
+              control={form.control}
+              name="appointment_id"
+              placeholder="101"
+              label="Appointment ID"
+            />
+
+            <div className="flex items-center gap-2">
               <CustomInput
                 type="input"
                 control={form.control}
-                name="name"
-                placeholder="Dr. John Doe"
-                label="Full Name"
-              />
-
-              <div className="flex items-center gap-2">
-              
-                <CustomInput
-                  type="input"
-                  control={form.control}
-                  name="department"
-                  placeholder="OPD"
-                  label="Department"
-                />
-              </div>
-
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="license_number"
-                placeholder="AN-347834786"
-                label="License Number"
-              />
-
-              <div className="flex items-center gap-2">
-                <CustomInput
-                  type="input"
-                  control={form.control}
-                  name="email"
-                  placeholder="john@example.com"
-                  label="Email Address"
-                />
-
-                <CustomInput
-                  type="input"
-                  control={form.control}
-                  name="phone"
-                  placeholder="9225600735"
-                  label="Contact Number"
-                />
-              </div>
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="address"
-                placeholder="1479 Street, Apt 1839-G, NY"
-                label="Address"
+                name="total_amount"
+                placeholder="1500"
+                label="Total Amount"
               />
 
               <CustomInput
                 type="input"
                 control={form.control}
-                name="password"
-                placeholder=""
-                label="Password"
-                inputType="password"
+                name="discount"
+                placeholder="0"
+                label="Discount"
               />
-            </>
+            </div>
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              Submit
-            </Button>
-          </form>
-        </Form>
-      </div>
+            <div className="flex items-center gap-2">
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="amount_paid"
+                placeholder="500"
+                label="Amount Paid"
+              />
+
+              <CustomInput
+                type="select"
+                control={form.control}
+                name="payment_method"
+                placeholder="GPAY"
+                label="Payment Method"
+                selectList={TYPES}
+              />
+            </div>
+
+            <CustomInput
+              type="input"
+              control={form.control}
+              name="remarks"
+              placeholder="Consultation or Lab fee"
+              label="Remarks"
+            />
+          </>
+
+          <Button type="submit" className="w-full" disabled={isLoading}>
+            {isLoading ? 'Saving...' : 'Submit Payment'}
+          </Button>
+        </form>
+      </Form>
     </div>
   );
 }

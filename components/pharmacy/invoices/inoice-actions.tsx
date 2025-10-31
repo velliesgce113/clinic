@@ -35,9 +35,9 @@ export function InvoiceActions({ id, status, data }: InvoiceActionsProps) {
 
   return (
     <div className="flex gap-2">
-      <Button variant="ghost" size="icon" onClick={handleDownloadPDF}>
+      {/* <Button variant="ghost" size="icon" onClick={handleDownloadPDF}>
         <FileText className="w-4 h-4" />
-      </Button>
+      </Button> */}
       {status === "PENDING" && (
         <>
           <Button

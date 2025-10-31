@@ -8,27 +8,17 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Plus, Edit, X, Users, UserPlus } from 'lucide-react';
+import { Plus, X, Users, UserPlus } from 'lucide-react';
 import { Table } from '@/components/tables/table';
-import { Pagination } from '@/components/pagination';
-import { DATA_LIMIT } from '@/utils/seetings';
 import { format } from 'date-fns';
 import { ProfileImage } from '@/components/profile-image';
-import SearchInput from '@/components/search-input';
 import { ViewAppointment } from '@/components/view-appointment';
 import { AppointmentStatusIndicator } from '@/components/appointment-status-indicator';
-import { AppointmentActionOptions } from '@/components/appointment-actions';
-import { EllipsisVertical, User } from 'lucide-react';
+import { User } from 'lucide-react';
 import Link from 'next/link';
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from '@/components/ui/popover';
 import { startDoctorConsultation } from '@/app/actions/appointment';
 import { toast } from 'sonner';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { APPOINTMENT_STATUS } from '@/lib';
 
 const columns = [
   {
@@ -80,17 +70,10 @@ export default function AppointmentListClient({
 }: AppointmentListClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [openAppointment, setOpenAppointment] = useState(false);
   const [type, setType] = useState<'view'>('view');
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
-
-  const openPatientModal = (modalType: 'view', patient?: any) => {
-    setType(modalType);
-    setSelectedPatient(patient || null);
-    setOpen(true);
-  };
 
   const viewAppointmentModal = (modalType: 'view', appointment?: any) => {
     setType(modalType);
@@ -98,24 +81,10 @@ export default function AppointmentListClient({
     setOpenAppointment(true);
   };
 
-  const closePatientModal = () => {
-    setOpen(false);
-    setSelectedPatient(null);
-  };
-
   const closeAppointmentModal = () => {
     setOpenAppointment(false);
     setSelectedPatient(null);
   };
-  const createQueryString = useCallback(
-    (name: string, value: string) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set(name, value);
-
-      return params.toString();
-    },
-    [searchParams],
-  );
 
   const startConsultation = async () => {
     try {

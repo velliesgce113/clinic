@@ -201,14 +201,7 @@ export default function BillingListClient({
                 userRole === 'admin' ? false : userId !== item?.patient_id
               }
             />
-            <Button
-              // disabled={item?.patient_id !== userId || userRole !== 'cashier'}
-              variant="ghost"
-              className="flex items-center gap-2 justify-start  text-gray-600 text-sm font-light"
-            >
-              Pay
-            </Button>
-            {(isReception || isAdmin) && (
+            {((isReception || isAdmin) && item?.status === 'UNPAID') && (
               <Button
                 variant="outline"
                 size="sm"
@@ -219,13 +212,13 @@ export default function BillingListClient({
               </Button>
             )}
 
-            {isAdmin && (
+            {/* {isAdmin && (
               <ActionDialog
                 type="delete"
                 deleteType="payment"
                 id={item?.id.toString()}
               />
-            )}
+            )} */}
           </div>
         </td>
       </tr>
@@ -273,7 +266,7 @@ export default function BillingListClient({
           <div className="flex justify-between mb-4">
             <SheetHeader>
               <SheetTitle>
-                Pay
+                Payment Details
               </SheetTitle>
             </SheetHeader>
             <div onClick={() => setOpen(false)}>

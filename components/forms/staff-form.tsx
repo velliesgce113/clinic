@@ -52,7 +52,6 @@ export const StaffForm = () => {
     try {
       setIsLoading(true);
       const resp = await createStaff(values);
-      console.log(resp);
 
       if (resp.success) {
         toast.success("Doctor added successfully!");
