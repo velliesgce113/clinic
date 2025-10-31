@@ -4,7 +4,7 @@ import { isAuthenticatedUser } from "../is-authenticated";
 import { buildQuery } from "./appointment";
 import { processAppointments } from "./patient";
 
-export async function getBursesDashboardStatistics(search?: string) {
+export async function getNursesDashboardStatistics(search?: string) {
   try {
     await isAuthenticatedUser();
 

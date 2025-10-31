@@ -251,7 +251,7 @@ export default function PatientListClient({
       {/* Appointment Form Sheet */}
       <Sheet open={openAppointment} onOpenChange={setOpenAppointment}>
         <SheetContent
-          className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:w-[50%] overflow-y-scroll mx-[25%]"
+          className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:w-[30%] overflow-y-scroll mx-[35%]"
           side="top"
           onPointerDownOutside={(e) => e.preventDefault()}
         >

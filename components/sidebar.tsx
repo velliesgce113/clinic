@@ -114,7 +114,13 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Appointments',
           href: '/record/appointments',
-          access: ['admin', 'doctor', 'nurse', 'reception'],
+          access: ['admin', 'nurse', 'reception'],
+          icon: ListOrdered,
+        },
+        {
+          name: 'Consultation',
+          href: '/record/appointments',
+          access: ['doctor'],
           icon: ListOrdered,
         },
         {

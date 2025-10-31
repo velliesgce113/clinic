@@ -19,7 +19,7 @@ import {
 } from "@/components/ui/card";
 import { SearchParamsProps } from "@/types";
 import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { getBursesDashboardStatistics } from "@/utils/services/nurses";
+import { getNursesDashboardStatistics } from "@/utils/services/nurses";
 
 import { columns, DataProps } from "../record/appointments/page";
 
@@ -29,7 +29,7 @@ const NursePage = async (props: SearchParamsProps) => {
   const searchParams = await props.searchParams;
   const searchQuery = (searchParams?.q || "") as string;
 
-  const data = await getBursesDashboardStatistics(searchQuery);
+  const data = await getNursesDashboardStatistics(searchQuery);
 
   if (!data) {
     return null;

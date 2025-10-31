@@ -1,7 +1,9 @@
-import db from "@/lib/db";
-import { daysOfWeek } from "..";
-import { isAuthenticatedUser } from "../is-authenticated";
-import { processAppointments } from "./patient";
+import db from '@/lib/db';
+import { daysOfWeek } from '..';
+import { isAuthenticatedUser } from '../is-authenticated';
+import { processAppointments } from './patient';
+import { startOfDay, endOfDay } from 'date-fns';
+import { getRole } from '@/utils/roles';
 
 export async function getAllDoctors({
   page,
@@ -24,9 +26,9 @@ export async function getAllDoctors({
       db.doctor.findMany({
         where: {
           OR: [
-            { email: { contains: search, mode: "insensitive" } },
-            { name: { contains: search, mode: "insensitive" } },
-            { specialization: { contains: search, mode: "insensitive" } },
+            { email: { contains: search, mode: 'insensitive' } },
+            { name: { contains: search, mode: 'insensitive' } },
+            { specialization: { contains: search, mode: 'insensitive' } },
           ],
         },
         include: {
@@ -34,13 +36,13 @@ export async function getAllDoctors({
         },
         skip: SKIP,
         take: LIMIT,
-        orderBy: { name: "asc" },
+        orderBy: { name: 'asc' },
       }),
       db.doctor.count(),
     ]);
 
     if (!doctors) {
-      return { success: false, message: "Data not found", status: 404 };
+      return { success: false, message: 'Data not found', status: 404 };
     }
 
     const totalPages = Math.ceil(totalRecord / LIMIT);
@@ -53,7 +55,7 @@ export async function getAllDoctors({
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -88,7 +90,7 @@ export async function getDoctorById(id: string) {
                 },
               },
             },
-            orderBy: { appointment_date: "desc" },
+            orderBy: { appointment_date: 'desc' },
             take: 10,
           },
         },
@@ -97,13 +99,13 @@ export async function getDoctorById(id: string) {
     ]);
 
     if (!doctor) {
-      return { success: false, message: "Doctor not found", status: 404 };
+      return { success: false, message: 'Doctor not found', status: 404 };
     }
 
     return { success: true, error: false, data: doctor, totalAppointment };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -118,13 +120,13 @@ export async function getRatingById(id: string) {
           select: { last_name: true, first_name: true },
         },
       },
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
 
     if (!ratings) {
       return {
         success: false,
-        message: "Ratings not found",
+        message: 'Ratings not found',
         status: 404,
 
         totalRatings: 0,
@@ -147,62 +149,126 @@ export async function getRatingById(id: string) {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
 export async function getDoctorDashboardStatistics() {
   try {
     const { userId } = await isAuthenticatedUser();
-
+    const role = await getRole();
+    const isDoctor = role === 'doctor';
     const today = new Date().getDay();
 
     const todayDay = daysOfWeek[today];
+    const start = startOfDay(new Date());
+    const end = endOfDay(new Date());
 
-    const [totalPatient, totalNurses, appointments, doctors] =
-      await Promise.all([
-        db.patient.count(),
-        db.staff.count({ where: { role: "NURSE" } }),
-        db.appointment.findMany({
-          where: { doctor_id: userId!, appointment_date: { lte: new Date() } },
-          include: {
-            patient: {
-              select: {
-                id: true,
-                first_name: true,
-                last_name: true,
-                img: true,
-                gender: true,
-              },
-            },
-            doctor: {
-              select: {
-                id: true,
-                name: true,
-                specialization: true,
-                img: true,
-              },
+    const [
+      totalPatient,
+      totalNurses,
+      appointments,
+      doctors,
+      encounterCount,
+      upcomingToken,
+    ] = await Promise.all([
+      db.patient.count(),
+      db.staff.count({ where: { role: 'NURSE' } }),
+      db.appointment.findMany({
+        where: { doctor_id: userId!, appointment_date: { lte: new Date() } },
+        include: {
+          patient: {
+            select: {
+              id: true,
+              first_name: true,
+              last_name: true,
+              img: true,
+              gender: true,
             },
           },
-          orderBy: { appointment_date: "desc" },
-        }),
-        db.doctor.findMany({
-          where: {
-            working_days: { some: { day: todayDay } },
+          doctor: {
+            select: {
+              id: true,
+              name: true,
+              specialization: true,
+              img: true,
+            },
           },
-          select: {
-            id: true,
-            name: true,
-            specialization: true,
-            img: true,
-            working_days: true,
+        },
+        orderBy: { appointment_date: 'desc' },
+      }),
+      db.doctor.findMany({
+        where: {
+          working_days: { some: { day: todayDay } },
+        },
+        select: {
+          id: true,
+          name: true,
+          specialization: true,
+          img: true,
+          working_days: true,
+        },
+        take: 5,
+      }),
+      (async () => {
+        const whereCondition: any = {
+          created_at: { gte: start, lte: end },
+        };
+
+        // Only apply doctor filter if role is doctor
+        if (isDoctor) {
+          whereCondition.doctor_id = userId;
+        }
+
+        const total = await db.queueToken.count({
+          where: whereCondition,
+        });
+
+        const grouped = await db.queueToken.groupBy({
+          by: ['status'],
+          where: whereCondition,
+          _count: { status: true },
+        });
+
+        return {
+          total,
+          breakdown: grouped.map((item) => ({
+            status: item.status,
+            count: item._count.status,
+          })),
+        };
+      })(),
+
+      db.queueToken.findFirst({
+        where: {
+          status: 'WAITING',
+          created_at: { gte: start, lte: end },
+        },
+        orderBy: { token_number: 'asc' },
+        include: {
+          patient: {
+            select: {
+              id: true,
+              first_name: true,
+              last_name: true,
+              gender: true,
+              img: true,
+            },
           },
-          take: 5,
-        }),
-      ]);
+          appointment: {
+            select: {
+              id: true,
+              type: true,
+              appointment_date: true,
+              time: true,
+            },
+          },
+        },
+      }),
+    ]);
 
     const { appointmentCounts, monthlyData } = await processAppointments(
-      appointments
+      appointments,
     );
 
     const last5Records = appointments?.slice(0, 5);
@@ -216,10 +282,12 @@ export async function getDoctorDashboardStatistics() {
       availableDoctors: doctors,
       totalNurses,
       monthlyData,
+      encounterCount,
+      upcomingToken,
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -228,12 +296,12 @@ export async function getDoctors() {
     const doctors = await db.doctor.findMany();
 
     if (!doctors) {
-      return { success: false, message: "Data not found", status: 404 };
+      return { success: false, message: 'Data not found', status: 404 };
     }
 
     return { data: doctors };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }

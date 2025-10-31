@@ -175,19 +175,10 @@ export default function AppointmentListClient({
 
   return (
     <div className="bg-white rounded-lg p-6 space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Consultation</h2>
-      </div>
       <div className="flex items-center justify-between">
         <div className="hidden lg:flex items-center gap-1">
-          <Users size={20} className="text-gray-500" />
-
-          <p className="text-2xl font-semibold">{totalRecords}</p>
-          <span className="text-gray-600 text-sm xl:text-base">
-            total appointments
-          </span>
+          <h2 className="text-xl font-semibold">Consultation</h2>
         </div>
-
         <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
           {userRole === 'doctor' && (
             <Button
