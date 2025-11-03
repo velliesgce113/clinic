@@ -35,15 +35,18 @@ export default function SignInPage() {
 
   // Ensure page has consistent background even before redirect
   return (
-      <SignIn
-        appearance={{
-          baseTheme: theme === 'dark' ? dark : undefined,
-          elements: {
-            formButtonPrimary: 'py-2.5',
-            formFieldInput: 'py-3',
-            footerAction: { display: 'none' },
-          },
-        }}
-      />
+    <SignIn
+      appearance={{
+        baseTheme: theme === 'dark' ? dark : undefined,
+        elements: {
+          socialButtonsBlockButton: { display: 'none' },
+          dividerRow: { display: 'none' },
+          formButtonPrimary: 'py-2.5',
+          formFieldInput: 'py-3',
+          footerAction: { display: 'none' },
+          only: 'email',
+        },
+      }}
+    />
   );
 }
