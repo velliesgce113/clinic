@@ -23,6 +23,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { LogoutButton } from './logout-button';
 import { Card } from './ui/card';
+import Image from 'next/image';
 
 const ACCESS_LEVELS_ALL = [
   'admin',
@@ -52,8 +53,14 @@ const SidebarIcon = ({ Icon }: { Icon: LucideIcon }) => {
 export const LogoLink = () => (
   <div className="flex items-center justify-center lg:justify-start gap-2">
     <Link href="/" className="flex items-center gap-2">
-      <div className="p-1.5 rounded-md bg-blue-600 text-white">
-        <Airplay size={22} />
+      <div className="p-1.5 rounded-md text-white">
+        <Image
+          src={'/logo.png'}
+          width={30}
+          height={30}
+          alt="Doctor"
+          className="w-full h-full object-cover"
+        />
       </div>
       <span className="hidden lg:flex text-base 2xl:text-xl font-bold">
         Clinic HMS

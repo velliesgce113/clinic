@@ -21,17 +21,13 @@ const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
       </div>
       <div className="hidden md:flex w-1/2 h-full relative">
         <Image
-          src={'/banner.jpg'}
+          src={'/logo.png'}
           width={1000}
           height={1000}
           alt="Doctor"
-          className="w-full h-full object-cover"
+          className="w-full h-full p-40 object-cover"
         />
         <div className="absolute top-0 left-0 w-full h-full bg-black bg-opacity-40 z-10 flex flex-col items-center justify-center">
-          <h1 className="text-3xl 2xl:text-5xl font-bold text-white">
-            Clinic HMS
-          </h1>
-          <p className="text-white text-base 2xl:text-lg">You're welcome</p>
         </div>
       </div>
     </div>
