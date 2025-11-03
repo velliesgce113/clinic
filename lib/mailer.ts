@@ -32,7 +32,7 @@ export async function staffCreatedEmail(htmlData: any) {
   try {
     const templatePath = path.join(
       process.cwd(),
-      'emails',
+      'public/emails',
       'StaffCreated.html',
     );
     const template = fs.readFileSync(templatePath, 'utf-8');
