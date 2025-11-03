@@ -1,9 +1,7 @@
 'use server';
 import nodemailer from 'nodemailer';
 import smtp from 'nodemailer-smtp-transport';
-import fs from 'fs';
 import Hogan from 'hogan.js';
-import path from 'path';
 import dotenv from 'dotenv';
 
 import { staffCreatedTemplate } from '@/emails/staffCreatedTemplate';
@@ -32,21 +30,6 @@ const transporter = nodemailer.createTransport(
 
 export async function staffCreatedEmail(htmlData: any) {
   try {
-    // const templatePath = path.join(
-    //   process.cwd(),
-    //   'public/emails',
-    //   'StaffCreated.html',
-    // );
-    // const template = fs.readFileSync(templatePath, 'utf-8');
-    // const compiledTemplate = Hogan.compile(template);
-
-    // // ✅ Properly pass template data
-    // const htmlToSend = compiledTemplate.render({
-    //   fullName: htmlData.name,
-    //   email: htmlData.email,
-    //   password: htmlData.password,
-    //   appUrl: APP_URL,
-    // });
 
     const compiledTemplate = Hogan.compile(staffCreatedTemplate);
     const htmlToSend = compiledTemplate.render({
