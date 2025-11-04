@@ -53,12 +53,10 @@ export const StaffForm = () => {
     try {
       setIsLoading(true);
       const resp = await createStaff(values);
-
       if (resp.success) {
         toast.success('Staff added successfully!');
         setOpen(false);
         router.refresh();
-
         form.reset();
       } else if (resp.error) {
         toast.error(resp.msg);
