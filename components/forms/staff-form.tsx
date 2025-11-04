@@ -1,25 +1,25 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { z } from "zod";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
 
-import { createStaff } from "@/app/actions/staff";
+import { createStaff } from '@/app/actions/staff';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
-import { StaffSchema } from "@/lib/schema";
-import { CustomInput } from "../custom-inputs";
-import { Button } from "../ui/button";
-import { Form } from "../ui/form";
+} from '@/components/ui/sheet';
+import { StaffSchema } from '@/lib/schema';
+import { CustomInput } from '../custom-inputs';
+import { Button } from '../ui/button';
+import { Form } from '../ui/form';
 
 const TYPES = [
   { label: 'Nurse', value: 'NURSE' },
@@ -32,19 +32,20 @@ const TYPES = [
 export const StaffForm = () => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const [open, setOpen] = useState(false);
 
   const form = useForm<z.infer<typeof StaffSchema>>({
     resolver: zodResolver(StaffSchema),
     defaultValues: {
-      name: "",
-      role: "NURSE",
-      phone: "",
-      email: "",
-      license_number: "",
-      address: "",
-      department: "",
-      img: "",
-      password: "",
+      name: '',
+      role: 'NURSE',
+      phone: '',
+      email: '',
+      license_number: '',
+      address: '',
+      department: '',
+      img: '',
+      password: '',
     },
   });
 
@@ -54,8 +55,8 @@ export const StaffForm = () => {
       const resp = await createStaff(values);
 
       if (resp.success) {
-        toast.success("Doctor added successfully!");
-
+        toast.success('Doctor added successfully!');
+        setOpen(false);
         router.refresh();
 
         form.reset();
@@ -64,15 +65,22 @@ export const StaffForm = () => {
       }
     } catch (error) {
       console.log(error);
-      toast.error("Something went wrong. Please try again.");
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <Sheet>
-      <Button size="sm" className="text-sm font-normal" asChild>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <Button
+        size="sm"
+        className="text-sm font-normal"
+        asChild
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
         <SheetTrigger>
           <Plus size={20} />
           Add Staff

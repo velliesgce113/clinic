@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import {
   Sheet,
@@ -6,36 +6,36 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from "@/components/ui/sheet";
-import { DoctorSchema } from "@/lib/schema";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import { z } from "zod";
+} from '@/components/ui/sheet';
+import { DoctorSchema } from '@/lib/schema';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
 
-import { createDoctor } from "@/app/actions/doctors";
-import { SPECIALIZATION } from "@/utils/settings";
-import { CustomInput, SwitchInput } from "../custom-inputs";
-import { Button } from "../ui/button";
-import { Form } from "../ui/form";
-import { Label } from "../ui/label";
+import { createDoctor } from '@/app/actions/doctors';
+import { SPECIALIZATION } from '@/utils/settings';
+import { CustomInput, SwitchInput } from '../custom-inputs';
+import { Button } from '../ui/button';
+import { Form } from '../ui/form';
+import { Label } from '../ui/label';
 
 const TYPES = [
-  { label: "Full-Time", value: "FULL" },
-  { label: "Part-Time", value: "PART" },
+  { label: 'Full-Time', value: 'FULL' },
+  { label: 'Part-Time', value: 'PART' },
 ];
 
 const WORKING_DAYS = [
-  { label: "Sunday", value: "sunday" },
-  { label: "Monday", value: "monday" },
-  { label: "Tuesday", value: "tuesday" },
-  { label: "Wednesday", value: "wednesday" },
-  { label: "Thursday", value: "thursday" },
-  { label: "Friday", value: "friday" },
-  { label: "Saturday", value: "saturday" },
+  { label: 'Sunday', value: 'sunday' },
+  { label: 'Monday', value: 'monday' },
+  { label: 'Tuesday', value: 'tuesday' },
+  { label: 'Wednesday', value: 'wednesday' },
+  { label: 'Thursday', value: 'thursday' },
+  { label: 'Friday', value: 'friday' },
+  { label: 'Saturday', value: 'saturday' },
 ];
 
 type Day = {
@@ -48,27 +48,28 @@ export const DoctorForm = () => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const [workSchedule, setWorkSchedule] = useState<Day[]>([]);
+  const [open, setOpen] = useState(false);
 
   const form = useForm<z.infer<typeof DoctorSchema>>({
     resolver: zodResolver(DoctorSchema),
     defaultValues: {
-      name: "",
-      type: "FULL",
-      specialization: "",
-      phone: "",
-      email: "",
-      password: "",
-      license_number: "",
-      address: "",
-      department: "",
-      img: "",
+      name: '',
+      type: 'FULL',
+      specialization: '',
+      phone: '',
+      email: '',
+      password: '',
+      license_number: '',
+      address: '',
+      department: '',
+      img: '',
     },
   });
 
   const handleOnSubmit = async (values: z.infer<typeof DoctorSchema>) => {
     try {
       if (workSchedule?.length === 0) {
-        toast.error("Please add at least one working day!");
+        toast.error('Please add at least one working day!');
         return;
       }
 
@@ -79,8 +80,8 @@ export const DoctorForm = () => {
       });
 
       if (resp.success) {
-        toast.success("Doctor added successfully!");
-
+        toast.success('Doctor added successfully!');
+        setOpen(false);
         router.refresh();
         setWorkSchedule([]);
         form.reset();
@@ -89,29 +90,36 @@ export const DoctorForm = () => {
       }
     } catch (error) {
       console.log(error);
-      toast.error("Something went wrong. Please try again.");
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  const selectedSpecialization = form.watch("specialization");
+  const selectedSpecialization = form.watch('specialization');
 
   useEffect(() => {
     if (selectedSpecialization) {
       const department = SPECIALIZATION.find(
-        (el) => el.value === selectedSpecialization
+        (el) => el.value === selectedSpecialization,
       );
 
       if (department) {
-        form.setValue("department", department?.department);
+        form.setValue('department', department?.department);
       }
     }
   }, [selectedSpecialization]);
 
   return (
-    <Sheet>
-      <Button size="sm" className="text-sm font-normal" asChild>
+    <Sheet open={open} onOpenChange={setOpen}>
+      <Button
+        size="sm"
+        className="text-sm font-normal"
+        asChild
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
         <SheetTrigger>
           <Plus size={20} />
           Add Doctor
