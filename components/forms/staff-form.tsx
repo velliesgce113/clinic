@@ -55,7 +55,7 @@ export const StaffForm = () => {
       const resp = await createStaff(values);
 
       if (resp.success) {
-        toast.success('Doctor added successfully!');
+        toast.success('Staff added successfully!');
         setOpen(false);
         router.refresh();
 
