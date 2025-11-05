@@ -15,19 +15,26 @@ export async function getAllStaffs({
 
     const SKIP = (PAGE_NUMBER - 1) * LIMIT;
 
+     const whereCondition = {
+       NOT: [{ role: 'DOCTOR' }, { role: 'ADMIN' }], // 👈 exclude DOCTOR and ADMIN
+       OR: search
+         ? [
+             { email: { contains: search, mode: 'insensitive' } },
+             { name: { contains: search, mode: 'insensitive' } },
+           ]
+         : undefined,
+     };
+
     const [staffs, totalRecord] = await Promise.all([
-      db.staff.findMany({
-        where: {
-          OR: [
-            { email: { contains: search, mode: "insensitive" } },
-            { name: { contains: search, mode: "insensitive" } },
-          ],
-        },
+      db.user.findMany({
+        where: whereCondition,
         skip: SKIP,
         take: LIMIT,
-        orderBy: { name: "asc" },
+        orderBy: { id: 'desc' },
       }),
-      db.staff.count(),
+      db.user.count({
+        where: { NOT: [{ role: 'DOCTOR' }, { role: 'ADMIN' }] },
+      }),
     ]);
 
     if (!staffs) {

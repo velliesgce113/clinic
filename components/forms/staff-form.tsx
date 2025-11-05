@@ -52,14 +52,16 @@ export const StaffForm = () => {
   const handleOnSubmit = async (values: z.infer<typeof StaffSchema>) => {
     try {
       setIsLoading(true);
-      const resp = await createStaff(values);
-      if (resp.success) {
-        toast.success('Staff added successfully!');
+      const res = await createStaff(values);
+
+      console.log({ res });
+      if (res.success) {
+        toast.success(res?.msg || 'Staff added successfully!');
         setOpen(false);
         router.refresh();
         form.reset();
-      } else if (resp.error) {
-        toast.error(resp.msg);
+      } else if (res.error) {
+        toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);

@@ -1,15 +1,15 @@
-import { PopoverClose } from "@radix-ui/react-popover";
-import { formatDistanceToNow } from "date-fns";
-import { Bell } from "lucide-react";
-import Link from "next/link";
+import { PopoverClose } from '@radix-ui/react-popover';
+import { formatDistanceToNow } from 'date-fns';
+import { Bell } from 'lucide-react';
+import Link from 'next/link';
 
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@/components/ui/popover";
-import { cn } from "@/lib/utils";
-import { getNotification } from "@/utils/services/generaal-services";
+} from '@/components/ui/popover';
+import { cn } from '@/lib/utils';
+import { getNotification } from '@/utils/services/generaal-services';
 
 export const NotificationPanel = async () => {
   const { data } = await getNotification();
@@ -39,12 +39,12 @@ export const NotificationPanel = async () => {
                 No notifications yet
               </div>
             ) : (
-              data?.map((notification) => (
+              data?.map((notification: any) => (
                 <button
                   key={notification.id}
                   className={cn(
-                    "w-full px-4 py-3 flex flex-col gap-1 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors",
-                    !notification.isRead && "bg-blue-600/10"
+                    'w-full px-4 py-3 flex flex-col gap-1 text-left hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors',
+                    !notification.isRead && 'bg-blue-600/10',
                   )}
                 >
                   <div className="flex items-center justify-between">

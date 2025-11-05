@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { DrugCategory } from './types/pharmacy';
 
+export const LoginSchema = z.object({
+  email: z.string().email('Enter a valid email'),
+  password: z.string().min(6, 'Password must be at least 6 characters'),
+});
+
 export const PatientFormSchema = z.object({
   first_name: z
     .string()

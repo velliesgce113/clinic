@@ -53,20 +53,20 @@ export const AddDiagnosis = ({
   const handleOnSubmit = async (values: z.infer<typeof DiagnosisSchema>) => {
     try {
       setIsLoading(true);
-      const resp = await addNewDiagnosis({
+      const res= await addNewDiagnosis({
         ...values,
         doctor_id: doctor_id,
         appointment_id: appointment_id,
       });
 
-      if (resp.success) {
+      if (res.success) {
         toast.success("Vital Signs added successfully!");
 
         router.refresh();
 
         form.reset();
-      } else if (resp.error) {
-        toast.error(resp.msg);
+      } else if (res.error) {
+        toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);

@@ -1,16 +1,21 @@
-"use client";
+'use client';
 
-import { LogOut } from "lucide-react";
-import { Button } from "./ui/button";
-
-// import { useClerk } from "@clerk/nextjs";
+import { LogOut } from 'lucide-react';
+import { Button } from './ui/button';
+import { logout } from '@/lib/auth'; // 👈 import your server action
+import { useRouter } from 'next/navigation';
 
 export const LogoutButton = () => {
-  // const { signOut } = useClerk();
+  const router = useRouter();
+
+  const logoutUser = async () => {
+    await logout(); // 👈 call your server action
+    router.push('/sign-in'); // 👈 redirect to login
+  };
 
   return (
     <Button
-      // onClick={() => signOut({ redirectUrl: "/sign-in" })}
+      onClick={logoutUser}
       variant="outline"
       className="w-fit bottom-0 gap-2 px-0 md:px-4"
     >

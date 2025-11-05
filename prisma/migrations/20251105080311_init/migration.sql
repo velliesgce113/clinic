@@ -56,6 +56,7 @@ CREATE TABLE "User" (
     "img" TEXT,
     "role" "Role" NOT NULL DEFAULT 'PATIENT',
     "status" "UserStatus" NOT NULL DEFAULT 'PENDING',
+    "colorCode" TEXT,
     "details" JSONB,
     "token" TEXT,
     "token_type" TEXT,
@@ -302,7 +303,7 @@ CREATE TABLE "Services" (
 -- CreateTable
 CREATE TABLE "Notification" (
     "id" SERIAL NOT NULL,
-    "user_id" TEXT NOT NULL,
+    "user_id" INTEGER NOT NULL,
     "title" TEXT NOT NULL,
     "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "message" TEXT NOT NULL,

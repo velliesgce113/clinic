@@ -26,18 +26,18 @@ export const AppointmentAction = ({ id, status, onSuccess }: ActionProps) => {
         reason ||
         `Appointment has ben ${selected.toLowerCase()} on ${new Date()}`;
 
-      const resp = await appointmentAction(
+      const res= await appointmentAction(
         id,
         selected as AppointmentStatus,
         newReason,
       );
 
-      if (resp.success) {
-        toast.success(resp.msg);
+      if (res.success) {
+        toast.success(res.msg);
         onSuccess?.();
         router.refresh();
-      } else if (resp.error) {
-        toast.error(resp.msg);
+      } else if (res.error) {
+        toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);

@@ -1,14 +1,10 @@
 import { auth } from '@/lib/auth';
-import { redirect } from "next/navigation";
+import { redirect } from 'next/navigation';
 
 export const isAuthenticatedUser = async () => {
-  const user = await auth();
+  const user: any = await auth();
 
-  const { sessionClaims, userId } = user;
+  if (!user?.userId) redirect('/sign-in');
 
-  const role = sessionClaims?.metadata.role;
-
-  if (!userId) redirect("/sign-in");
-
-  return { user, userId, role: role?.toUpperCase() };
+  return { user, userId: user?.userId, role: user?.role?.toUpperCase() };
 };

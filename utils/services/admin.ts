@@ -1,5 +1,5 @@
 import db from "@/lib/db";
-import { Prisma, Role } from "@prisma/client";
+import { Prisma } from "@prisma/client";
 import { daysOfWeek } from "..";
 import { processAppointments } from "./patient";
 import { isAuthenticatedUser } from "../is-authenticated";
@@ -19,7 +19,7 @@ export async function getAdminDashboardStatistics() {
     const [totalPatient, totalDoctors, appointments, doctors] =
       await Promise.all([
         db.patient.count(),
-        db.doctor.count(),
+        db.user.count(),
         db.appointment.findMany({
           include: {
             patient: {
@@ -36,7 +36,7 @@ export async function getAdminDashboardStatistics() {
               select: {
                 id: true,
                 name: true,
-                specialization: true,
+                // specialization: true,  
                 img: true,
                 colorCode: true,
               },
@@ -44,16 +44,16 @@ export async function getAdminDashboardStatistics() {
           },
           orderBy: { appointment_date: "desc" },
         }),
-        db.doctor.findMany({
-          where: {
-            working_days: { some: { day: todayDay } },
-          },
+        db.user.findMany({
+          // where: {
+          //   working_days: { some: { day: todayDay } },
+          // },
           select: {
             id: true,
             name: true,
-            specialization: true,
+            // specialization: true,
             img: true,
-            working_days: true,
+            // working_days: true,
             colorCode: true,
           },
           take: 5,
@@ -127,7 +127,7 @@ export async function getUsers({
 
     const SKIP = (PAGE_NUMBER - 1) * LIMIT;
 
-    const where: Prisma.UserWhereInput = {
+    const where = {
       ...(search && {
         OR: [
           { email: { contains: search, mode: "insensitive" } },
@@ -135,7 +135,7 @@ export async function getUsers({
           { id: { contains: search, mode: "insensitive" } },
         ],
       }),
-      ...(role && role !== "ALL" && { role: role as Role }),
+      ...(role && role !== "ALL" && { role: role }),
     };
 
     const [data, totalRecord] = await Promise.all([

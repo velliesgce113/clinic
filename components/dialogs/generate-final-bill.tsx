@@ -44,16 +44,16 @@ export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
     try {
       setIsLoading(true);
       // alert("Please");
-      const resp = await generateBill(values);
+      const res= await generateBill(values);
 
-      if (resp.success) {
+      if (res.success) {
         toast.success("Patient bill generated successfully!");
 
         router.refresh();
 
         form.reset();
-      } else if (resp.error) {
-        toast.error(resp.msg);
+      } else if (res.error) {
+        toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);

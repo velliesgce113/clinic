@@ -1,7 +1,7 @@
 "use client";
 
 import { requestLeave } from "@/app/actions/leaves";
-import { useUser } from "@clerk/nextjs";
+import { useUser } from '@/hooks/useUser';
 import { LeaveType } from "@prisma/client";
 import { useState } from "react";
 import { DateRange } from "react-day-picker";

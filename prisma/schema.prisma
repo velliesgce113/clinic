@@ -122,6 +122,7 @@ model User {
   img           String?
   role          Role      @default(PATIENT)
   status        UserStatus @default(PENDING)
+  colorCode      String?
   details       Json?
   token         String?
   token_type    String?
@@ -397,7 +398,7 @@ model Services {
 
 model Notification {
   id      Int      @id @default(autoincrement())
-  user_id String
+  user_id Int
   title   String
   date    DateTime @default(now())
   message String

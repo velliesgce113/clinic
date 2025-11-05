@@ -60,16 +60,16 @@ export default function ReviewForm({ staffId }: { staffId: string }) {
   const handleOnSubmit = async (values: ReviewFormValues) => {
     try {
       setIsLoading(true);
-      const resp = await addReview(values);
+      const res= await addReview(values);
 
-      if (resp.success) {
+      if (res.success) {
         toast.success("Review added successfully!");
 
         router.refresh();
 
         form.reset();
-      } else if (resp.error) {
-        toast.error(resp.msg);
+      } else if (res.error) {
+        toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);

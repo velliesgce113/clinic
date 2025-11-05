@@ -37,16 +37,16 @@ export const AddService = () => {
   const handleOnSubmit = async (values: z.infer<typeof ServicesSchema>) => {
     try {
       setIsLoading(true);
-      const resp = await addNewService(values);
+      const res= await addNewService(values);
 
-      if (resp.success) {
+      if (res.success) {
         toast.success("Service added successfully!");
 
         router.refresh();
 
         form.reset();
-      } else if (resp.error) {
-        toast.error(resp.msg);
+      } else if (res.error) {
+        toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);

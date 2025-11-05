@@ -47,15 +47,15 @@ export const AddBills = ({ id, appId, servicesData }: DataProps) => {
   const handleOnSubmit = async (values: z.infer<typeof PatientBillSchema>) => {
     try {
       setIsLoading(true);
-      const resp = await addNewBill(values);
+      const res= await addNewBill(values);
 
-      if (resp.success) {
+      if (res.success) {
         toast.success("Patient bill added successfully!");
 
         form.reset();
         router.refresh();
-      } else if (resp.error) {
-        toast.error(resp.msg);
+      } else if (res.error) {
+        toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);

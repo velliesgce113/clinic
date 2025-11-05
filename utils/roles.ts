@@ -1,23 +1,19 @@
-import { Roles } from "@/types/globals";
+import { Roles } from '@/types/globals';
 import { auth } from '@/lib/auth';
-import { USER_ROLES } from ".";
+import { USER_ROLES } from '.';
 
 export const checkRole = async (role: Roles) => {
-  const { sessionClaims } = await auth();
+  const user = await auth();
 
-  const user_role = (
-    sessionClaims?.metadata.role || USER_ROLES.PATIENT
-  ).toUpperCase();
+  const user_role = (user?.role || USER_ROLES.PATIENT).toUpperCase();
 
   return user_role === role;
 };
 
 export const getRole = async () => {
-  const { sessionClaims } = await auth();
+  const user = await auth();
 
-  const role = (
-    sessionClaims?.metadata.role || USER_ROLES.PATIENT
-  ).toLowerCase();
+  const role = (user?.role || USER_ROLES.PATIENT).toLowerCase();
 
   return role;
 };

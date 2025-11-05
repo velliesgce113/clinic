@@ -1,41 +1,108 @@
 'use client';
 
-import { SignIn, useUser } from '@clerk/nextjs';
-import { dark } from '@clerk/themes';
-import { useTheme } from 'next-themes';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { z } from 'zod';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { login } from '@/app/actions/auth';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from '@/components/ui/form';
+import { LoginSchema } from '@/lib/schema';
 
-export default function SignInPage() {
-  const { user, isLoaded } = useUser();
-  const { theme } = useTheme();
+export default function LoginForm() {
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [serverError, setServerError] = useState('');
 
-  const [isRedirecting, setIsRedirecting] = useState(false);
+  const form = useForm<z.infer<typeof LoginSchema>>({
+    resolver: zodResolver(LoginSchema),
+    defaultValues: {
+      email: 'geto.cloud@gmail.com',
+      password: 'Vellies@2025',
+    },
+  });
 
-  useEffect(() => {
-    if (isLoaded && user) {
-      const role = user?.publicMetadata?.role;
-      if (role) {
-        setIsRedirecting(true);
-        // small delay prevents white flash
-        setTimeout(() => router.push(`/${role}`), 300);
+  const onSubmit = async (values: z.infer<typeof LoginSchema>) => {
+    setLoading(true);
+    setServerError('');
+
+    try {
+      const res = await login(values);
+
+      if (res.success) {
+        router.push('/admin');
+      } else {
+        setServerError(res.msg);
       }
+    } catch (error: any) {
+      console.error(error);
+      setServerError('Something went wrong. Try again later.');
+    } finally {
+      console.log(5);
+      setLoading(false);
     }
-  }, [isLoaded, user, router]);
+  };
 
-  // Show loader while redirecting to avoid white flash
-  if (isRedirecting) {
-    return (
-      <div className="flex items-center justify-center min-h-screen text-black">
-        <p className="animate-pulse">Redirecting...</p>
-      </div>
-    );
-  }
-
-  // Ensure page has consistent background even before redirect
   return (
-    <>
-    </>
+    <div className="max-w-md mx-auto w-full bg-white shadow-md rounded-2xl p-6">
+      <h2 className="text-2xl font-semibold mb-4 text-center">Login</h2>
+
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Email</FormLabel>
+                <FormControl>
+                  <Input
+                    type="email"
+                    placeholder="Enter your email"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Password</FormLabel>
+                <FormControl>
+                  <Input
+                    type="password"
+                    placeholder="Enter your password"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+
+          {serverError && (
+            <p className="text-red-500 text-sm text-center">{serverError}</p>
+          )}
+
+          <Button type="submit" className="w-full" disabled={loading}>
+            {loading ? 'Signing in...' : 'Sign in'}
+          </Button>
+        </form>
+      </Form>
+    </div>
   );
 }

@@ -46,18 +46,18 @@ export const AppointmentActionDialog = ({
           type === "approve" ? "scheduled" : "cancelled"
         } on ${new Date()}`;
 
-      const resp = await appointmentAction(
+      const res= await appointmentAction(
         id,
         type === "approve" ? "SCHEDULED" : "CANCELLED",
         newReason
       );
 
-      if (resp.success) {
-        toast.success(resp.msg);
+      if (res.success) {
+        toast.success(res.msg);
         setReason("");
         router.refresh();
-      } else if (resp.error) {
-        toast.error(resp.msg);
+      } else if (res.error) {
+        toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);
