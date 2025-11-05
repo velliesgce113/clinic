@@ -114,22 +114,22 @@ enum StockUpdateType {
 }
 
 model User {
-  id            Int       @id @default(autoincrement())
-  email         String    @unique
+  id            Int        @id @default(autoincrement())
+  email         String     @unique
   password      String
   name          String
-  phone         String?   @unique
+  phone         String?    @unique
   img           String?
-  role          Role      @default(PATIENT)
+  role          Role       @default(PATIENT)
   status        UserStatus @default(PENDING)
-  colorCode      String?
+  colorCode     String?
   details       Json?
   token         String?
   token_type    String?
   token_expires DateTime?
-  lastLogin     DateTime? @default(now())
-  created_at    DateTime  @default(now())
-  updated_at    DateTime  @updatedAt
+  lastLogin     DateTime?
+  created_at    DateTime   @default(now())
+  updated_at    DateTime   @updatedAt
 
   // Relations
   leaves             Leave[]

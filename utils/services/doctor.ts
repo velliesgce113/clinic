@@ -22,23 +22,27 @@ export async function getAllDoctors({
 
     const SKIP = (PAGE_NUMBER - 1) * LIMIT;
 
+    const whereCondition: any = {
+      role: 'DOCTOR',
+      ...(search && {
+        OR: [
+          { email: { contains: search, mode: 'insensitive' } },
+          { name: { contains: search, mode: 'insensitive' } },
+        ],
+      }),
+    };
+
     const [doctors, totalRecord] = await Promise.all([
-      db.doctor.findMany({
-        where: {
-          OR: [
-            { email: { contains: search, mode: 'insensitive' } },
-            { name: { contains: search, mode: 'insensitive' } },
-            { specialization: { contains: search, mode: 'insensitive' } },
-          ],
-        },
+      db.user.findMany({
+        where: whereCondition,
         include: {
-          working_days: true,
+          WorkingDays: true,
         },
         skip: SKIP,
         take: LIMIT,
-        orderBy: { name: 'asc' },
+        orderBy: { id: 'desc' },
       }),
-      db.doctor.count(),
+      db.user.count({ where: { role: 'DOCTOR' } }),
     ]);
 
     if (!doctors) {
@@ -64,11 +68,11 @@ export async function getDoctorById(id: string) {
     await isAuthenticatedUser();
 
     const [doctor, totalAppointment] = await Promise.all([
-      db.doctor.findUnique({
-        where: { id },
+      db.user.findUnique({
+        where: { id: Number(id) },
         include: {
-          working_days: true,
-          appointments: {
+          WorkingDays: true,
+          doctorAppointments: {
             include: {
               patient: {
                 select: {
@@ -84,7 +88,7 @@ export async function getDoctorById(id: string) {
                 select: {
                   id: true,
                   name: true,
-                  specialization: true,
+                  details: true,
                   img: true,
                   colorCode: true,
                 },
@@ -95,7 +99,7 @@ export async function getDoctorById(id: string) {
           },
         },
       }),
-      db.appointment.count({ where: { doctor_id: id } }),
+      db.appointment.count({ where: { doctor_id: Number(id) } }),
     ]);
 
     if (!doctor) {
@@ -114,7 +118,7 @@ export async function getRatingById(id: string) {
     await isAuthenticatedUser();
 
     const ratings = await db.rating.findMany({
-      where: { staff_id: id },
+      where: { staff_id: Number(id) },
       include: {
         patient: {
           select: { last_name: true, first_name: true },
@@ -173,7 +177,7 @@ export async function getDoctorDashboardStatistics() {
       upcomingToken,
     ] = await Promise.all([
       db.patient.count(),
-      db.staff.count({ where: { role: 'NURSE' } }),
+      db.user.count({ where: { role: 'NURSE' } }),
       db.appointment.findMany({
         where: { doctor_id: userId!, appointment_date: { lte: new Date() } },
         include: {
@@ -190,23 +194,23 @@ export async function getDoctorDashboardStatistics() {
             select: {
               id: true,
               name: true,
-              specialization: true,
+              details: true,
               img: true,
             },
           },
         },
         orderBy: { appointment_date: 'desc' },
       }),
-      db.doctor.findMany({
+      db.user.findMany({
         where: {
-          working_days: { some: { day: todayDay } },
+          WorkingDays: { some: { day: todayDay } },
         },
         select: {
           id: true,
           name: true,
-          specialization: true,
+          details: true,
           img: true,
-          working_days: true,
+          WorkingDays: true,
         },
         take: 5,
       }),
@@ -293,7 +297,7 @@ export async function getDoctorDashboardStatistics() {
 
 export async function getDoctors() {
   try {
-    const doctors = await db.doctor.findMany();
+    const doctors = await db.user.findMany();
 
     if (!doctors) {
       return { success: false, message: 'Data not found', status: 404 };

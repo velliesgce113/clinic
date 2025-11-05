@@ -1,4 +1,4 @@
-import db from "@/lib/db";
+import db from '@/lib/db';
 
 export async function getAllStaffs({
   page,
@@ -15,15 +15,15 @@ export async function getAllStaffs({
 
     const SKIP = (PAGE_NUMBER - 1) * LIMIT;
 
-     const whereCondition = {
-       NOT: [{ role: 'DOCTOR' }, { role: 'ADMIN' }], // 👈 exclude DOCTOR and ADMIN
-       OR: search
-         ? [
-             { email: { contains: search, mode: 'insensitive' } },
-             { name: { contains: search, mode: 'insensitive' } },
-           ]
-         : undefined,
-     };
+    const whereCondition: any = {
+      NOT: [{ role: 'DOCTOR' }, { role: 'ADMIN' }], // 👈 exclude DOCTOR and ADMIN
+      OR: search
+        ? [
+            { email: { contains: search, mode: 'insensitive' } },
+            { name: { contains: search, mode: 'insensitive' } },
+          ]
+        : undefined,
+    };
 
     const [staffs, totalRecord] = await Promise.all([
       db.user.findMany({
@@ -38,7 +38,7 @@ export async function getAllStaffs({
     ]);
 
     if (!staffs) {
-      return { success: false, message: "Data not found", status: 404 };
+      return { success: false, message: 'Data not found', status: 404 };
     }
 
     const totalPages = Math.ceil(totalRecord / LIMIT);
@@ -51,6 +51,6 @@ export async function getAllStaffs({
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }

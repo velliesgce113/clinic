@@ -39,28 +39,32 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
                 <h1 className="text-xl font-semibold uppercase">{data.name}</h1>
               </div>
               <p className="text-sm text-gray-500">
-                {data?.address || "No address information"}
+                {data?.address || 'No address information'}
               </p>
               <div className="mt-4 flex items-center justify-between gap-2 flex-wrap text-xs font-medium">
                 <div className="w-full flex text-base">
                   <span>License #: </span>
-                  <p className="font-semibold flex-1">{data?.license_number}</p>
+                  <p className="font-semibold flex-1">
+                    {data?.details?.license_number}
+                  </p>
                 </div>
                 <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
                   <FaBriefcaseMedical className="text-lg" />
-                  <span className="capitalize">{data?.specialization}</span>
+                  <span className="capitalize">
+                    {data?.details?.specialization}
+                  </span>
                 </div>
                 <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
                   <BsPersonWorkspace className="text-lg" />
-                  <span>{data.type}</span>
+                  <span>{data?.type}</span>
                 </div>
                 <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
                   <MdEmail className="text-lg" />
-                  <span>{data?.email || "-"}</span>
+                  <span>{data?.email || '-'}</span>
                 </div>
                 <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
                   <MdLocalPhone className="text-lg" />
-                  <span className="flex-1">{data?.phone || "-"}</span>
+                  <span className="flex-1">{data?.phone || '-'}</span>
                 </div>
               </div>
             </div>
@@ -79,7 +83,7 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
               <FaCalendarDays className="size-5" />
               <div className="">
                 <h1 className="text-xl font-semibold">
-                  {data?.working_days?.length}
+                  {data?.WorkingDays?.length}
                 </h1>
                 <span className="text-sm text-gray-400">Working Days</span>
               </div>
@@ -88,7 +92,7 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
               <IoTimeSharp className="size-5" />
               <div className="">
                 <h1 className="text-lg font-semibold">
-                  {availableDays({ data: data?.working_days })}
+                  {availableDays({ data: data?.WorkingDays })}
                 </h1>
                 <span className="text-sm text-gray-400">Working Hours</span>
               </div>
@@ -97,7 +101,7 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
               <BsCalendarDateFill className="size-5" />
               <div className="">
                 <h1 className="text-xl font-semibold">
-                  {new Intl.DateTimeFormat("en-GB").format(data?.created_at)}
+                  {new Intl.DateTimeFormat('en-GB').format(data?.created_at)}
                 </h1>
                 <span className="text-sm text-gray-400">Date Joined</span>
               </div>

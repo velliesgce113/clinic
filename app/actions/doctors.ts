@@ -2,10 +2,11 @@
 
 import db from '@/lib/db';
 import { DoctorSchema, WorkingDaysSchema } from '@/lib/schema';
-import { generateRandomColor } from '@/utils';
+import { generateRandomColor, USER_ROLES } from '@/utils';
 import { checkRole } from '@/utils/roles';
 import { auth, clerkClient } from '@/lib/auth';
 import { staffCreatedEmail } from '@/lib/mailer';
+import { passwordBcrypt } from '@/lib/bcrypt';
 
 export const createDoctor = async (data: any) => {
   try {
@@ -17,6 +18,7 @@ export const createDoctor = async (data: any) => {
     }
 
     const values = DoctorSchema.safeParse(data);
+
     const workdaysValues = WorkingDaysSchema.safeParse(data?.work_schedule);
 
     if (!values.success || !workdaysValues.success) {
@@ -25,23 +27,17 @@ export const createDoctor = async (data: any) => {
 
     const validatedData = values?.data;
     const password = values?.data?.password;
-    const client = await clerkClient();
+    const hashedPassword = await passwordBcrypt(password || 'Admin@123');
 
-    const user = await client.users.createUser({
-      emailAddress: [validatedData.email],
-      password: validatedData.password,
-      firstName: validatedData.name.split(' ')[0],
-      lastName: validatedData.name.split(' ')[1],
-      publicMetadata: { role: 'doctor' },
-    });
-
-    delete validatedData['password'];
-
-    const doctor = await db.doctor.create({
+    const user = await db.user.create({
       data: {
-        ...validatedData,
+        name: validatedData.name,
+        role: 'DOCTOR',
+        phone: validatedData.phone,
+        email: validatedData.email,
+        password: hashedPassword,
+        details: validatedData,
         colorCode: generateRandomColor(),
-        id: user.id,
       },
     });
 
@@ -50,7 +46,7 @@ export const createDoctor = async (data: any) => {
     await Promise.all(
       workDaysValidatedData.map((el) =>
         db.workingDays.create({
-          data: { ...el, doctor_id: doctor.id },
+          data: { ...el, doctor_id: user.id },
         }),
       ),
     );
@@ -67,7 +63,18 @@ export const createDoctor = async (data: any) => {
     await staffCreatedEmail({ ...validatedData, password });
     return { success: true, error: false, msg: 'Doctor added successfully.' };
   } catch (error: any) {
-    console.log(error);
-    return { success: false, error: true, msg: error?.message };
+    console.error('❌ Error while fetching doctor data:', error);
+
+    let message = 'Something went wrong. Please try again later.';
+
+    if (error.code === 'P2021') {
+      message = 'Database table not found. Please contact support.';
+    } else if (error.code === 'P2002') {
+      message = 'Duplicate entry found. Please check the email & phone.';
+    } else if (error.message?.includes('Unauthorized')) {
+      message = 'You are not authorized to perform this action.';
+    }
+
+    return { success: false, error: true, msg: message };
   }
 };

@@ -12,36 +12,41 @@ import { isAuthenticatedUser } from "@/utils/is-authenticated";
 import { checkRole } from "@/utils/roles";
 import { getAllStaffs } from "@/utils/services/staffs";
 import { DATA_LIMIT } from "@/utils/settings";
-import { Staff } from "@prisma/client";
+import { UserStatus } from '@/components/status';
 
 const columns = [
   {
-    header: "Info",
-    key: "name",
+    header: 'Info',
+    key: 'name',
   },
   {
-    header: "Role",
-    key: "role",
-    className: "hidden md:table-cell",
+    header: 'Role',
+    key: 'role',
+    className: 'hidden md:table-cell',
   },
   {
-    header: "Phone",
-    key: "contact",
-    className: "hidden md:table-cell",
+    header: 'Phone',
+    key: 'contact',
+    className: 'hidden md:table-cell',
   },
   {
-    header: "Email",
-    key: "email",
-    className: "hidden lg:table-cell",
+    header: 'Email',
+    key: 'email',
+    className: 'hidden lg:table-cell',
   },
   {
-    header: "Joined Date",
-    key: "created_at",
-    className: "hidden xl:table-cell",
+    header: 'Joined Date',
+    key: 'created_at',
+    className: 'hidden xl:table-cell',
   },
   {
-    header: "Actions",
-    key: "action",
+    header: 'Status',
+    key: 'status',
+    className: 'hidden xl:table-cell',
+  },
+  {
+    header: 'Actions',
+    key: 'action',
   },
 ];
 const ManageStaffs = async (props: SearchParamsProps) => {
@@ -61,7 +66,7 @@ const ManageStaffs = async (props: SearchParamsProps) => {
   if (!data) {
     return null;
   }
-  const renderRow = (item: Staff) => (
+  const renderRow = (item: any) => (
     <tr key={item.id} className="table-style">
       <td className="flex items-center gap-4 p-4">
         <ProfileImage url={item?.img!} name={item.name} />
@@ -75,10 +80,12 @@ const ManageStaffs = async (props: SearchParamsProps) => {
       <td className="hidden md:table-cell">{item.phone}</td>
       <td className="hidden lg:table-cell">{item.email}</td>
       <td className="hidden xl:table-cell">{formatDate(item?.created_at)}</td>
+      <td className="hidden lg:table-cell text-gray-500">
+        <UserStatus status={item?.status} />
+      </td>
       <td>
         <div className="flex items-center gap-2">
           <ActionDialog type="staff" data={item} />
-
           {isAdmin && (
             <ActionDialog type="delete" id={item.id} deleteType="staff" />
           )}
@@ -100,14 +107,12 @@ const ManageStaffs = async (props: SearchParamsProps) => {
 
         <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
           <SearchInput />
-
           {isAdmin && <StaffForm />}
         </div>
       </div>
 
       <div className="overflow-x-auto mt-4">
         <Table columns={columns} renderRow={renderRow} data={data} />
-
         <Pagination
           totalRecords={totalRecord}
           currentPage={currentPage}

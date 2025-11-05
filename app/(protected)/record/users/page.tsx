@@ -75,10 +75,10 @@ const ManageUsers = async (props: SearchParamsProps) => {
       <td className="hidden md:table-cell">{item?.email}</td>
       <td className="table-cell capitalize">{item?.role}</td>
       <td className="items-center py-2 peer">
-        <UserStatus status={"ACTIVE"} />
+        <UserStatus status={'ACTIVE'} />
       </td>
       <td className="hidden xl:table-cell">
-        {formatDateTime(new Date(item?.lastLogin).toString())}
+        {item?.lastLogin?formatDateTime(new Date(item?.lastLogin).toString()):""}
       </td>
     </tr>
   );

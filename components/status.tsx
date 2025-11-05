@@ -1,11 +1,11 @@
-import { cn } from "@/lib/utils";
-import { AppointmentStatus, Status } from "@prisma/client";
+import { cn } from '@/lib/utils';
+import { AppointmentStatus } from '@prisma/client';
 
-const status_color = {
-  PENDING: "bg-yellow-600/15 text-yellow-600",
-  SCHEDULED: "bg-emerald-600/15 text-emerald-600",
-  CANCELLED: "bg-red-600/15 text-red-600",
-  COMPLETED: "bg-blue-600/15 text-blue-600",
+const status_color: any = {
+  PENDING: 'bg-yellow-600/15 text-yellow-600',
+  SCHEDULED: 'bg-emerald-600/15 text-emerald-600',
+  CANCELLED: 'bg-red-600/15 text-red-600',
+  COMPLETED: 'bg-blue-600/15 text-blue-600',
 };
 
 interface StatusProps {
@@ -15,8 +15,8 @@ export const AppointmentStatusIndicator = ({ status }: StatusProps) => {
   return (
     <p
       className={cn(
-        "w-fit px-2 py-1 rounded-full capitalize text-xs lg:text-sm",
-        status_color[status]
+        'w-fit px-2 py-1 rounded-full capitalize text-xs lg:text-sm',
+        status_color[status],
       )}
     >
       {status}
@@ -24,21 +24,22 @@ export const AppointmentStatusIndicator = ({ status }: StatusProps) => {
   );
 };
 
-const user_status_color = {
-  DORMANT: "bg-gray-600/110 text-gray-600",
-  INACTIVE: "bg-red-600/15 text-red-600",
-  ACTIVE: "bg-blue-600/15 text-blue-600",
+const user_status_color: any = {
+  PENDING: 'bg-yellow-600/30 text-yellow-800',
+  INACTIVE: 'bg-red-600/30 text-red-600',
+  ACTIVE: 'bg-blue-600/30 text-blue-600',
+  SUSPENDED: 'bg-orange-600/30 text-orange-600',
 };
 
 interface UserStatusProps {
-  status: Status;
+  status: any;
 }
 export const UserStatus = ({ status }: UserStatusProps) => {
   return (
     <p
       className={cn(
-        "w-fit px-2 py-1 rounded-full capitalize",
-        user_status_color[status]
+        'w-fit px-2 py-1 rounded-full capitalize',
+        user_status_color[status],
       )}
     >
       {status}
@@ -47,20 +48,20 @@ export const UserStatus = ({ status }: UserStatusProps) => {
 };
 
 const bill_status = {
-  unpaid: "bg-rose-600/10 text-rose-600",
-  paid: "bg-emerald-600/15 text-emerald-600",
-  "partially paid": "bg-blue-600/15 text-blue-600",
+  unpaid: 'bg-rose-600/10 text-rose-600',
+  paid: 'bg-emerald-600/15 text-emerald-600',
+  'partially paid': 'bg-blue-600/15 text-blue-600',
 };
 
 interface PaymentStatusProps {
-  status: "paid" | "unpaid" | "partially paid";
+  status: 'paid' | 'unpaid' | 'partially paid';
 }
 export const PaymentStatus = ({ status }: PaymentStatusProps) => {
   return (
     <p
       className={cn(
-        "w-fit px-2 py-1 rounded-full capitalize",
-        bill_status[status]
+        'w-fit px-2 py-1 rounded-full capitalize',
+        bill_status[status],
       )}
     >
       {status}

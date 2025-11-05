@@ -1,59 +1,64 @@
-import { Users } from "lucide-react";
+import { Users } from 'lucide-react';
 
-import { ViewAction } from "@/components/action-options";
-import ActionDialog from "@/components/dialogs/action-dialog";
-import { DoctorForm } from "@/components/forms/doctor-form";
-import { Pagination } from "@/components/pagination";
-import { ProfileImage } from "@/components/profile-image";
-import SearchInput from "@/components/search-input";
-import { Table } from "@/components/tables/table";
-import { Card } from "@/components/ui/card";
-import { SearchParamsProps } from "@/types";
-import { formatDate, formatPhoneNumber } from "@/utils";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { checkRole } from "@/utils/roles";
-import { getAllDoctors } from "@/utils/services/doctor";
-import { DATA_LIMIT } from "@/utils/settings";
-import { Doctor } from "@prisma/client";
+import { ViewAction } from '@/components/action-options';
+import ActionDialog from '@/components/dialogs/action-dialog';
+import { DoctorForm } from '@/components/forms/doctor-form';
+import { Pagination } from '@/components/pagination';
+import { ProfileImage } from '@/components/profile-image';
+import SearchInput from '@/components/search-input';
+import { Table } from '@/components/tables/table';
+import { Card } from '@/components/ui/card';
+import { SearchParamsProps } from '@/types';
+import { formatDate, formatPhoneNumber } from '@/utils';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
+import { checkRole } from '@/utils/roles';
+import { getAllDoctors } from '@/utils/services/doctor';
+import { DATA_LIMIT } from '@/utils/settings';
+import { UserStatus } from '@/components/status';
 
 const columns = [
   {
-    header: "Info",
-    key: "name",
+    header: 'Info',
+    key: 'name',
   },
   {
-    header: "License #",
-    key: "license",
-    className: "hidden md:table-cell",
+    header: 'License #',
+    key: 'license',
+    className: 'hidden md:table-cell',
   },
   {
-    header: "Phone",
-    key: "contact",
-    className: "hidden md:table-cell",
+    header: 'Phone',
+    key: 'contact',
+    className: 'hidden md:table-cell',
   },
   {
-    header: "Email",
-    key: "email",
-    className: "hidden lg:table-cell",
+    header: 'Email',
+    key: 'email',
+    className: 'hidden lg:table-cell',
   },
   {
-    header: "Joined Date",
-    key: "created_at",
-    className: "hidden xl:table-cell",
+    header: 'Joined Date',
+    key: 'created_at',
+    className: 'hidden xl:table-cell',
   },
   {
-    header: "Actions",
-    key: "action",
+    header: 'Status',
+    key: 'status',
+    className: 'hidden xl:table-cell',
+  },
+  {
+    header: 'Actions',
+    key: 'action',
   },
 ];
 
 const ManageDoctor = async (props: SearchParamsProps) => {
   await isAuthenticatedUser();
 
-  const isAdmin = await checkRole("ADMIN");
+  const isAdmin = await checkRole('ADMIN');
   const searchParams = await props.searchParams;
-  const page = (searchParams?.p || "1") as string;
-  const searchQuery = (searchParams?.q || "") as string;
+  const page = (searchParams?.p || '1') as string;
+  const searchQuery = (searchParams?.q || '') as string;
 
   const { data, totalRecord, totalPages, currentPage } = await getAllDoctors({
     page,
@@ -65,7 +70,9 @@ const ManageDoctor = async (props: SearchParamsProps) => {
     return null;
   }
 
-  const renderRow = (item: Doctor) => {
+  const renderRow = (item: any) => {
+    let specialization = item?.details?.specialization;
+    let license_number = item?.details?.license_number;
     return (
       <tr
         key={item.id}
@@ -82,19 +89,22 @@ const ManageDoctor = async (props: SearchParamsProps) => {
           <div>
             <h3 className="font-semibold uppercase">{item?.name}</h3>
             <span className="text-sm capitalize text-gray-500">
-              {item?.specialization}
+              {specialization}
             </span>
           </div>
         </td>
-        <td className="hidden md:table-cell">{item?.license_number}</td>
+        <td className="hidden md:table-cell">{license_number}</td>
         <td className="hidden md:table-cell">
-          {formatPhoneNumber(item?.phone)}
+          {item?.phone ? formatPhoneNumber(item?.phone) : ''}
         </td>
         <td className="hidden lg:table-cell lowercase">{item?.email}</td>
         <td className="hidden xl:table-cell">{formatDate(item?.created_at)}</td>
+        <td className="hidden lg:table-cell">
+          {' '}
+          <UserStatus status={item?.status} />
+        </td>
         <td>
           <div className="flex items-center gap-2">
-            {/* <ActionDialog type="doctor" data={item!} /> */}
             <ViewAction href={`doctors/${item.id}`} />
             {isAdmin && (
               <ActionDialog type="delete" id={item.id} deleteType="doctor" />

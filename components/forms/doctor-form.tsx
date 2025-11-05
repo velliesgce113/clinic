@@ -74,13 +74,13 @@ export const DoctorForm = () => {
       }
 
       setIsLoading(true);
-      const res= await createDoctor({
+      const res = await createDoctor({
         ...values,
         work_schedule: workSchedule,
       });
 
       if (res.success) {
-        toast.success('Doctor added successfully!');
+        toast.success(res.msg || 'Doctor added successfully!');
         setOpen(false);
         router.refresh();
         setWorkSchedule([]);

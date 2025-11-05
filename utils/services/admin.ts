@@ -144,7 +144,7 @@ export async function getUsers({
         skip: SKIP,
         take: LIMIT,
 
-        orderBy: { name: "asc" },
+        orderBy: { id: "desc" },
       }),
       db.user.count({
         where: where,
