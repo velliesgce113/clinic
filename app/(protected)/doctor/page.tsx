@@ -1,4 +1,4 @@
-import { currentUser } from "@clerk/nextjs/server";
+import { currentUser } from '@/lib/auth';
 import {
   BriefcaseBusiness,
   BriefcaseMedical,
@@ -11,22 +11,22 @@ import {
   Hash,
   Stethoscope,
 } from 'lucide-react';
-import Link from "next/link";
+import Link from 'next/link';
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
 } from '@/components/ui/card';
-import { AvailableDoctors } from "@/components/available-doctors";
-import { StatCard } from "@/components/cards/stat-card";
-import { AppointmentChart } from "@/components/charts/appointment-chart";
-import { StaffChartContainer } from "@/components/charts/stat-chart-container";
-import { StatSummary } from "@/components/charts/stat-summary";
-import { RecentAppointments } from "@/components/tables/recent-appointment";
-import { Button } from "@/components/ui/button";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { getDoctorDashboardStatistics } from "@/utils/services/doctor";
+import { AvailableDoctors } from '@/components/available-doctors';
+import { StatCard } from '@/components/cards/stat-card';
+import { AppointmentChart } from '@/components/charts/appointment-chart';
+import { StaffChartContainer } from '@/components/charts/stat-chart-container';
+import { StatSummary } from '@/components/charts/stat-summary';
+import { RecentAppointments } from '@/components/tables/recent-appointment';
+import { Button } from '@/components/ui/button';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
+import { getDoctorDashboardStatistics } from '@/utils/services/doctor';
 import { formatNumber } from '@/utils';
 import { cn } from '@/lib/utils';
 
@@ -57,40 +57,40 @@ const DoctorDashboard = async () => {
 
   const cardData = [
     {
-      title: "Patients",
+      title: 'Patients',
       value: totalPatient,
       icon: Users,
-      className: "bg-blue-600/15",
-      iconClassName: "bg-blue-600/25 text-blue-600",
-      note: "Total patients",
-      link: "/record/patients",
+      className: 'bg-blue-600/15',
+      iconClassName: 'bg-blue-600/25 text-blue-600',
+      note: 'Total patients',
+      link: '/record/patients',
     },
     {
-      title: "Nurses",
+      title: 'Nurses',
       value: totalNurses,
       icon: User,
-      className: "bg-rose-600/15",
-      iconClassName: "bg-rose-600/25 text-rose-600",
-      note: "Total nurses",
-      link: "",
+      className: 'bg-rose-600/15',
+      iconClassName: 'bg-rose-600/25 text-rose-600',
+      note: 'Total nurses',
+      link: '',
     },
     {
-      title: "Appointments",
+      title: 'Appointments',
       value: totalAppointments,
       icon: BriefcaseBusiness,
-      className: "bg-yellow-600/15",
-      iconClassName: "bg-yellow-600/25 text-yellow-600",
-      note: "Total appointments",
-      link: "/record/appointments",
+      className: 'bg-yellow-600/15',
+      iconClassName: 'bg-yellow-600/25 text-yellow-600',
+      note: 'Total appointments',
+      link: '/record/appointments',
     },
     {
-      title: "Consultation",
+      title: 'Consultation',
       value: appointmentCounts?.COMPLETED,
       icon: BriefcaseMedical,
-      className: "bg-emerald-600/15",
-      iconClassName: "bg-emerald-600/25 text-emerald-600",
-      note: "Total consultation",
-      link: "/record/appointments",
+      className: 'bg-emerald-600/15',
+      iconClassName: 'bg-emerald-600/25 text-emerald-600',
+      note: 'Total consultation',
+      link: '/record/appointments',
     },
   ];
 

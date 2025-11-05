@@ -1,6 +1,6 @@
 "use server";
 
-import { clerkClient } from "@clerk/nextjs/server";
+import { clerkClient } from "import { auth } from '@/lib/auth';
 
 import db from "@/lib/db";
 import { PatientFormSchema } from "@/lib/schema";

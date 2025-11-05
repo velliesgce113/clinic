@@ -1,5 +1,5 @@
 import db from "@/lib/db";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from '@/lib/auth';
 
 export async function fetUserNotifications(userId: string, perPage?: number) {
   try {

@@ -4,7 +4,7 @@ import db from '@/lib/db';
 import { DoctorSchema, WorkingDaysSchema } from '@/lib/schema';
 import { generateRandomColor } from '@/utils';
 import { checkRole } from '@/utils/roles';
-import { auth, clerkClient } from '@clerk/nextjs/server';
+import { auth, clerkClient } from '@/lib/auth';
 import { staffCreatedEmail } from '@/lib/mailer';
 
 export const createDoctor = async (data: any) => {

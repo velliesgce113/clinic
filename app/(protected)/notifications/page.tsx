@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth } from '@/lib/auth';
 
 import { NotificationContainer } from "@/components/notification-container";
 import { fetUserNotifications } from "@/utils/services/generaal-services";

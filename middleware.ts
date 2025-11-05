@@ -1,38 +1,31 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { NextResponse } from "next/server";
-import { routeAccess } from "./lib/routes";
+import { NextResponse } from 'next/server';
+import type { NextRequest } from 'next/server';
+import jwt from 'jsonwebtoken';
 
-const matchers = Object.keys(routeAccess).map((route) => ({
-  matcher: createRouteMatcher([route]),
-  allowedRoles: routeAccess[route],
-}));
+const JWT_SECRET = process.env.JWT_SECRET!;
 
-export default clerkMiddleware(async (auth, req) => {
-  const { userId, sessionClaims } = await auth();
-  const url = new URL(req.url);
+// Define protected routes (similar to your Clerk matchers)
+const protectedRoutes = ['/dashboard', '/admin', '/doctor'];
 
-  const userRole = (sessionClaims?.metadata as { role?: string })?.role;
+export function middleware(req: NextRequest) {
+  const { pathname } = req.nextUrl;
+  const isProtected = protectedRoutes.some((p) => pathname.startsWith(p));
 
-  const role = userId && userRole ? userRole : userId ? 'patient' : 'sign-in';
+  if (!isProtected) return NextResponse.next();
 
-  const matchingRoute = matchers.find(({ matcher }) => matcher(req));
-
-  if (matchingRoute && !matchingRoute.allowedRoles.includes(role)) {
-    // Redirect unauthorized roles to their respective default pages
-    return NextResponse.redirect(new URL(`/${role}`, url.origin));
-  } 
-  else if (url.pathname === '/' || url.pathname.startsWith('/sign-up')) {
-    return NextResponse.redirect(new URL('/sign-in', url.origin));
+  const token = req.cookies.get('token')?.value;
+  if (!token) {
+    return NextResponse.redirect(new URL('/login', req.url));
   }
 
-  // Continue if the user is authorized
-  return NextResponse.next();
-});
+  try {
+    jwt.verify(token, JWT_SECRET);
+    return NextResponse.next();
+  } catch {
+    return NextResponse.redirect(new URL('/login', req.url));
+  }
+}
+
 export const config = {
-  matcher: [
-    // Skip Next.js internals and all static files, unless found in search params
-    "/((?!_next|[^?]*\\.(?:html?|css|js(?!on)|jpe?g|webp|png|gif|svg|ttf|woff2?|ico|csv|docx?|xlsx?|zip|webmanifest)).*)",
-    // Always run for API routes
-    "/(api|trpc)(.*)",
-  ],
+  matcher: ['/((?!_next|api|favicon.ico).*)'],
 };

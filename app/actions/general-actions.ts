@@ -1,74 +1,74 @@
-"use server";
+'use server';
 
-import db from "@/lib/db";
-import { DeleteType } from "@/types";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { getRole } from "@/utils/roles";
-import { clerkClient, currentUser } from "@clerk/nextjs/server";
-import { Role } from "@prisma/client";
+import db from '@/lib/db';
+import { DeleteType } from '@/types';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
+import { getRole } from '@/utils/roles';
+import { clerkClient, currentUser } from '@/lib/auth';
+import { Role } from '@prisma/client';
 
 export async function deleteDataById(id: string, type: DeleteType) {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "ADMIN") {
-      throw new Error("Unauthorized");
+    if (session.role !== 'ADMIN') {
+      throw new Error('Unauthorized');
     }
 
     switch (type) {
-      case "doctor":
+      case 'doctor':
         await db.doctor.delete({ where: { id } });
         break;
-      case "staff":
+      case 'staff':
         await db.staff.delete({ where: { id } });
         break;
-      case "patient":
+      case 'patient':
         await db.patient.delete({ where: { id } });
         break;
-      case "auditLog":
+      case 'auditLog':
         await db.auditLog.delete({ where: { id: Number(id) } });
         break;
-      case "bill":
+      case 'bill':
         await db.patientBills.delete({ where: { id: Number(id) } });
         break;
-      case "payment":
+      case 'payment':
         await db.payment.delete({ where: { id: Number(id) } });
         break;
-      case "service":
+      case 'service':
         await db.services.delete({ where: { id: Number(id) } });
         break;
-      case "vital_signs":
+      case 'vital_signs':
         await db.vitalSigns.delete({ where: { id: Number(id) } });
         break;
-      case "diagnosis":
+      case 'diagnosis':
         const checkPresStatus = await db.prescription.findFirst({
           where: { diagnosisId: Number(id) },
         });
-        if (checkPresStatus?.status === "COMPLETED") {
+        if (checkPresStatus?.status === 'COMPLETED') {
           return {
             success: false,
             message:
-              "Prescriptions of this diagnosis has been served and can not be deleted",
+              'Prescriptions of this diagnosis has been served and can not be deleted',
           };
         }
         await db.diagnosis.delete({ where: { id: Number(id) } });
         break;
-      case "drug":
+      case 'drug':
         await db.drug.delete({ where: { id: String(id) } });
         break;
       default:
         break;
     }
 
-    if (type === "patient" || type === "staff" || type === "doctor") {
+    if (type === 'patient' || type === 'staff' || type === 'doctor') {
       const client = await clerkClient();
       await client.users.deleteUser(id);
     }
 
-    return { success: true, message: "Data deleted successfully" };
+    return { success: true, message: 'Data deleted successfully' };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error" };
+    return { success: false, message: 'Internal Server Error' };
   }
 }
 
@@ -82,7 +82,7 @@ export const addReview = async (data: any) => {
       },
     });
 
-    return { success: true, error: false, msg: "Review added successfully." };
+    return { success: true, error: false, msg: 'Review added successfully.' };
   } catch (error: any) {
     console.log(error);
     return { success: false, error: true, msg: error?.message };
@@ -105,7 +105,7 @@ export const markRead = async (userId: string, id?: number) => {
       });
     }
 
-    return { success: true, error: false, msg: "Mark read successfully." };
+    return { success: true, error: false, msg: 'Mark read successfully.' };
   } catch (error: any) {
     console.log(error);
     return { success: false, error: true, msg: error?.message };
@@ -117,7 +117,7 @@ export const checkAndAddNewUser = async () => {
     const user = await currentUser();
 
     if (!user) {
-      return { message: "Unauthorized user" };
+      return { message: 'Unauthorized user' };
     }
 
     const userExist = await db.user.findUnique({
@@ -142,13 +142,13 @@ export const checkAndAddNewUser = async () => {
         data: {
           id: user?.id!,
           email: user?.emailAddresses[0].emailAddress!,
-          name: user?.firstName + " " + user?.lastName,
+          name: user?.firstName + ' ' + user?.lastName,
           role: role.toUpperCase() as Role,
           lastLogin: new Date(),
         },
       });
     }
-    return { message: "done" };
+    return { message: 'done' };
   } catch (error: any) {
     console.log(error);
     return { success: false, error: true, msg: error?.message };

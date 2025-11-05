@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth } from '@/lib/auth';
 
 import { NewPatientForm } from "@/components/forms/new-patient-form";
 import { getDoctors } from "@/utils/services/doctor";

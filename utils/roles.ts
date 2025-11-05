@@ -1,5 +1,5 @@
 import { Roles } from "@/types/globals";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from '@/lib/auth';
 import { USER_ROLES } from ".";
 
 export const checkRole = async (role: Roles) => {

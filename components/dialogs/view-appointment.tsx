@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth } from '@/lib/auth';
 import { Calendar, Phone } from "lucide-react";
 
 import { Button } from "@/components/ui/button";

@@ -1,17 +1,17 @@
-import { currentUser } from "@clerk/nextjs/server";
-import { Briefcase, BriefcaseBusiness, BriefcaseMedical } from "lucide-react";
-import Link from "next/link";
-import { redirect } from "next/navigation";
+import { currentUser } from '@/lib/auth';
+import { Briefcase, BriefcaseBusiness, BriefcaseMedical } from 'lucide-react';
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
 
-import { AvailableDoctors } from "@/components/available-doctors";
-import { StatCard } from "@/components/cards/stat-card";
-import { AppointmentChart } from "@/components/charts/appointment-chart";
-import { StatSummary } from "@/components/charts/stat-summary";
-import PatientRatingContainer from "@/components/patient-rating-container";
-import { RecentAppointments } from "@/components/tables/recent-appointment";
-import { Button } from "@/components/ui/button";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { getPatientDashboardStatistics } from "@/utils/services/patient";
+import { AvailableDoctors } from '@/components/available-doctors';
+import { StatCard } from '@/components/cards/stat-card';
+import { AppointmentChart } from '@/components/charts/appointment-chart';
+import { StatSummary } from '@/components/charts/stat-summary';
+import PatientRatingContainer from '@/components/patient-rating-container';
+import { RecentAppointments } from '@/components/tables/recent-appointment';
+import { Button } from '@/components/ui/button';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
+import { getPatientDashboardStatistics } from '@/utils/services/patient';
 
 const PatientPage = async () => {
   await isAuthenticatedUser();
@@ -29,43 +29,43 @@ const PatientPage = async () => {
   } = await getPatientDashboardStatistics(userId!);
 
   if (user && !data) {
-    redirect("/patient/registration");
+    redirect('/patient/registration');
   }
 
   if (!data) return null;
 
   const cardData = [
     {
-      title: "appointments",
+      title: 'appointments',
       value: totalAppointments,
       icon: Briefcase,
-      className: "bg-blue-600/15",
-      iconClassName: "bg-blue-600/25 text-blue-600",
-      note: "Total appointments",
+      className: 'bg-blue-600/15',
+      iconClassName: 'bg-blue-600/25 text-blue-600',
+      note: 'Total appointments',
     },
     {
-      title: "cancelled",
+      title: 'cancelled',
       value: appointmentCounts?.CANCELLED,
       icon: Briefcase,
-      className: "bg-rose-600/15",
-      iconClassName: "bg-rose-600/25 text-rose-600",
-      note: "Cancelled Appointments",
+      className: 'bg-rose-600/15',
+      iconClassName: 'bg-rose-600/25 text-rose-600',
+      note: 'Cancelled Appointments',
     },
     {
-      title: "pending",
+      title: 'pending',
       value: appointmentCounts?.PENDING! + appointmentCounts?.SCHEDULED!,
       icon: BriefcaseBusiness,
-      className: "bg-yellow-600/15",
-      iconClassName: "bg-yellow-600/25 text-yellow-600",
-      note: "Pending Appointments",
+      className: 'bg-yellow-600/15',
+      iconClassName: 'bg-yellow-600/25 text-yellow-600',
+      note: 'Pending Appointments',
     },
     {
-      title: "completed",
+      title: 'completed',
       value: appointmentCounts?.COMPLETED,
       icon: BriefcaseMedical,
-      className: "bg-emerald-600/15",
-      iconClassName: "bg-emerald-600/25 text-emerald-600",
-      note: "Successfully appointments",
+      className: 'bg-emerald-600/15',
+      iconClassName: 'bg-emerald-600/25 text-emerald-600',
+      note: 'Successfully appointments',
     },
   ];
 
@@ -88,7 +88,7 @@ const PatientPage = async () => {
                 variant="outline"
                 className="hover:underline text-xs md:text-sm"
               >
-                <Link href={"/patient/self"}>View Profile</Link>
+                <Link href={'/patient/self'}>View Profile</Link>
               </Button>
             </div>
           </div>

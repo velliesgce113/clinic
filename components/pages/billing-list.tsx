@@ -20,7 +20,7 @@ import { calculateAge } from '@/utils';
 import { ViewAction } from '@/components/action-options';
 import SearchInput from '@/components/search-input';
 
-import { auth } from '@clerk/nextjs/server';
+import { auth } from '@/lib/auth';
 import { ReceiptText } from 'lucide-react';
 import { redirect } from 'next/navigation';
 

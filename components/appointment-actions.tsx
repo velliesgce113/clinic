@@ -1,5 +1,5 @@
 import { checkRole } from "@/utils/roles";
-import { auth } from "@clerk/nextjs/server";
+import { auth } from '@/lib/auth';
 import { PopoverClose } from "@radix-ui/react-popover";
 import { EllipsisVertical, User } from "lucide-react";
 import Link from "next/link";

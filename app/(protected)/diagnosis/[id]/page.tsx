@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth } from "@/lib/auth";
 
 import { DiagnosisForm } from "@/components/forms/diagnosis-form";
 import { Card } from "@/components/ui/card";

@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import React from 'react';
 import { getRole } from '@/utils/roles';
-import { auth } from '@clerk/nextjs/server';
+import { auth } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { checkAndAddNewUser } from '../actions/general-actions';
 

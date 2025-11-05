@@ -1,8 +1,8 @@
 -- CreateEnum
-CREATE TYPE "Role" AS ENUM ('ADMIN', 'NURSE', 'DOCTOR', 'LAB_TECHNICIAN', 'LABORATORY', 'PATIENT', 'CASHIER', 'PHARMACY', 'ACCOUNT','RECEPTION');
+CREATE TYPE "Role" AS ENUM ('ADMIN', 'NURSE', 'DOCTOR', 'LAB_TECHNICIAN', 'LABORATORY', 'PATIENT', 'CASHIER', 'PHARMACY', 'ACCOUNT', 'RECEPTION');
 
 -- CreateEnum
-CREATE TYPE "Status" AS ENUM ('ACTIVE', 'INACTIVE', 'DORMANT');
+CREATE TYPE "UserStatus" AS ENUM ('PENDING', 'ACTIVE', 'INACTIVE', 'SUSPENDED');
 
 -- CreateEnum
 CREATE TYPE "JOBTYPE" AS ENUM ('FULL', 'PART');
@@ -11,7 +11,10 @@ CREATE TYPE "JOBTYPE" AS ENUM ('FULL', 'PART');
 CREATE TYPE "Gender" AS ENUM ('MALE', 'FEMALE');
 
 -- CreateEnum
-CREATE TYPE "AppointmentStatus" AS ENUM ('PENDING', 'SCHEDULED', 'CANCELLED', 'COMPLETED');
+CREATE TYPE "AppointmentStatus" AS ENUM ('PENDING', 'ARRIVED', 'SCHEDULED', 'CANCELLED', 'COMPLETED');
+
+-- CreateEnum
+CREATE TYPE "QueueStatus" AS ENUM ('WAITING', 'IN_PROGRESS', 'COMPLETED');
 
 -- CreateEnum
 CREATE TYPE "PaymentMethod" AS ENUM ('CASH', 'CARD');
@@ -45,20 +48,28 @@ CREATE TYPE "StockUpdateType" AS ENUM ('RESTOCK', 'ISSUANCE');
 
 -- CreateTable
 CREATE TABLE "User" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "email" TEXT NOT NULL,
+    "password" TEXT NOT NULL,
     "name" TEXT NOT NULL,
-    "role" "Role" NOT NULL,
+    "phone" TEXT,
+    "img" TEXT,
+    "role" "Role" NOT NULL DEFAULT 'PATIENT',
+    "status" "UserStatus" NOT NULL DEFAULT 'PENDING',
+    "details" JSONB,
+    "token" TEXT,
+    "token_type" TEXT,
+    "token_expires" TIMESTAMP(3),
+    "lastLogin" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updatedAt" TIMESTAMP(3) NOT NULL,
-    "lastLogin" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
 
     CONSTRAINT "User_pkey" PRIMARY KEY ("id")
 );
 
 -- CreateTable
 CREATE TABLE "Patient" (
-    "id" TEXT NOT NULL,
+    "id" SERIAL NOT NULL,
     "first_name" TEXT NOT NULL,
     "last_name" TEXT NOT NULL,
     "date_of_birth" TIMESTAMP(3) NOT NULL,
@@ -81,7 +92,7 @@ CREATE TABLE "Patient" (
     "medical_consent" BOOLEAN NOT NULL,
     "img" TEXT,
     "colorCode" TEXT,
-    "physician_id" TEXT,
+    "physician_id" INTEGER,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -89,29 +100,9 @@ CREATE TABLE "Patient" (
 );
 
 -- CreateTable
-CREATE TABLE "Doctor" (
-    "id" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
-    "name" TEXT NOT NULL,
-    "specialization" TEXT NOT NULL,
-    "license_number" TEXT NOT NULL,
-    "phone" TEXT NOT NULL,
-    "address" TEXT NOT NULL,
-    "department" TEXT,
-    "img" TEXT,
-    "colorCode" TEXT,
-    "availability_status" TEXT,
-    "type" "JOBTYPE" NOT NULL DEFAULT 'FULL',
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "Doctor_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "WorkingDays" (
     "id" SERIAL NOT NULL,
-    "doctor_id" TEXT NOT NULL,
+    "doctor_id" INTEGER NOT NULL,
     "day" TEXT NOT NULL,
     "start_time" TEXT NOT NULL,
     "close_time" TEXT NOT NULL,
@@ -122,29 +113,10 @@ CREATE TABLE "WorkingDays" (
 );
 
 -- CreateTable
-CREATE TABLE "Staff" (
-    "id" TEXT NOT NULL,
-    "email" TEXT NOT NULL,
-    "name" TEXT NOT NULL,
-    "phone" TEXT NOT NULL,
-    "address" TEXT NOT NULL,
-    "department" TEXT,
-    "img" TEXT,
-    "license_number" TEXT,
-    "colorCode" TEXT,
-    "role" "Role" NOT NULL,
-    "status" "Status" NOT NULL DEFAULT 'ACTIVE',
-    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP(3) NOT NULL,
-
-    CONSTRAINT "Staff_pkey" PRIMARY KEY ("id")
-);
-
--- CreateTable
 CREATE TABLE "Appointment" (
     "id" SERIAL NOT NULL,
-    "patient_id" TEXT NOT NULL,
-    "doctor_id" TEXT NOT NULL,
+    "patient_id" INTEGER NOT NULL,
+    "doctor_id" INTEGER,
     "appointment_date" TIMESTAMP(3) NOT NULL,
     "time" TEXT NOT NULL,
     "status" "AppointmentStatus" NOT NULL DEFAULT 'PENDING',
@@ -158,9 +130,23 @@ CREATE TABLE "Appointment" (
 );
 
 -- CreateTable
+CREATE TABLE "QueueToken" (
+    "id" SERIAL NOT NULL,
+    "token_number" INTEGER NOT NULL,
+    "date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "appointment_id" INTEGER NOT NULL,
+    "doctor_id" INTEGER,
+    "patient_id" INTEGER NOT NULL,
+    "status" "QueueStatus" NOT NULL DEFAULT 'WAITING',
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "QueueToken_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
 CREATE TABLE "Payment" (
     "id" SERIAL NOT NULL,
-    "patient_id" TEXT NOT NULL,
+    "patient_id" INTEGER NOT NULL,
     "appointment_id" INTEGER NOT NULL,
     "bill_date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "payment_date" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -207,7 +193,7 @@ CREATE TABLE "PatientBills" (
 CREATE TABLE "LabTest" (
     "id" SERIAL NOT NULL,
     "record_id" INTEGER NOT NULL,
-    "patient_id" TEXT NOT NULL,
+    "patient_id" INTEGER NOT NULL,
     "test_date" TIMESTAMP(3),
     "result" TEXT,
     "resultNote" TEXT,
@@ -223,9 +209,9 @@ CREATE TABLE "LabTest" (
 -- CreateTable
 CREATE TABLE "MedicalRecords" (
     "id" SERIAL NOT NULL,
-    "patient_id" TEXT NOT NULL,
+    "patient_id" INTEGER NOT NULL,
     "appointment_id" INTEGER NOT NULL,
-    "doctor_id" TEXT NOT NULL,
+    "doctor_id" INTEGER NOT NULL,
     "treatment_plan" TEXT,
     "lab_request" TEXT,
     "notes" TEXT,
@@ -238,7 +224,7 @@ CREATE TABLE "MedicalRecords" (
 -- CreateTable
 CREATE TABLE "VitalSigns" (
     "id" SERIAL NOT NULL,
-    "patient_id" TEXT NOT NULL,
+    "patient_id" INTEGER NOT NULL,
     "medical_id" INTEGER NOT NULL,
     "body_temperature" DOUBLE PRECISION NOT NULL,
     "systolic" INTEGER NOT NULL,
@@ -257,9 +243,9 @@ CREATE TABLE "VitalSigns" (
 -- CreateTable
 CREATE TABLE "Diagnosis" (
     "id" SERIAL NOT NULL,
-    "patient_id" TEXT NOT NULL,
+    "patient_id" INTEGER NOT NULL,
     "medical_id" INTEGER NOT NULL,
-    "doctor_id" TEXT NOT NULL,
+    "doctor_id" INTEGER NOT NULL,
     "symptoms" TEXT NOT NULL,
     "diagnosis" TEXT NOT NULL,
     "notes" TEXT,
@@ -288,8 +274,8 @@ CREATE TABLE "AuditLog" (
 -- CreateTable
 CREATE TABLE "Rating" (
     "id" SERIAL NOT NULL,
-    "staff_id" TEXT NOT NULL,
-    "patient_id" TEXT NOT NULL,
+    "staff_id" INTEGER NOT NULL,
+    "patient_id" INTEGER NOT NULL,
     "rating" INTEGER NOT NULL,
     "comment" TEXT,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -340,7 +326,7 @@ CREATE TABLE "Leave" (
     "modifiedEndDate" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
-    "userId" TEXT NOT NULL,
+    "userId" INTEGER NOT NULL,
 
     CONSTRAINT "Leave_pkey" PRIMARY KEY ("id")
 );
@@ -348,8 +334,8 @@ CREATE TABLE "Leave" (
 -- CreateTable
 CREATE TABLE "Prescription" (
     "id" SERIAL NOT NULL,
-    "patientId" TEXT NOT NULL,
-    "doctorId" TEXT NOT NULL,
+    "patientId" INTEGER NOT NULL,
+    "doctorId" INTEGER NOT NULL,
     "notes" TEXT,
     "status" "PrescriptionStatus" NOT NULL DEFAULT 'PENDING',
     "diagnosisId" INTEGER NOT NULL,
@@ -396,7 +382,7 @@ CREATE TABLE "StockUpdate" (
     "previousQuantity" INTEGER NOT NULL,
     "newQuantity" INTEGER NOT NULL,
     "type" "StockUpdateType" NOT NULL DEFAULT 'ISSUANCE',
-    "userId" TEXT NOT NULL,
+    "userId" INTEGER NOT NULL,
     "notes" TEXT,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -406,9 +392,9 @@ CREATE TABLE "StockUpdate" (
 -- CreateTable
 CREATE TABLE "DrugIssuance" (
     "id" TEXT NOT NULL,
-    "patientId" TEXT NOT NULL,
+    "patientId" INTEGER NOT NULL,
     "prescriptionId" INTEGER NOT NULL,
-    "pharmacistId" TEXT NOT NULL,
+    "pharmacistId" INTEGER NOT NULL,
     "issuedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "totalCost" DOUBLE PRECISION NOT NULL,
 
@@ -453,13 +439,10 @@ CREATE TABLE "PurchasedDrug" (
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "User_phone_key" ON "User"("phone");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Patient_email_key" ON "Patient"("email");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Doctor_email_key" ON "Doctor"("email");
-
--- CreateIndex
-CREATE UNIQUE INDEX "Staff_email_key" ON "Staff"("email");
 
 -- CreateIndex
 CREATE INDEX "Prescription_patientId_idx" ON "Prescription"("patientId");
@@ -504,16 +487,25 @@ CREATE INDEX "PurchasedDrug_invoiceId_idx" ON "PurchasedDrug"("invoiceId");
 CREATE INDEX "PurchasedDrug_drugId_idx" ON "PurchasedDrug"("drugId");
 
 -- AddForeignKey
-ALTER TABLE "Patient" ADD CONSTRAINT "Patient_physician_id_fkey" FOREIGN KEY ("physician_id") REFERENCES "Doctor"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Patient" ADD CONSTRAINT "Patient_physician_id_fkey" FOREIGN KEY ("physician_id") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "WorkingDays" ADD CONSTRAINT "WorkingDays_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "Doctor"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "WorkingDays" ADD CONSTRAINT "WorkingDays_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Appointment" ADD CONSTRAINT "Appointment_patient_id_fkey" FOREIGN KEY ("patient_id") REFERENCES "Patient"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Appointment" ADD CONSTRAINT "Appointment_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "Doctor"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Appointment" ADD CONSTRAINT "Appointment_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "QueueToken" ADD CONSTRAINT "QueueToken_appointment_id_fkey" FOREIGN KEY ("appointment_id") REFERENCES "Appointment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "QueueToken" ADD CONSTRAINT "QueueToken_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "QueueToken" ADD CONSTRAINT "QueueToken_patient_id_fkey" FOREIGN KEY ("patient_id") REFERENCES "Patient"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Payment" ADD CONSTRAINT "Payment_appointment_id_fkey" FOREIGN KEY ("appointment_id") REFERENCES "Appointment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -546,13 +538,13 @@ ALTER TABLE "MedicalRecords" ADD CONSTRAINT "MedicalRecords_patient_id_fkey" FOR
 ALTER TABLE "VitalSigns" ADD CONSTRAINT "VitalSigns_medical_id_fkey" FOREIGN KEY ("medical_id") REFERENCES "MedicalRecords"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Diagnosis" ADD CONSTRAINT "Diagnosis_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "Doctor"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Diagnosis" ADD CONSTRAINT "Diagnosis_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Diagnosis" ADD CONSTRAINT "Diagnosis_medical_id_fkey" FOREIGN KEY ("medical_id") REFERENCES "MedicalRecords"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Rating" ADD CONSTRAINT "Rating_staff_id_fkey" FOREIGN KEY ("staff_id") REFERENCES "Doctor"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Rating" ADD CONSTRAINT "Rating_staff_id_fkey" FOREIGN KEY ("staff_id") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Rating" ADD CONSTRAINT "Rating_patient_id_fkey" FOREIGN KEY ("patient_id") REFERENCES "Patient"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -564,7 +556,7 @@ ALTER TABLE "Leave" ADD CONSTRAINT "Leave_userId_fkey" FOREIGN KEY ("userId") RE
 ALTER TABLE "Prescription" ADD CONSTRAINT "Prescription_patientId_fkey" FOREIGN KEY ("patientId") REFERENCES "Patient"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Prescription" ADD CONSTRAINT "Prescription_doctorId_fkey" FOREIGN KEY ("doctorId") REFERENCES "Doctor"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Prescription" ADD CONSTRAINT "Prescription_doctorId_fkey" FOREIGN KEY ("doctorId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Prescription" ADD CONSTRAINT "Prescription_diagnosisId_fkey" FOREIGN KEY ("diagnosisId") REFERENCES "Diagnosis"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth } from '@/lib/auth';
 import { ReceiptText } from "lucide-react";
 import { redirect } from "next/navigation";
 

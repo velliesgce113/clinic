@@ -1,6 +1,6 @@
 import { checkRole, getRole } from '@/utils/roles';
 import { getPatientAppointments } from '@/utils/services/appointment';
-import { auth } from '@clerk/nextjs/server';
+import { auth } from '@/lib/auth';
 import React from 'react';
 import DoctorAppointmentListClient from '@/components/pages/doctor-appointment-list';
 import AppointmentListClient from '@/components/pages/appointment-list'; // 👈 client version

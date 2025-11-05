@@ -1,4 +1,4 @@
-import { auth } from "@clerk/nextjs/server";
+import { auth } from '@/lib/auth';
 import { format } from "date-fns";
 
 import db from "@/lib/db";
