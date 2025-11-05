@@ -1,6 +1,6 @@
 "use client";
 
-import { useAuth } from "@clerk/nextjs";
+import { auth } from '@/lib/auth';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, StarIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -42,8 +42,8 @@ const reviewSchema = z.object({
 
 type ReviewFormValues = z.infer<typeof reviewSchema>;
 
-export default function ReviewForm({ staffId }: { staffId: string }) {
-  const user = useAuth();
+export default async function ReviewForm({ staffId }: { staffId: string }) {
+  const user = await auth();
   const form = useForm<ReviewFormValues>({
     resolver: zodResolver(reviewSchema),
     defaultValues: {
