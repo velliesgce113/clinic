@@ -94,12 +94,12 @@ export const Sidebar = (userRole: any) => {
     {
       label: 'Manage',
       links: [
-        {
-          name: 'Users',
-          href: '/record/users',
-          access: ['admin'],
-          icon: Users,
-        },
+        // {
+        //   name: 'Users',
+        //   href: '/record/users',
+        //   access: ['admin'],
+        //   icon: Users,
+        // },
         {
           name: 'Doctors',
           href: '/record/doctors',

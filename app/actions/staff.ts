@@ -1,12 +1,11 @@
 'use server';
 
-import { clerkClient } from '@/lib/auth';
-
 import db from '@/lib/db';
 import { StaffSchema } from '@/lib/schema';
 import { isAuthenticatedUser } from '@/utils/is-authenticated';
 import { staffCreatedEmail } from '@/lib/mailer';
 import { passwordBcrypt } from '@/lib/bcrypt';
+import { generateVerificationToken } from '@/lib/jwt';
 
 export const createStaff = async (data: any) => {
   try {
@@ -42,7 +41,8 @@ export const createStaff = async (data: any) => {
         user_id: user.id,
       },
     });
-
+    const token = await generateVerificationToken(validatedData?.email);
+    validatedData.token = token;
     // 2️⃣ Send welcome email
     await staffCreatedEmail(validatedData);
 

@@ -15,6 +15,7 @@ import { checkRole } from '@/utils/roles';
 import { getAllDoctors } from '@/utils/services/doctor';
 import { DATA_LIMIT } from '@/utils/settings';
 import { UserStatus } from '@/components/status';
+import { formatDateTime } from '@/utils';
 
 const columns = [
   {
@@ -44,6 +45,11 @@ const columns = [
   {
     header: 'Status',
     key: 'status',
+    className: 'hidden xl:table-cell',
+  },
+  {
+    header: 'Last Login',
+    key: 'last_login',
     className: 'hidden xl:table-cell',
   },
   {
@@ -103,6 +109,9 @@ const ManageDoctor = async (props: SearchParamsProps) => {
           {' '}
           <UserStatus status={item?.status} />
         </td>
+          <td className="hidden xl:table-cell">
+                {item?.lastLogin?formatDateTime(new Date(item?.lastLogin).toString()):""}
+              </td>
         <td>
           <div className="flex items-center gap-2">
             <ViewAction href={`doctors/${item.id}`} />

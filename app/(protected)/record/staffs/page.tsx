@@ -13,6 +13,7 @@ import { checkRole } from "@/utils/roles";
 import { getAllStaffs } from "@/utils/services/staffs";
 import { DATA_LIMIT } from "@/utils/settings";
 import { UserStatus } from '@/components/status';
+import { formatDateTime } from '@/utils';
 
 const columns = [
   {
@@ -42,6 +43,11 @@ const columns = [
   {
     header: 'Status',
     key: 'status',
+    className: 'hidden xl:table-cell',
+  },
+  {
+    header: 'Last Login',
+    key: 'last_login',
     className: 'hidden xl:table-cell',
   },
   {
@@ -83,6 +89,9 @@ const ManageStaffs = async (props: SearchParamsProps) => {
       <td className="hidden lg:table-cell text-gray-500">
         <UserStatus status={item?.status} />
       </td>
+        <td className="hidden xl:table-cell">
+              {item?.lastLogin?formatDateTime(new Date(item?.lastLogin).toString()):""}
+            </td>
       <td>
         <div className="flex items-center gap-2">
           <ActionDialog type="staff" data={item} />

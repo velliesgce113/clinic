@@ -36,7 +36,7 @@ export async function staffCreatedEmail(htmlData: any) {
       fullName: htmlData.name,
       email: htmlData.email,
       password: htmlData.password,
-      appUrl: process.env.APP_URL,
+      appUrl: `${process.env.APP_URL}/verify?token=${htmlData?.token}`
     });
 
     await transporter.sendMail({
