@@ -15,14 +15,13 @@ export const createStaff = async (data: any) => {
       throw new Error('Unauthorized');
     }
     const values: any = StaffSchema.safeParse(data);
-    const hashedPassword = await passwordBcrypt(
-      values?.password || 'Admin@123',
-    );
     if (!values.success) {
       return { success: false, error: true, msg: 'Provide all fields.' };
     }
     const validatedData = values?.data;
-
+    const hashedPassword = await passwordBcrypt(
+      validatedData?.password || 'Admin@123',
+    );
     let user = await db.user.create({
       data: {
         name: validatedData.name,

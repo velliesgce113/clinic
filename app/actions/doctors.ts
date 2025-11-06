@@ -4,9 +4,10 @@ import db from '@/lib/db';
 import { DoctorSchema, WorkingDaysSchema } from '@/lib/schema';
 import { generateRandomColor, USER_ROLES } from '@/utils';
 import { checkRole } from '@/utils/roles';
-import { auth, clerkClient } from '@/lib/auth';
+import { auth } from '@/lib/auth';
 import { staffCreatedEmail } from '@/lib/mailer';
 import { passwordBcrypt } from '@/lib/bcrypt';
+import { generateVerificationToken } from '@/lib/jwt';
 
 export const createDoctor = async (data: any) => {
   try {
@@ -17,7 +18,7 @@ export const createDoctor = async (data: any) => {
       throw new Error('Unauthorized user');
     }
 
-    const values = DoctorSchema.safeParse(data);
+    const values: any = DoctorSchema.safeParse(data);
 
     const workdaysValues = WorkingDaysSchema.safeParse(data?.work_schedule);
 
@@ -26,7 +27,7 @@ export const createDoctor = async (data: any) => {
     }
 
     const validatedData = values?.data;
-    const password = values?.data?.password;
+    const password = validatedData?.password;
     const hashedPassword = await passwordBcrypt(password || 'Admin@123');
 
     const user = await db.user.create({
@@ -58,9 +59,11 @@ export const createDoctor = async (data: any) => {
         user_id: user.id,
       },
     });
-
+    const token = await generateVerificationToken(validatedData?.email);
+    validatedData.token = token;
+    
     // Send welcome email
-    await staffCreatedEmail({ ...validatedData, password });
+    await staffCreatedEmail(validatedData);
     return { success: true, error: false, msg: 'Doctor added successfully.' };
   } catch (error: any) {
     console.error('❌ Error while fetching doctor data:', error);

@@ -8,6 +8,9 @@ import { jwtVerify } from 'jose';
 import db from '@/lib/db';
 import { LoginSchema } from '@/lib/schema';
 import { UserStatus } from '@prisma/client';
+import { auth } from '@/lib/auth';
+import { passwordBcrypt } from '@/lib/bcrypt';
+import { compare } from 'bcryptjs';
 
 export const login = async (data: any) => {
   try {
@@ -25,6 +28,7 @@ export const login = async (data: any) => {
       return { success: false, error: true, msg: 'User not found.' };
     }
 
+    console.log(password, user.password);
     // 3️⃣ Compare password
     const isValid = await bcrypt.compare(password, user.password);
     if (!isValid) {
@@ -110,3 +114,87 @@ export const verifyEmail = async (token: string) => {
     return { success: false, error: true, msg };
   }
 };
+
+export async function getProfile() {
+  try {
+    const { userId } = await auth();
+    if (!userId) return { status: 401, message: 'Unauthorized' };
+
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        phone: true,
+        img: true,
+        status: true,
+        colorCode: true,
+        details: true,
+        lastLogin: true,
+      },
+    });
+
+    if (!user) return { status: 404, message: 'User not found' };
+
+    return { status: 200, data: user };
+  } catch (error) {
+    console.error(error);
+    return { status: 500, message: 'Server error' };
+  }
+}
+
+export async function updateProfile(formData: any) {
+  try {
+    const { userId } = await auth();
+    if (!userId) return { status: 401, message: 'Unauthorized' };
+
+    const user = await db.user.update({
+      where: { id: userId },
+      data: {
+        name: formData.name,
+        phone: formData.phone,
+      },
+    });
+
+    return { status: 200, data: user, message: 'Profile updated successfully' };
+  } catch (error) {
+    console.error(error);
+    return { status: 500, message: 'Failed to update profile' };
+  }
+}
+
+export async function updatePassword(formData: {
+  oldPassword: string;
+  newPassword: string;
+}) {
+  try {
+    const { userId } = await auth();
+    if (!userId) return { status: 401, message: 'Unauthorized' };
+
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      select: { password: true },
+    });
+
+    if (!user) return { status: 404, message: 'User not found' };
+
+    const isMatch = await compare(formData.oldPassword, user.password || '');
+    if (!isMatch) {
+      return { status: 400, message: 'Old password is incorrect' };
+    }
+
+    const hashedPassword = await passwordBcrypt(formData?.newPassword);
+
+    await db.user.update({
+      where: { id: userId },
+      data: { password: hashedPassword },
+    });
+
+    return { status: 200, message: 'Password updated successfully' };
+  } catch (error) {
+    console.error('Error updating password:', error);
+    return { status: 500, message: 'Failed to update password' };
+  }
+}

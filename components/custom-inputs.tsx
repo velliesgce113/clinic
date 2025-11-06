@@ -22,14 +22,15 @@ import { Switch } from "./ui/switch";
 import { Textarea } from "./ui/textarea";
 
 interface CustomInputProps {
-  type: "input" | "select" | "checkbox" | "switch" | "radio" | "textarea";
+  type: 'input' | 'select' | 'checkbox' | 'switch' | 'radio' | 'textarea';
   control: Control<any>;
   name: string;
   label: string;
   placeholder: string;
-  inputType?: "text" | "email" | "password" | "date";
+  inputType?: 'text' | 'email' | 'password' | 'date';
   selectList?: { label: string; value: string }[];
   defaultValue?: string;
+  disabled?: boolean;
 }
 
 const RenderInput = ({
@@ -39,11 +40,13 @@ const RenderInput = ({
   field: any;
   props: CustomInputProps;
 }) => {
+  
   switch (props.type) {
     case "input":
       return (
         <FormControl>
           <Input
+            disabled={props?.disabled}
             type={props.inputType}
             placeholder={props.placeholder}
             {...field}

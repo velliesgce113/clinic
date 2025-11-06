@@ -285,8 +285,9 @@ export function isNumber(value: any): boolean {
 }
 
 export function calculateRatio(staff: number, patients: number): string {
-  const patientsPerStaff = Math.floor(patients / staff);
+  return staff + ' Doctors : ' + patients+" Staffs";
+  // const patientsPerStaff = Math.floor(patients / staff);
 
   // Return the ratio as a string
-  return `1 Staff : ${patientsPerStaff} Patients`;
+  // return `1 Staff : ${patientsPerStaff} Patients`;
 }

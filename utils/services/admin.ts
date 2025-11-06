@@ -36,24 +36,25 @@ export async function getAdminDashboardStatistics() {
               select: {
                 id: true,
                 name: true,
-                // specialization: true,  
+                details: true,
                 img: true,
                 colorCode: true,
               },
             },
           },
-          orderBy: { appointment_date: "desc" },
+          orderBy: { appointment_date: 'desc' },
         }),
         db.user.findMany({
-          // where: {
-          //   working_days: { some: { day: todayDay } },
-          // },
+          where: {
+            role: 'DOCTOR',
+            WorkingDays: { some: { day: todayDay } },
+          },
           select: {
             id: true,
             name: true,
-            // specialization: true,
+            details: true,
             img: true,
-            // working_days: true,
+            WorkingDays: true,
             colorCode: true,
           },
           take: 5,

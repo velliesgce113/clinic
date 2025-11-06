@@ -141,6 +141,17 @@ export const AppointmentSchema = z.object({
   note: z.string().optional(),
 });
 
+export const ProfileSchema = z.object({
+  name: z.string().min(2, 'Name is required'),
+  phone: z
+    .string()
+    .min(10, 'Contact must be 10-digits')
+    .max(10, 'Contact must be 10-digits'),
+  email: z.string().email('Invalid email'),
+  role: z.string().min(1, 'Role is required'),
+  img: z.string().optional(),
+});
+
 export const VitalSignsSchema = z.object({
   patient_id: z.string(),
   medical_id: z.string(),

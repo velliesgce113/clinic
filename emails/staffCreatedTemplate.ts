@@ -78,7 +78,7 @@ export const staffCreatedTemplate = `
       </p>
 
       <div class="credentials">
-        <p><strong>App Link:</strong> <a href="{{appUrl}}">{{appUrl}}</a></p>
+        <p><strong>App Link:</strong> <a href="{{appUrl}}">Verify</a></p>
         <p><strong>Username:</strong> {{email}}</p>
         <p><strong>Password:</strong> {{password}}</p>
       </div>

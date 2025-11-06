@@ -53,7 +53,7 @@ export function StaffStats({
   patient: number;
   data: { label: string; count: number; fill: string }[];
 }) {
-  const ratio = calculateRatio(staff, patient);
+  const ratio = calculateRatio(data[0].count, data[1].count);
 
   return (
     <Card className="flex flex-col mb-8">
@@ -79,7 +79,7 @@ export function StaffStats({
             >
               <Label
                 content={({ viewBox }) => {
-                  if (viewBox && "cx" in viewBox && "cy" in viewBox) {
+                  if (viewBox && 'cx' in viewBox && 'cy' in viewBox) {
                     return (
                       <text
                         x={viewBox.cx}
@@ -111,10 +111,21 @@ export function StaffStats({
         </ChartContainer>
       </CardContent>
       <CardFooter className="flex-col gap-2 text-sm">
-        <div className="flex items-center gap-2 font-medium leading-none">
-          Hospital Staff to Patient Ratio
+        <div className="flex items-center gap-3 flex-wrap">
+          {data.map((item) => (
+            <div
+              key={item.label}
+              className="flex items-center gap-2 border border-gray-200 rounded-lg px-3 py-2"
+            >
+              <div
+                className="h-3 w-3 rounded-full"
+                style={{ backgroundColor: item.fill }}
+              />
+              <span className="font-medium text-gray-800">{item.label}</span>
+              <span className="text-gray-600">({item.count})</span>
+            </div>
+          ))}
         </div>
-        <div className="leading-none text-muted-foreground">{ratio}</div>
       </CardFooter>
     </Card>
   );
