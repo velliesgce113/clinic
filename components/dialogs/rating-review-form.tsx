@@ -42,7 +42,7 @@ const reviewSchema = z.object({
 
 type ReviewFormValues = z.infer<typeof reviewSchema>;
 
-export default async function ReviewForm({ staffId }: { staffId: string }) {
+export default async function ReviewForm({ staffId }: { staffId: string|number }) {
   const user = await auth();
   const form = useForm<ReviewFormValues>({
     resolver: zodResolver(reviewSchema),

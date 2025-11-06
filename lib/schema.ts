@@ -153,7 +153,7 @@ export const ProfileSchema = z.object({
 });
 
 export const VitalSignsSchema = z.object({
-  patient_id: z.string(),
+  patient_id: z.number(),
   medical_id: z.string(),
 
   body_temperature: z.coerce

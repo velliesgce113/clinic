@@ -135,7 +135,7 @@ export function DiagnosisForm({
                     {...field}
                     placeholder="Patient name"
                     className="pl-10"
-                    readOnly
+                    disabled
                   />
                 </FormControl>
                 <FormMessage />
@@ -149,7 +149,7 @@ export function DiagnosisForm({
               <FormItem>
                 <FormLabel>Doctor ID</FormLabel>
                 <FormControl>
-                  <Input {...field} readOnly />
+                  <Input {...field} disabled />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -219,12 +219,12 @@ export function DiagnosisForm({
               type="button"
               onClick={() =>
                 append({
-                  drugId: "",
+                  drugId: '',
                   //   drugName: "",
                   quantity: 1,
                   //   maxQuantity: 0,
-                  instructions: "",
-                  frequency: "",
+                  instructions: '',
+                  frequency: '',
                   duration: undefined,
                 })
               }
@@ -249,12 +249,12 @@ export function DiagnosisForm({
                       <Select
                         onValueChange={(value) => {
                           const selectedDrug = drugs.find(
-                            (drug) => drug.id === value
+                            (drug) => drug.id === value,
                           );
                           if (selectedDrug) {
                             form.setValue(
                               `drugs.${index}.drugId`,
-                              selectedDrug.id
+                              selectedDrug.id,
                             );
                             //   form.setValue(
                             //     `drugs.${index}.drugName`,
@@ -343,7 +343,7 @@ export function DiagnosisForm({
             Cancel
           </Button>
           <Button type="submit" disabled={loading}>
-            {loading ? "Submitting..." : "Submit Diagnosis"}
+            {loading ? 'Submitting...' : 'Submit Diagnosis'}
           </Button>
         </div>
       </form>

@@ -88,7 +88,7 @@ export const LogoutButtonNav = ({
           <span className="text-sm text-gray-500">{user?.email}</span>
         </DropdownMenuLabel>
 
-        {/* <DropdownMenuSeparator /> */}
+        <DropdownMenuSeparator />
 
         <DropdownMenuItem
           onClick={() => router.push('/profile')}

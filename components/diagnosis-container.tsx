@@ -12,7 +12,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
 
 interface DataProps {
   id: string | number;
-  patientId: string;
+  patientId: string|number;
   medicalId?: string;
   doctor_id: string | number;
 }
@@ -44,7 +44,7 @@ export const DiagnosisContainer = async ({
     include: {
       diagnosis: {
         include: {
-          doctor: { select: { name: true, id: true, specialization: true } },
+          doctor: { select: { name: true, id: true, details: true } },
           prescriptions: {
             select: {
               id: true,

@@ -4,22 +4,22 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import React from "react";
-import { Control } from "react-hook-form";
-import { Checkbox } from "./ui/checkbox";
+} from '@/components/ui/select';
+import React from 'react';
+import { Control } from 'react-hook-form';
+import { Checkbox } from './ui/checkbox';
 import {
   FormControl,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
-} from "./ui/form";
-import { Input } from "./ui/input";
-import { Label } from "./ui/label";
-import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
-import { Switch } from "./ui/switch";
-import { Textarea } from "./ui/textarea";
+} from './ui/form';
+import { Input } from './ui/input';
+import { Label } from './ui/label';
+import { RadioGroup, RadioGroupItem } from './ui/radio-group';
+import { Switch } from './ui/switch';
+import { Textarea } from './ui/textarea';
 
 interface CustomInputProps {
   type: 'input' | 'select' | 'checkbox' | 'switch' | 'radio' | 'textarea';
@@ -31,6 +31,8 @@ interface CustomInputProps {
   selectList?: { label: string; value: string }[];
   defaultValue?: string;
   disabled?: boolean;
+  min?: string;
+  max?: string;
 }
 
 const RenderInput = ({
@@ -40,20 +42,24 @@ const RenderInput = ({
   field: any;
   props: CustomInputProps;
 }) => {
-  
+  const today = new Date().toISOString().split('T')[0];
+  const minDate = props.inputType === 'date' ? props.min || today : undefined;
+  const maxDate = props.inputType === 'date' ? props.max : undefined;
   switch (props.type) {
-    case "input":
+    case 'input':
       return (
         <FormControl>
           <Input
             disabled={props?.disabled}
+            min={minDate}
+            max={maxDate}
             type={props.inputType}
             placeholder={props.placeholder}
             {...field}
           />
         </FormControl>
       );
-    case "select":
+    case 'select':
       return (
         <Select onValueChange={field.onChange} value={field?.value}>
           <FormControl>
@@ -71,7 +77,7 @@ const RenderInput = ({
         </Select>
       );
 
-    case "radio":
+    case 'radio':
       return (
         <div className="w-full">
           <FormLabel>{props.label}</FormLabel>
@@ -99,7 +105,7 @@ const RenderInput = ({
         </div>
       );
 
-    case "switch":
+    case 'switch':
       return (
         <div className="">
           {props?.selectList?.map((i, id) => (
@@ -142,7 +148,7 @@ const RenderInput = ({
         </div>
       );
 
-    case "checkbox":
+    case 'checkbox':
       return (
         <div className="items-top flex space-x-2">
           <Checkbox
@@ -160,7 +166,7 @@ const RenderInput = ({
           </div>
         </div>
       );
-    case "textarea":
+    case 'textarea':
       return (
         <FormControl>
           <Textarea
@@ -184,7 +190,7 @@ export const CustomInput = (props: CustomInputProps) => {
       name={name}
       render={({ field }) => (
         <FormItem className="w-full">
-          {type !== "radio" && type !== "checkbox" && (
+          {type !== 'radio' && type !== 'checkbox' && (
             <FormLabel>{label}</FormLabel>
           )}
           <RenderInput field={field} props={props} />
@@ -213,13 +219,13 @@ export const SwitchInput = ({ data, setWorkSchedule }: SwitchProps) => {
 
       if (dayExists) {
         return prevDays.map((d) =>
-          d.day === day ? { ...d, [field]: value } : d
+          d.day === day ? { ...d, [field]: value } : d,
         );
       } else {
         if (field === true) {
           return [
             ...prevDays,
-            { day, start_time: "09:00", close_time: "17:00" },
+            { day, start_time: '09:00', close_time: '17:00' },
           ];
         } else return [...prevDays, { day, [field]: value }];
       }
@@ -236,7 +242,7 @@ export const SwitchInput = ({ data, setWorkSchedule }: SwitchProps) => {
           <Switch
             id={i.value}
             className="data-[state=checked]:bg-blue-600 peer"
-            onCheckedChange={(e) => handleChange(i.value, true, "09:00")}
+            onCheckedChange={(e) => handleChange(i.value, true, '09:00')}
           />
           <Label htmlFor={i.value} className="w-20">
             {i.label}
@@ -253,7 +259,7 @@ export const SwitchInput = ({ data, setWorkSchedule }: SwitchProps) => {
               type="time"
               defaultValue="09:00"
               onChange={(e) =>
-                handleChange(i.value, "start_time", e.target.value)
+                handleChange(i.value, 'start_time', e.target.value)
               }
             />
             <Input
@@ -261,7 +267,7 @@ export const SwitchInput = ({ data, setWorkSchedule }: SwitchProps) => {
               type="time"
               defaultValue="17:00"
               onChange={(e) =>
-                handleChange(i.value, "close_time", e.target.value)
+                handleChange(i.value, 'close_time', e.target.value)
               }
             />
           </div>

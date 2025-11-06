@@ -21,9 +21,9 @@ export async function getReceptionDashboardStatistics(search?: string) {
      upcomingToken,
    ] = await Promise.all([
      // Doctors available today
-     db.doctor.count({
+     db.user.count({
        where: {
-         working_days: { some: { day: todayDay } },
+         WorkingDays: { some: { day: todayDay } },
        },
      }),
 

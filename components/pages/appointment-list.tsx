@@ -282,6 +282,7 @@ export default function AppointmentListClient({
             <ViewAppointment
               id={selectedPatient}
               userRole={userRole}
+              userId={userId}
               onSuccess={() => {
                 closeAppointmentModal();
               }}
@@ -309,6 +310,7 @@ export default function AppointmentListClient({
             <ViewAppointment
               id={selectedPatient}
               userRole={userRole}
+              userId={userId}
               onSuccess={() => {
                 closeAppointmentModal();
               }}

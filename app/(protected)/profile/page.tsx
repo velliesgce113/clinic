@@ -176,7 +176,7 @@ export default function ProfilePage() {
                 disabled
               />
 
-              <Button type="submit" className="w-[25%]">
+              <Button type="submit" className="md:w-[25%]">
                 Save Changes
               </Button>
             </form>
@@ -234,7 +234,7 @@ export default function ProfilePage() {
                 </div>
               ))}
 
-              <Button type="submit" variant="secondary" className="w-[25%]">
+              <Button type="submit" variant="secondary" className="md:w-[25%]">
                 Update Password
               </Button>
             </form>

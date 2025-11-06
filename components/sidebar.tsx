@@ -133,7 +133,7 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Encounter',
           href: '/record/encounters',
-          access: ['reception', 'doctor'],
+          access: ['reception', 'doctor', 'nurse'],
           icon: Stethoscope,
         },
         {

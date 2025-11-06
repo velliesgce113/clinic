@@ -113,7 +113,7 @@ export async function addNewVitalSigns(data: any) {
     if (!validatedData?.medical_id) {
       medicalRecords = await db.medicalRecords.create({
         data: {
-          patient_id: validatedData?.patient_id!,
+          patient_id: Number(validatedData?.patient_id!),
           doctor_id: data?.doctor_id!,
           appointment_id: Number(data?.appointment_id),
         },
@@ -219,7 +219,7 @@ export async function startDoctorConsultation(doctorId: number) {
       // 🧠  Check if doctor already has an ongoing or scheduled consultation
       const existingActive = await tx.appointment.findFirst({
         where: {
-          doctor_id: String(doctorId),
+          doctor_id: doctorId,
           status: {
             in: ['SCHEDULED'],
           },
@@ -250,7 +250,7 @@ export async function startDoctorConsultation(doctorId: number) {
             gte: todayStart,
             lte: todayEnd,
           },
-          OR: [{ doctor_id: null }, { doctor_id: String(doctorId) }],
+          OR: [{ doctor_id: null }, { doctor_id: doctorId }],
         },
         orderBy: {
           token_number: 'asc',
@@ -272,7 +272,7 @@ export async function startDoctorConsultation(doctorId: number) {
         where: { id: nextToken.appointment_id },
         data: {
           status: 'SCHEDULED',
-          doctor_id: String(nextToken?.appointment?.doctor_id || doctorId), // assign if not already set
+          doctor_id: nextToken?.appointment?.doctor_id || doctorId, // assign if not already set
         },
       });
 
@@ -281,7 +281,7 @@ export async function startDoctorConsultation(doctorId: number) {
         where: { id: nextToken.id },
         data: {
           status: 'IN_PROGRESS',
-          doctor_id: String(doctorId),
+          doctor_id:doctorId,
         },
       });
 
@@ -317,7 +317,7 @@ export async function getAppointmentById(id: number) {
       where: { id },
       include: {
         doctor: {
-          select: { id: true, name: true, specialization: true, img: true },
+          select: { id: true, name: true, details: true, img: true },
         },
         patient: {
           select: {

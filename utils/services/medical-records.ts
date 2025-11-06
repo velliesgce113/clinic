@@ -2,7 +2,7 @@ import db from "@/lib/db";
 import { Prisma } from "@prisma/client";
 import { format } from "date-fns";
 
-export async function getVitalSignsData(id: string) {
+export async function getVitalSignsData(id: number) {
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
@@ -136,7 +136,7 @@ export async function getMedicalRecords({
                 select: {
                   name: true,
                   img: true,
-                  specialization: true,
+                  details: true,
                 },
               },
             },

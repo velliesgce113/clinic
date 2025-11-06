@@ -205,6 +205,8 @@ export default function PatientForm({
                     placeholder="01-05-2000"
                     label="Date of Birth"
                     inputType="date"
+                    min="1900-01-01"
+                    max={new Date().toISOString().split('T')[0]} //Maximum today select
                   />
                 </div>
                 <div className="flex items-center gap-2">
@@ -316,10 +318,14 @@ export default function PatientForm({
               <>
                 <div className="flex flex-col justify-center items-center py-10 h-[30vh] gap-2">
                   <h4 className="text-2xl font-semibold">
-                    Verify your information
+                    🩺 Confirm Submission
                   </h4>
                   <p className="text-sm">
-                    Ensure all information provided are true and accurate.
+                    Are you sure you want to submit this patient’s information?
+                  </p>
+                  <p className="text-sm">
+                    Please make sure all details are correct and valid before
+                    proceeding.
                   </p>
                 </div>
               </>

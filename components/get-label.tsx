@@ -22,7 +22,7 @@ export const GetLabel = () => {
   const path = formatPathname();
   return (
     <h1 className="text-base md:text-lg lg:text-xl font-medium text-gray-500 capitalize">
-      {path ?? "Overview"}
+      {/* {path ?? "Overview"} */}
     </h1>
   );
 };

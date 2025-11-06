@@ -19,7 +19,7 @@ export const MedLabTest = async ({
   id,
   appId,
 }: {
-  id: string;
+  id: string|number;
   appId: number;
 }) => {
   const { userId } = await auth();

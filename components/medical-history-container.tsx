@@ -4,7 +4,7 @@ import { MedicalHistory } from "./medical-history";
 
 interface DataProps {
   id?: number | string;
-  patientId: string;
+  patientId: string|number;
 }
 
 export const MedicalHistoryContainer = async ({ id, patientId }: DataProps) => {

@@ -91,8 +91,8 @@ export default function AppointmentForm({
         form.reset();
         onSuccess?.(); // ✅ close modal when success
         router.refresh(); // refresh the server page
-      }else{
-          toast.error(res?.msg);
+      } else {
+        toast.error(res?.msg);
       }
     } catch (error) {
       console.log(error);
@@ -184,6 +184,9 @@ export default function AppointmentForm({
               placeholder=""
               label="Date"
               inputType="date"
+              // min="1900-01-01"
+              // max={new Date().toISOString().split('T')[0]} //Maximum today select
+              min={new Date().toISOString().split('T')[0]} //Maximum today select
             />
             <CustomInput
               type="select"

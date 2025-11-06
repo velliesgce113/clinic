@@ -158,7 +158,7 @@ export async function getPrescriptions({
             select: {
               id: true,
               name: true,
-              specialization: true,
+              details: true,
             },
           },
           drugs: {
@@ -452,7 +452,7 @@ export async function getPrescriptionById(id: string) {
           select: {
             id: true,
             name: true,
-            specialization: true,
+            details: true,
           },
         },
         drugs: {

@@ -74,7 +74,7 @@ export async function getAllQueueTokens({
             select: {
               id: true,
               name: true,
-              specialization: true,
+              details: true,
             },
           },
           appointment: {

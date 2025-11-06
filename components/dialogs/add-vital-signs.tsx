@@ -23,7 +23,7 @@ import {
 import { Form } from "../ui/form";
 
 interface DataProps {
-  patientId: string;
+  patientId: number;
   medicalId: string;
   doctor_id: string | number;
   appointment_id: string | number;
@@ -78,7 +78,7 @@ export const AddVitalSigns = ({
       setIsLoading(false);
     }
   };
-
+console.log(form.formState.errors)
   return (
     <>
       <Dialog>

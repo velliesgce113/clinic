@@ -1,18 +1,18 @@
-import db from "@/lib/db";
+import db from '@/lib/db';
 import { auth } from '@/lib/auth';
 
 export async function fetUserNotifications(userId: string, perPage?: number) {
   try {
     const data = await db.notification.findMany({
-      where: { user_id: userId },
+      where: { user_id: Number(userId) },
       take: perPage || undefined,
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
 
     if (!data) {
       return {
         success: false,
-        message: "Data not found",
+        message: 'Data not found',
         status: 404,
         data: [],
       };
@@ -25,7 +25,7 @@ export async function fetUserNotifications(userId: string, perPage?: number) {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -33,14 +33,13 @@ export const getNotification = async () => {
   try {
     const { userId } = await auth();
 
-    if (!userId) return { message: "Unauthorized", status: 404 };
+    if (!userId) return { message: 'Unauthorized', status: 404 };
 
     const data = await db.notification.findMany({
       where: { user_id: userId!, isRead: false },
       take: 5,
-      orderBy: { created_at: "desc" },
+      orderBy: { created_at: 'desc' },
     });
-
 
     return {
       data,
@@ -51,7 +50,7 @@ export const getNotification = async () => {
     return {
       success: false,
       error: true,
-      message: "Something went wrong",
+      message: 'Something went wrong',
     };
   }
 };

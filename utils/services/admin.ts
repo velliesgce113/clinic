@@ -128,7 +128,7 @@ export async function getUsers({
 
     const SKIP = (PAGE_NUMBER - 1) * LIMIT;
 
-    const where = {
+    const where :any= {
       ...(search && {
         OR: [
           { email: { contains: search, mode: "insensitive" } },

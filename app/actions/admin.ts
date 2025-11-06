@@ -23,7 +23,6 @@ export async function addNewService(data: any) {
       data: {
         ...validatedData!,
         price: Number(data.price),
-        tat: Number(data.tat),
         department: data?.department,
       },
     });
@@ -56,7 +55,6 @@ export async function updateService(data: any, id: number) {
       data: {
         ...validatedData!,
         price: Number(data.price),
-        tat: Number(data.tat),
         department: data?.department,
       },
     });

@@ -5,7 +5,7 @@ import { BloodPressureChart } from "./blood-sugar-cgart";
 import { HeartRateChart } from "./heart-rate-chart";
 import { HeartRateChart2 } from "./heart-ratechart";
 
-export const BloodChartContainer = async ({ id }: { id: string }) => {
+export const BloodChartContainer = async ({ id }: { id: number }) => {
   const { data, average, heartRateData, averageHeartRate } =
     await getVitalSignsData(id);
 

@@ -51,7 +51,6 @@ export const AddServiceDialog = ({ type = "create", data, id }: DataType) => {
       name: data?.name || "",
       category: data?.category || "",
       price: data?.price || "",
-      tat: data?.tat || "",
       description: data?.description || "",
       department: data?.department || "GENERAL",
     },
@@ -66,10 +65,9 @@ export const AddServiceDialog = ({ type = "create", data, id }: DataType) => {
           ? await addNewService({
               ...values,
               price: values.price,
-              tat: values.tat,
             })
           : await updateService(
-              { ...values, price: values.price, tat: values.tat },
+              { ...values, price: values.price},
               id!
             );
 
@@ -190,19 +188,6 @@ export const AddServiceDialog = ({ type = "create", data, id }: DataType) => {
                   <FormLabel>Price</FormLabel>
                   <FormControl>
                     <Input type="number" placeholder="eg. 50.00" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="tat"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Turn Around Time (hours)</FormLabel>
-                  <FormControl>
-                    <Input type="number" placeholder="eg. 24" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

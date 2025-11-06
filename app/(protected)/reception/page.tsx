@@ -42,74 +42,69 @@ const ReceptionPage = async (props: SearchParamsProps) => {
     return null;
   }
 
-  const {
-    totalDoctors,
-    encounterCount,
-    upcomingToken,
-  } = data;
+  const { totalDoctors, encounterCount, upcomingToken } = data;
 
+  const completed =
+    encounterCount?.breakdown?.find((b) => b.status === 'COMPLETED')?.count ||
+    0;
 
-const completed =
-  encounterCount?.breakdown?.find((b) => b.status === 'COMPLETED')?.count || 0;
+  const inProgress =
+    encounterCount?.breakdown?.find((b) => b.status === 'IN_PROGRESS')?.count ||
+    0;
 
-const inProgress =
-  encounterCount?.breakdown?.find((b) => b.status === 'IN_PROGRESS')?.count ||
-  0;
+  const waiting =
+    encounterCount?.breakdown?.find((b) => b.status === 'WAITING')?.count || 0;
 
-const waiting =
-  encounterCount?.breakdown?.find((b) => b.status === 'WAITING')?.count || 0;
+  const total = encounterCount?.total || 0;
 
-const total = encounterCount?.total || 0;
-
-const cardData = [
-  {
-    title: 'Doctors',
-    value: totalDoctors,
-    icon: User,
-    className: 'bg-rose-600/15',
-    iconClassName: 'bg-rose-600/25 text-rose-600',
-    note: 'Available doctors',
-    link: '#',
-  },
-  // 👇 New Reception / Encounter Stats
-  {
-    title: 'Total Tokens',
-    value: total,
-    icon: ClipboardList,
-    className: 'bg-indigo-600/15',
-    iconClassName: 'bg-indigo-600/25 text-indigo-600',
-    note: 'Total tokens generated today',
-    link: '/record/encounters',
-  },
-  {
-    title: 'Completed',
-    value: completed,
-    icon: CheckCircle2,
-    className: 'bg-emerald-600/15',
-    iconClassName: 'bg-emerald-600/25 text-emerald-600',
-    note: 'Completed encounters',
-    link: '/record/encounters?q=COMPLETED',
-  },
-  {
-    title: 'In Progress',
-    value: inProgress,
-    icon: Clock,
-    className: 'bg-yellow-600/15',
-    iconClassName: 'bg-yellow-600/25 text-yellow-600',
-    note: 'Ongoing encounters',
-    link: '/record/encounters?q=IN_PROGRESS',
-  },
-  {
-    title: 'Waiting',
-    value: waiting,
-    icon: Hourglass,
-    className: 'bg-rose-600/15',
-    iconClassName: 'bg-rose-600/25 text-rose-600',
-    note: 'Patients waiting in queue',
-    link: '/record/encounters?q=WAITING',
-  },
-];
-
+  const cardData = [
+    {
+      title: 'Doctors',
+      value: totalDoctors,
+      icon: User,
+      className: 'bg-rose-600/15',
+      iconClassName: 'bg-rose-600/25 text-rose-600',
+      note: 'Available doctors',
+      link: '#',
+    },
+    // 👇 New Reception / Encounter Stats
+    {
+      title: 'Total Tokens',
+      value: total,
+      icon: ClipboardList,
+      className: 'bg-indigo-600/15',
+      iconClassName: 'bg-indigo-600/25 text-indigo-600',
+      note: 'Total tokens generated today',
+      link: '/record/encounters',
+    },
+    {
+      title: 'Completed',
+      value: completed,
+      icon: CheckCircle2,
+      className: 'bg-emerald-600/15',
+      iconClassName: 'bg-emerald-600/25 text-emerald-600',
+      note: 'Completed encounters',
+      link: '/record/encounters?q=COMPLETED',
+    },
+    {
+      title: 'In Progress',
+      value: inProgress,
+      icon: Clock,
+      className: 'bg-yellow-600/15',
+      iconClassName: 'bg-yellow-600/25 text-yellow-600',
+      note: 'Ongoing encounters',
+      link: '/record/encounters?q=IN_PROGRESS',
+    },
+    {
+      title: 'Waiting',
+      value: waiting,
+      icon: Hourglass,
+      className: 'bg-rose-600/15',
+      iconClassName: 'bg-rose-600/25 text-rose-600',
+      note: 'Patients waiting in queue',
+      link: '/record/encounters?q=WAITING',
+    },
+  ];
 
   const receptionStats = {
     total: total,
@@ -151,7 +146,7 @@ const cardData = [
           </div>
         </div>
 
-        <div className="w-[30%] h-[300px] mb-8">
+        <div className="w-[30%] h-[300px] m-2  mb-8">
           <ReceptionStatSummary
             data={receptionStats}
             total={receptionStats.total}
@@ -159,7 +154,7 @@ const cardData = [
         </div>
       </Card>
 
-      <Card className="mt-4">
+      <Card className="mt-4 md:w-[50%]">
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
@@ -172,73 +167,77 @@ const cardData = [
         </CardHeader>
 
         <CardContent>
-          <div className="bg-white rounded-xl mb-8">
-            <div className="w-full flex flex-wrap gap-2">
-              <Card
-                className={cn('w-full md:w-[330px] 2xl:w-[250px] bg-[#dcf5f2]')}
-              >
-                <CardHeader className="flex flex-row items-center justify-between py-3 capitalize">
-                  <h3>Next Token</h3>
-                  <Button
-                    asChild
-                    size="sm"
-                    variant="outline"
-                    className="font-normal text-xs bg-transparent p-2 h-0 hover:underline"
-                  >
-                    <Link href="/queue">See all</Link>
-                  </Button>
-                </CardHeader>
+          {upcomingToken ? (
+            <div className="bg-white rounded-xl mb-8">
+              <div className="w-full flex flex-wrap gap-2">
+                <Card
+                  className={cn(
+                    'w-full md:w-[330px] 2xl:w-[250px] bg-[#dcf5f2]',
+                  )}
+                >
+                  <CardHeader className="flex flex-row items-center justify-between py-3 capitalize">
+                    <h3>Next Token</h3>
+                    <Button
+                      asChild
+                      size="sm"
+                      variant="outline"
+                      className="font-normal text-xs bg-transparent p-2 h-0 hover:underline"
+                    >
+                      <Link href="/queue">See all</Link>
+                    </Button>
+                  </CardHeader>
 
-                <CardContent className="space-y-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-full bg-green-600/25 flex items-center justify-center text-green-600">
-                      <CardIcon icon={ListOrdered} />
+                  <CardContent className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-12 h-12 rounded-full bg-green-600/25 flex items-center justify-center text-green-600">
+                        <CardIcon icon={ListOrdered} />
+                      </div>
+
+                      <div>
+                        <p className="font-semibold">
+                          {upcomingToken?.patient?.first_name}{' '}
+                          {upcomingToken?.patient?.last_name}
+                        </p>
+                        <p className="text-xs text-gray-500 capitalize">
+                          {upcomingToken?.patient?.gender?.toLowerCase()}
+                        </p>
+                      </div>
                     </div>
 
-                    <div>
-                      <p className="font-semibold">
-                        {upcomingToken?.patient?.first_name}{' '}
-                        {upcomingToken?.patient?.last_name}
-                      </p>
-                      <p className="text-xs text-gray-500 capitalize">
-                        {upcomingToken?.patient?.gender?.toLowerCase()}
-                      </p>
-                    </div>
-                  </div>
+                    <div className="grid grid-cols-2 gap-2 text-sm">
+                      <div className="flex items-center gap-2">
+                        <Hash className="w-4 h-4 text-green-600" />
+                        <span>Token: {upcomingToken?.token_number}</span>
+                      </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-sm">
-                    <div className="flex items-center gap-2">
-                      <Hash className="w-4 h-4 text-green-600" />
-                      <span>Token: {upcomingToken?.token_number}</span>
+                      <div className="flex items-center gap-2 col-span-2">
+                        <CalendarDays className="w-4 h-4 text-green-600" />
+                        <span>
+                          {new Date(
+                            upcomingToken?.appointment?.appointment_date ?? '',
+                          ).toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </span>
+                      </div>
                     </div>
+                  </CardContent>
 
-                    <div className="flex items-center gap-2 col-span-2">
-                      <CalendarDays className="w-4 h-4 text-green-600" />
-                      <span>
-                        {new Date(
-                          upcomingToken?.appointment?.appointment_date ?? '',
-                        ).toLocaleDateString('en-IN', {
-                          day: '2-digit',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
+                  <CardFooter className="pb-3 flex items-center justify-between text-sm text-gray-500">
+                    <p>
+                      Status:{' '}
+                      <span className="font-semibold text-green-600">
+                        {upcomingToken?.status}
                       </span>
-                    </div>
-                  </div>
-                </CardContent>
-
-                <CardFooter className="pb-3 flex items-center justify-between text-sm text-gray-500">
-                  <p>
-                    Status:{' '}
-                    <span className="font-semibold text-green-600">
-                      {upcomingToken?.status}
-                    </span>
-                  </p>
-                  <p>{upcomingToken?.appointment?.type}</p>
-                </CardFooter>
-              </Card>
+                    </p>
+                    <p>{upcomingToken?.appointment?.type}</p>
+                  </CardFooter>
+                </Card>
+              </div>
             </div>
-          </div>
+          ) : <h2>No upcomming token.</h2>}
         </CardContent>
       </Card>
     </div>

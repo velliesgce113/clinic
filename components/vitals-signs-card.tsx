@@ -26,7 +26,7 @@ const ItemCard = ({
 
 interface DataProps {
   id: string | number;
-  patientId: string;
+  patientId: number;
   medicalId?: string;
   doctor_id: string | number;
   appointment_id?: string | number;

@@ -1,11 +1,9 @@
-"use server";
+'use server';
 
-import { clerkClient } from '@/lib/auth';
-
-import db from "@/lib/db";
-import { PatientFormSchema } from "@/lib/schema";
-import { generateRandomColor } from "@/utils";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
+import db from '@/lib/db';
+import { PatientFormSchema } from '@/lib/schema';
+import { generateRandomColor } from '@/utils';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
 
 export async function createNewPatient(data: any) {
   try {
@@ -17,18 +15,16 @@ export async function createNewPatient(data: any) {
       return {
         success: false,
         error: true,
-        msg: "Provide all required fields.",
+        msg: 'Provide all required fields.',
       };
     }
 
     const validatedData = validateData.data;
-    let patient_id = crypto.randomUUID();
 
     const colorCode = generateRandomColor();
 
     await db.patient.create({
       data: {
-        id: patient_id,
         first_name: validatedData.first_name,
         last_name: validatedData.last_name,
         date_of_birth: new Date(validatedData.date_of_birth),
@@ -51,19 +47,20 @@ export async function createNewPatient(data: any) {
         medical_consent: validatedData.medical_consent,
         img: validatedData.img ?? null,
         colorCode: colorCode,
-        physician_id: validatedData.primaryPhysician ?? null, // Use physician_id directly
+        physician_id: Number(validatedData.primaryPhysician) ?? null, // Use physician_id directly
       },
     });
 
-    await db.notification.create({
-      data: {
-        title: "Welcome on board",
-        message: `You are welcome to the Healthcare Management System Dr ${validatedData.first_name}  ${validatedData.last_name}.`,
-        user_id: patient_id,
-      },
-    });
+    // console.log({ patient });
+    // await db.notification.create({
+    //   data: {
+    //     title: 'Welcome on board',
+    //     message: `You are welcome to the Healthcare Management System Dr ${validatedData.first_name}  ${validatedData.last_name}.`,
+    //     user_id: Number(patient.id),
+    //   },
+    // });
 
-    return { success: true, error: false, msg: "Registered successfully" };
+    return { success: true, error: false, msg: 'Registered successfully' };
   } catch (error: any) {
     console.error(error);
     return { success: false, error: true, msg: error?.message };
@@ -73,14 +70,14 @@ export async function updatePatient(data: any, pid: string) {
   try {
     await isAuthenticatedUser();
 
-console.log({ pid });
+    console.log({ pid });
     const validateData = PatientFormSchema.safeParse(data);
 
     if (!validateData.success) {
       return {
         success: false,
         error: true,
-        msg: "Provide all required fields.",
+        msg: 'Provide all required fields.',
       };
     }
 
@@ -115,24 +112,24 @@ console.log({ pid });
         service_consent: validatedData.service_consent,
         medical_consent: validatedData.medical_consent,
         img: validatedData.img ?? null,
-        physician_id: validatedData.primaryPhysician ?? null, // Use physician_id directly
+        physician_id: Number(validatedData.primaryPhysician) ?? null, // Use physician_id directly
       },
-      where: { id: pid },
+      where: { id: Number(pid) },
     });
 
-    return { success: true, error: false, msg: "Updated successfully" };
+    return { success: true, error: false, msg: 'Updated successfully' };
   } catch (error: any) {
     console.error(error);
     return { success: false, error: true, msg: error?.message };
   }
 }
 
-export async function updatedPatientMetadata(patientId: string) {
-  const client = await clerkClient();
+// export async function updatedPatientMetadata(patientId: string) {
+//   const client = await clerkClient();
 
-  await client.users.updateUser(patientId, {
-    publicMetadata: { role: "patient" },
-  });
+//   await client.users.updateUser(Number(patientId), {
+//     publicMetadata: { role: "patient" },
+//   });
 
-  return { success: true, message: "Updated patient metadata" };
-}
+//   return { success: true, message: "Updated patient metadata" };
+// }

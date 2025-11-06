@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 
 interface DataProps {
   id: number | string;
-  patient_id: string;
+  patient_id: Number;
   appointment_date: Date;
   time: string;
   note?: string;

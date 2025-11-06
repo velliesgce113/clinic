@@ -389,7 +389,6 @@ model Services {
   description String?
   department  Department @default(GENERAL)
   price       Float
-  tat         Int? // Turn Around Time in hours
   labTests    LabTest[]
 
   created_at DateTime @default(now())

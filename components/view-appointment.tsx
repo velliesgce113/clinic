@@ -2,9 +2,6 @@
 
 import React, { useEffect, useState } from 'react';
 import { getAppointmentById } from '@/app/actions/appointment';
-// import { useAuth } from '@clerk/nextjs';
-import { auth } from '@/lib/auth';
-import { Button } from './ui/button';
 import { ProfileImage } from './profile-image';
 import { Calendar, Phone } from 'lucide-react';
 import { AppointmentStatusIndicator } from './appointment-status-indicator';
@@ -12,27 +9,33 @@ import { AppointmentAction } from './appointment-action';
 import { calculateAge, formatDateTime } from '@/utils';
 import { format } from 'date-fns';
 
-export const ViewAppointment = async({
+export const ViewAppointment = async ({
   id,
   userRole,
+  userId,
   onSuccess,
 }: {
   id: string | undefined;
   userRole: string | undefined;
+  userId: string | undefined;
   onSuccess?: () => void;
 }) => {
   const [data, setData] = useState<any>(null);
-  const { userId } = await auth();
 
   useEffect(() => {
     const fetchData = async () => {
       if (!id) return;
-      const res = await getAppointmentById(Number(id));
-
-      setData(res.data);
+      getAppointmentByIdData(id);
     };
+
     fetchData();
-  }, [id]);
+  }, []);
+
+  const getAppointmentByIdData = async (id: any) => {
+    const res = await getAppointmentById(Number(id));
+
+    setData(res.data);
+  };
 
   if (!data) return null;
 

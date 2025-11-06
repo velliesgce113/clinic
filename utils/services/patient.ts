@@ -1,10 +1,10 @@
-import db from "@/lib/db";
+import db from '@/lib/db';
 
-import { startOfYear, endOfMonth, getMonth, format } from "date-fns";
-import { daysOfWeek } from "..";
-import path from "path";
+import { startOfYear, endOfMonth, getMonth, format } from 'date-fns';
+import { daysOfWeek } from '..';
+import path from 'path';
 
-type AppointmentStatus = "PENDING" | "SCHEDULED" | "COMPLETED" | "CANCELLED";
+type AppointmentStatus = 'PENDING' | 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
 
 interface Appointment {
   status: AppointmentStatus;
@@ -12,7 +12,7 @@ interface Appointment {
 }
 
 function isValidStatus(status: string): status is AppointmentStatus {
-  return ["PENDING", "SCHEDULED", "COMPLETED", "CANCELLED"].includes(status);
+  return ['PENDING', 'SCHEDULED', 'COMPLETED', 'CANCELLED'].includes(status);
 }
 
 const initializeMonthlyData = () => {
@@ -21,10 +21,10 @@ const initializeMonthlyData = () => {
   const months = Array.from(
     { length: getMonth(new Date()) + 1 },
     (_, index) => ({
-      name: format(new Date(this_year, index), "MMM"),
+      name: format(new Date(this_year, index), 'MMM'),
       appointment: 0,
       completed: 0,
-    })
+    }),
   );
   return months;
 };
@@ -48,7 +48,7 @@ export const processAppointments = async (appointments: Appointment[]) => {
       ) {
         monthlyData[monthIndex].appointment += 1;
 
-        if (status === "COMPLETED") {
+        if (status === 'COMPLETED') {
           monthlyData[monthIndex].completed += 1;
         }
       }
@@ -65,7 +65,7 @@ export const processAppointments = async (appointments: Appointment[]) => {
       SCHEDULED: 0,
       COMPLETED: 0,
       CANCELLED: 0,
-    }
+    },
   );
 
   return { appointmentCounts, monthlyData };
@@ -76,9 +76,9 @@ export async function getPatientFullDataById(id: string) {
     const patient = await db.patient.findFirst({
       where: {
         OR: [
-          {
-            id,
-          },
+          // {
+          //   id,
+          // },
           { email: id },
         ],
       },
@@ -93,7 +93,7 @@ export async function getPatientFullDataById(id: string) {
             appointment_date: true,
           },
           orderBy: {
-            appointment_date: "desc",
+            appointment_date: 'desc',
           },
           take: 1,
         },
@@ -103,7 +103,7 @@ export async function getPatientFullDataById(id: string) {
     if (!patient) {
       return {
         success: false,
-        message: "Patient data not found",
+        message: 'Patient data not found',
         status: 404,
       };
     }
@@ -120,7 +120,7 @@ export async function getPatientFullDataById(id: string) {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -129,13 +129,13 @@ export async function getPatientDashboardStatistics(id: string) {
     if (!id) {
       return {
         success: false,
-        message: "Nodata found",
+        message: 'Nodata found',
         data: null,
       };
     }
 
     const data = await db.patient.findUnique({
-      where: { id },
+      where: { id: Number(id) },
       select: {
         id: true,
         first_name: true,
@@ -149,7 +149,7 @@ export async function getPatientDashboardStatistics(id: string) {
     if (!data) {
       return {
         success: false,
-        message: "Nodata found",
+        message: 'Nodata found',
         data: null,
       };
     }
@@ -160,7 +160,7 @@ export async function getPatientDashboardStatistics(id: string) {
           select: {
             id: true,
             name: true,
-            specialization: true,
+            details: true,
             img: true,
             colorCode: true,
           },
@@ -177,29 +177,29 @@ export async function getPatientDashboardStatistics(id: string) {
         },
       },
 
-      orderBy: { appointment_date: "desc" },
+      orderBy: { appointment_date: 'desc' },
     });
 
     const { appointmentCounts, monthlyData } = await processAppointments(
-      appointments
+      appointments,
     );
 
     const last5Records = appointments?.slice(0, 5);
 
     const today = daysOfWeek[new Date().getDay()];
 
-    const availableDoctors = await db.doctor.findMany({
+    const availableDoctors = await db.user.findMany({
       where: {
-        working_days: {
-          some: { day: { equals: today, mode: "insensitive" } },
+        WorkingDays: {
+          some: { day: { equals: today, mode: 'insensitive' } },
         },
       },
       select: {
         id: true,
         name: true,
-        specialization: true,
+        details: true,
         img: true,
-        working_days: true,
+        WorkingDays: true,
         colorCode: true,
       },
       take: 5,
@@ -214,7 +214,7 @@ export async function getPatientDashboardStatistics(id: string) {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -237,11 +237,11 @@ export async function getAllPatient({
       db.patient.findMany({
         where: {
           OR: [
-            { id: { contains: search, mode: "insensitive" } },
-            { email: { contains: search, mode: "insensitive" } },
-            { phone: { contains: search, mode: "insensitive" } },
-            { first_name: { contains: search, mode: "insensitive" } },
-            { last_name: { contains: search, mode: "insensitive" } },
+            // { id: { contains: search, mode: "insensitive" } },
+            { email: { contains: search, mode: 'insensitive' } },
+            { phone: { contains: search, mode: 'insensitive' } },
+            { first_name: { contains: search, mode: 'insensitive' } },
+            { last_name: { contains: search, mode: 'insensitive' } },
           ],
         },
         include: {
@@ -252,23 +252,23 @@ export async function getAllPatient({
                   created_at: true,
                   treatment_plan: true,
                 },
-                orderBy: { created_at: "desc" },
+                orderBy: { created_at: 'desc' },
                 take: 1,
               },
             },
-            orderBy: { appointment_date: "desc" },
+            orderBy: { appointment_date: 'desc' },
             take: 1,
           },
         },
         skip: SKIP,
         take: LIMIT,
-        orderBy: { created_at: "desc" },
+        orderBy: { created_at: 'desc' },
       }),
       db.patient.count(),
     ]);
 
     if (!patients) {
-      return { success: false, message: "Data not found", status: 404 };
+      return { success: false, message: 'Data not found', status: 404 };
     }
 
     const totalPages = Math.ceil(total / LIMIT);
@@ -281,7 +281,7 @@ export async function getAllPatient({
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -294,7 +294,7 @@ export async function getPatientDataByEmail(email: string) {
     if (!patient) {
       return {
         success: false,
-        message: "Patient not found",
+        message: 'Patient not found',
         status: 404,
         data: null,
       };
@@ -302,21 +302,21 @@ export async function getPatientDataByEmail(email: string) {
     return { success: true, data: patient, status: 200 };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
 export async function getPatientDataById(id: string) {
   try {
-    if (!id) return { success: false, error: true, message: "No patient Id" };
+    if (!id) return { success: false, error: true, message: 'No patient Id' };
     const patient = await db.patient.findUnique({
-      where: { id },
+      where: { id: Number(id) },
     });
 
     if (!patient) {
       return {
         success: false,
-        message: "Patient data not found",
+        message: 'Patient data not found',
         status: 404,
         data: null,
       };
@@ -325,7 +325,7 @@ export async function getPatientDataById(id: string) {
     return { success: true, data: patient, status: 200 };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 

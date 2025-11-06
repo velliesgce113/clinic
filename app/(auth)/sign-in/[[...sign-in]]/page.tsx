@@ -16,6 +16,7 @@ import {
   FormControl,
   FormMessage,
 } from '@/components/ui/form';
+import Image from 'next/image';
 import { LoginSchema } from '@/lib/schema';
 
 export default function LoginForm() {
@@ -54,7 +55,16 @@ export default function LoginForm() {
 
   return (
     <div className="max-w-md mx-auto w-full bg-white shadow-md rounded-2xl p-6">
-      <h2 className="text-2xl font-semibold mb-4 text-center">Login</h2>
+      <h2 className="text-2xl font-semibold mb-4 flex flex-col items-center justify-center text-center">
+        {/* <Image
+          src="/logo.png"
+          width={100}
+          height={100}
+          alt="Doctor"
+          className="mb-2"
+        /> */}
+        Login
+      </h2>
 
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

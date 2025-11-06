@@ -9,7 +9,7 @@ import { checkRole } from "@/utils/roles";
 import { Card } from "./ui/card";
 
 interface DataProps {
-  patientId: string;
+  patientId: string|number;
 }
 
 const columns = [

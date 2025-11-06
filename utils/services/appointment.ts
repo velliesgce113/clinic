@@ -100,13 +100,13 @@ export async function getPatientAppointmentsById(patientId: string) {
       };
     }
     const data = await db.appointment.findMany({
-      where: { patient_id: patientId },
+      where: { patient_id: Number(patientId) },
       include: {
         doctor: {
           select: {
             id: true,
             name: true,
-            specialization: true,
+            details: true,
             img: true,
           },
         },
@@ -158,7 +158,7 @@ export async function getAppointmentById(id: number) {
           select: {
             id: true,
             name: true,
-            specialization: true,
+            details: true,
             img: true,
           },
         },
@@ -206,7 +206,7 @@ export async function getAppointmentWithMedicalRecordById(id: number) {
       include: {
         patient: {
           include: {
-            primaryPhysician: { select: { name: true, specialization: true } },
+            patientPhysician: { select: { name: true, details: true } },
           },
         },
         doctor: true,
@@ -281,7 +281,7 @@ export async function getPatientAppointments({
               id: true,
               name: true,
               img: true,
-              specialization: true,
+              details: true,
               colorCode: true,
             },
           },

@@ -13,9 +13,9 @@ export async function getNursesDashboardStatistics(search?: string) {
     const todayDay = daysOfWeek[today];
 
     const [totalDoctors, appointments] = await Promise.all([
-      db.doctor.count({
+      db.user.count({
         where: {
-          working_days: { some: { day: todayDay } },
+          WorkingDays: { some: { day: todayDay } },
         },
       }),
       db.appointment.findMany({
@@ -50,7 +50,7 @@ export async function getNursesDashboardStatistics(search?: string) {
               id: true,
               name: true,
               img: true,
-              specialization: true,
+              details: true,
               colorCode: true,
             },
           },
