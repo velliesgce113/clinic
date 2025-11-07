@@ -10,22 +10,17 @@ import {
 } from '@/components/ui/sheet';
 import { Plus, Edit, X, Users, UserPlus } from 'lucide-react';
 import DoctorForm from '@/components/forms/doctor-form'
-import AppointmentForm from '@/components/forms/appointment-form';
 import { Table } from '@/components/tables/table';
 import { Pagination } from '@/components/pagination';
 import { DATA_LIMIT } from '@/utils/settings';
-import { format } from 'date-fns';
 import { ProfileImage } from '@/components/profile-image';
-import { calculateAge } from '@/utils';
 import { ViewAction } from '@/components/action-options';
 import SearchInput from '@/components/search-input';
-import { AppointmentStatusIndicator } from '@/components/appointment-status-indicator';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ENCOUNTER_STATUS } from '@/utils';
 import { formatDate, formatPhoneNumber } from '@/utils';
 import { UserStatus } from '@/components/status';
 import { formatDateTime } from '@/utils';
-import ActionDialog from '@/components/dialogs/action-dialog';
 
 const columns = [
   {

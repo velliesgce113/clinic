@@ -1,25 +1,18 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
-import { z } from 'zod';
-
-import { createStaff } from '@/app/actions/staff';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
 import { StaffSchema } from '@/lib/schema';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+import { SubmitHandler, useForm } from 'react-hook-form';
 import { CustomInput } from '../custom-inputs';
 import { Button } from '../ui/button';
+import { z } from 'zod';
 import { Form } from '../ui/form';
+import { toast } from 'sonner';
+import { createStaff, updateStaff } from '@/app/actions/staff';
+import { STATUS } from '@/utils/settings';
+import { UserStatus } from '@prisma/client';
 
 const TYPES = [
   { label: 'Nurse', value: 'NURSE' },
@@ -29,42 +22,61 @@ const TYPES = [
   { label: 'Reception', value: 'RECEPTION' },
 ];
 
-export const StaffForm = () => {
-  const [isLoading, setIsLoading] = useState(false);
+export default function StaffForm({
+  type,
+  data,
+  onSuccess,
+}: {
+  type: 'create' | 'update';
+  data?: any;
+  onSuccess?: () => void;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
-
+  const [isLoading, setIsLoading] = useState(false);
+  // ✅ Initialize form with static defaults
   const form = useForm<z.infer<typeof StaffSchema>>({
     resolver: zodResolver(StaffSchema),
     defaultValues: {
-      name: '',
-      role: 'NURSE',
-      phone: '',
-      email: '',
-      license_number: '',
-      address: '',
-      department: '',
-      img: '',
+      name: data?.name || '',
+      role: data?.role || 'NURSE',
+      phone: data?.phone || '',
+      email: data?.email || '',
+      license_number: data?.details?.license_number || '',
+      address: data?.details?.address || '',
+      department: data?.department || '',
+      img: data?.img || '',
       password: '',
+      status: data?.status || UserStatus.PENDING,
     },
   });
 
-  const handleOnSubmit = async (values: z.infer<typeof StaffSchema>) => {
+  // ✅ Form submit
+  const onSubmit: SubmitHandler<z.infer<typeof StaffSchema>> = async (
+    values,
+  ) => {
     try {
       setIsLoading(true);
-      const res = await createStaff(values);
+      // Create or Update logic
+      const res =
+        type === 'update'
+          ? await updateStaff(data?.id, {
+              ...values,
+            })
+          : await createStaff({ ...values });
 
-      console.log({ res });
       if (res.success) {
-        toast.success(res?.msg || 'Staff added successfully!');
-        setOpen(false);
-        router.refresh();
+        toast.success(
+          res.msg ||
+            `${type === 'update' ? 'Updated' : 'Created'} successfully`,
+        );
         form.reset();
-      } else if (res.error) {
-        toast.error(res.msg);
+        onSuccess?.();
+        router.refresh();
+      } else {
+        toast.error(res.msg || 'Something went wrong.');
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
       toast.error('Something went wrong. Please try again.');
     } finally {
       setIsLoading(false);
@@ -72,98 +84,77 @@ export const StaffForm = () => {
   };
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
-      <Button
-        size="sm"
-        className="text-sm font-normal"
-        asChild
-        onClick={() => {
-          setOpen(true);
-        }}
-      >
-        <SheetTrigger>
-          <Plus size={20} />
-          Add Staff
-        </SheetTrigger>
-      </Button>
+    <div>
+      <Form {...form}>
+        <form
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="space-y-8 mt-5 2xl:mt-10"
+        >
+          <CustomInput
+            type="radio"
+            selectList={TYPES}
+            control={form.control}
+            name="role"
+            label="TYPE"
+            placeholder=""
+            defaultValue="nurse"
+          />
 
-      <SheetContent className="rounded-xl rounded-r-2xl md:h-[95%] md:top-[2.5%] md:right-[1%] w-full">
-        <div className="h-full overflow-y-auto p-4">
-          <SheetHeader>
-            <SheetTitle>Add New Staff</SheetTitle>
-          </SheetHeader>
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleOnSubmit)}
-              className="space-y-8 mt-5 2xl:mt-10"
-            >
-              <CustomInput
-                type="radio"
-                selectList={TYPES}
-                control={form.control}
-                name="role"
-                label="TYPE"
-                placeholder=""
-                defaultValue="nurse"
-              />
+          <CustomInput
+            type="input"
+            control={form.control}
+            name="name"
+            placeholder="John Doe"
+            label="Full Name"
+          />
 
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="name"
-                placeholder="John Doe"
-                label="Full Name"
-              />
+          <div className="flex items-center gap-2">
+            <CustomInput
+              type="input"
+              control={form.control}
+              name="phone"
+              placeholder="9225600735"
+              label="Contact Number"
+            />
+            <CustomInput
+              type="input"
+              control={form.control}
+              name="license_number"
+              placeholder="AN-347834786"
+              label="License Number"
+            />
+          </div>
 
-              <div className="flex items-center gap-2">
-                <CustomInput
-                  type="input"
-                  control={form.control}
-                  name="phone"
-                  placeholder="9225600735"
-                  label="Contact Number"
-                />
-                <CustomInput
-                  type="input"
-                  control={form.control}
-                  name="license_number"
-                  placeholder="AN-347834786"
-                  label="License Number"
-                />
-              </div>
+          <CustomInput
+            type="input"
+            control={form.control}
+            name="email"
+            placeholder="john@example.com"
+            label="Email Address"
+            disabled={type === 'create' ? false : true}
+          />
 
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="email"
-                placeholder="john@example.com"
-                label="Email Address"
-              />
+          <CustomInput
+            type="input"
+            control={form.control}
+            name="address"
+            placeholder="1479 Street, Apt 1839-G, NY"
+            label="Address"
+          />
+          <CustomInput
+            type="select"
+            control={form.control}
+            name="status"
+            placeholder="Select Status"
+            label="Status"
+            selectList={STATUS}
+          />
 
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="address"
-                placeholder="1479 Street, Apt 1839-G, NY"
-                label="Address"
-              />
-
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="password"
-                placeholder=""
-                label="Password"
-                inputType="password"
-              />
-
-              <Button type="submit" disabled={isLoading} className="w-full">
-                Submit
-              </Button>
-            </form>
-          </Form>
-        </div>
-      </SheetContent>
-    </Sheet>
+          <Button type="submit" disabled={isLoading} className="w-full">
+            Submit
+          </Button>
+        </form>
+      </Form>
+    </div>
   );
-};
+}

@@ -123,16 +123,19 @@ const ActionDialog = ({
               <SmallCard label="Phone number" value={data?.phone} />
             </div>
             <div className="flex flex-col md:flex-row md:flex-wrap md:items-center xl:justify-between gap-y-4 md:gap-x-0">
-              <SmallCard label="Address" value={data?.address} />
+              <SmallCard label="Address" value={data?.details?.address} />
             </div>
             <div className="flex flex-col md:flex-row md:flex-wrap md:items-center xl:justify-between gap-y-4 md:gap-x-0">
               <SmallCard
                 label="Specialization"
-                value={data?.specialization}
+                value={data?.details?.specialization}
                 className="capitalize"
               />
-              <SmallCard label="Department" value={data?.department} />
-              <SmallCard label="License Number" value={data?.license_number} />
+              <SmallCard label="Department" value={data?.details?.department} />
+              <SmallCard
+                label="License Number"
+                value={data?.details?.license_number}
+              />
             </div>
           </div>
 
@@ -189,7 +192,7 @@ const ActionDialog = ({
               <SmallCard label="Phone number" value={data?.phone} />
             </div>
             <div className="flex flex-col md:flex-row md:flex-wrap md:items-center xl:justify-between gap-y-4 md:gap-x-0">
-              <SmallCard label="Address" value={data?.address} />
+              <SmallCard label="Address" value={data?.details?.address} />
             </div>
             <div className="flex flex-col md:flex-row md:flex-wrap md:items-center xl:justify-between gap-y-4 md:gap-x-0">
               <SmallCard
@@ -197,10 +200,13 @@ const ActionDialog = ({
                 value={data?.role}
                 className="capitalize"
               />
-              <SmallCard label="Department" value={data?.department || "N/A"} />
+              {/* <SmallCard
+                label="Department"
+                value={data?.details?.department || 'N/A'}
+              /> */}
               <SmallCard
                 label="License Number"
-                value={data?.license_number || "N/A"}
+                value={data?.details?.license_number || 'N/A'}
               />
             </div>
           </div>

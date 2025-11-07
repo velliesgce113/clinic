@@ -4,8 +4,12 @@ import db from '@/lib/db';
 import { StaffSchema } from '@/lib/schema';
 import { isAuthenticatedUser } from '@/utils/is-authenticated';
 import { staffCreatedEmail } from '@/lib/mailer';
-import { passwordBcrypt } from '@/lib/bcrypt';
+import { passwordBcrypt, generateStrongPassword } from '@/lib/bcrypt';
 import { generateVerificationToken } from '@/lib/jwt';
+import { UserStatus } from '@prisma/client';
+import { checkRole } from '@/utils/roles';
+import { auth } from '@/lib/auth';
+import { generateRandomColor } from '@/utils';
 
 export const createStaff = async (data: any) => {
   try {
@@ -19,9 +23,9 @@ export const createStaff = async (data: any) => {
       return { success: false, error: true, msg: 'Provide all fields.' };
     }
     const validatedData = values?.data;
-    const hashedPassword = await passwordBcrypt(
-      validatedData?.password || 'Admin@123',
-    );
+    const password = await generateStrongPassword();
+    const hashedPassword = await passwordBcrypt(password);
+
     let user = await db.user.create({
       data: {
         name: validatedData.name,
@@ -30,6 +34,7 @@ export const createStaff = async (data: any) => {
         email: validatedData.email,
         password: hashedPassword,
         details: validatedData,
+        colorCode: generateRandomColor(),
       },
     });
 
@@ -42,6 +47,8 @@ export const createStaff = async (data: any) => {
     });
     const token = await generateVerificationToken(validatedData?.email);
     validatedData.token = token;
+    validatedData.password = password;
+    
     // 2️⃣ Send welcome email
     await staffCreatedEmail(validatedData);
 
@@ -53,6 +60,67 @@ export const createStaff = async (data: any) => {
 
     if (error.code === 'P2021') {
       message = 'Database table not found. Please contact support.';
+    } else if (error.code === 'P2002') {
+      message = 'Duplicate entry found. Please check the email & phone.';
+    } else if (error.message?.includes('Unauthorized')) {
+      message = 'You are not authorized to perform this action.';
+    }
+
+    return { success: false, error: true, msg: message };
+  }
+};
+
+export const updateStaff = async (id: number, data: any) => {
+  try {
+    const { userId } = await auth();
+    const isAdmin = await checkRole('ADMIN');
+
+    if (!userId || !isAdmin) {
+      throw new Error('Unauthorized user');
+    }
+
+    // ✅ Validate staff input
+    const values = StaffSchema.safeParse(data);
+    if (!values.success) {
+      return {
+        success: false,
+        error: true,
+        msg: 'Provide all required fields.',
+      };
+    }
+
+    const validatedData = values.data;
+
+    // ✅ Check staff existence
+    const existingStaff = await db.user.findUnique({
+      where: { id },
+    });
+
+    if (!existingStaff) {
+      return { success: false, error: true, msg: 'Staff not found.' };
+    }
+
+    // ✅ Update staff details
+    await db.user.update({
+      where: { id },
+      data: {
+        name: validatedData.name,
+        phone: validatedData.phone,
+        email: validatedData.email,
+        role: validatedData.role, // e.g., NURSE, CASHIER, LAB_TECHNICIAN
+        status: validatedData.status as UserStatus, // ensure enum
+        details: validatedData,
+      },
+    });
+
+    return { success: true, error: false, msg: 'Staff updated successfully.' };
+  } catch (error: any) {
+    console.error('❌ Error while updating staff:', error);
+
+    let message = 'Something went wrong. Please try again later.';
+
+    if (error.code === 'P2025') {
+      message = 'Staff not found in database.';
     } else if (error.code === 'P2002') {
       message = 'Duplicate entry found. Please check the email & phone.';
     } else if (error.message?.includes('Unauthorized')) {

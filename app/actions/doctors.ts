@@ -2,7 +2,7 @@
 
 import db from '@/lib/db';
 import { DoctorSchema, WorkingDaysSchema } from '@/lib/schema';
-import { generateRandomColor, USER_ROLES } from '@/utils';
+import { generateRandomColor } from '@/utils';
 import { checkRole } from '@/utils/roles';
 import { auth } from '@/lib/auth';
 import { staffCreatedEmail } from '@/lib/mailer';
@@ -29,8 +29,6 @@ export const createDoctor = async (data: any) => {
 
     const validatedData = values?.data;
     const password = await generateStrongPassword();
-
-    console.log({ password });
     const hashedPassword = await passwordBcrypt(password);
 
     const user = await db.user.create({
