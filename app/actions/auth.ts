@@ -28,7 +28,6 @@ export const login = async (data: any) => {
       return { success: false, error: true, msg: 'User not found.' };
     }
 
-    console.log(password, user.password);
     // 3️⃣ Compare password
     const isValid = await bcrypt.compare(password, user.password);
     if (!isValid) {
@@ -56,12 +55,19 @@ export const login = async (data: any) => {
     });
 
     // 6️⃣ Optional: Update last login
-    await db.user.update({
+    let userData = await db.user.update({
       where: { id: user.id },
       data: { lastLogin: new Date() },
     });
 
-    return { success: true, error: false, msg: 'Login successful.' };
+    return {
+      success: true,
+      error: false,
+      msg: 'Login successful.',
+      data: {
+        role: userData?.role,
+      },
+    };
   } catch (error: any) {
     console.error('Login Error:', error);
     return {

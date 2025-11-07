@@ -19,6 +19,17 @@ import {
 import Image from 'next/image';
 import { LoginSchema } from '@/lib/schema';
 
+const roleRedirectMap: Record<string, string> = {
+  ADMIN: '/admin',
+  NURSE: '/nurse',
+  DOCTOR: '/doctor',
+  LAB_TECHNICIAN: '/laboratory',
+  LABORATORY: '/laboratory',
+  PHARMACY: '/pharmacy',
+  ACCOUNT: '/account',
+  RECEPTION: '/reception',
+};
+
 export default function LoginForm() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -37,10 +48,12 @@ export default function LoginForm() {
     setServerError('');
 
     try {
-      const res = await login(values);
+      const res: any = await login(values);
 
       if (res.success) {
-        router.push('/admin');
+        let role = res?.data.role;
+        const redirectPath = roleRedirectMap[role] || '/';
+        router.push(redirectPath);
       } else {
         setServerError(res.msg);
       }
@@ -48,7 +61,6 @@ export default function LoginForm() {
       console.error(error);
       setServerError('Something went wrong. Try again later.');
     } finally {
-      console.log(5);
       setLoading(false);
     }
   };

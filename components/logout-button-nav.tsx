@@ -66,10 +66,7 @@ export const LogoutButtonNav = ({
       <DropdownMenuTrigger asChild>
         <button className="relative outline-none">
           <Avatar className="h-10 w-10 cursor-pointer hover:opacity-80 transition">
-            <AvatarImage
-              src="/images/profile.jpg"
-              alt={user?.firstName || 'Profile'}
-            />
+           
             <AvatarFallback>
               {user?.email?.[0]?.toUpperCase() || 'U'}
             </AvatarFallback>

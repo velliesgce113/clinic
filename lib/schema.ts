@@ -99,9 +99,10 @@ export const DoctorSchema = z.object({
   img: z.string().optional(),
   password: z
     .string()
-    .min(8, { message: 'Password must be at least 8 characters long!' })
+    .min(0, { message: 'Password must be at least 8 characters long!' })
     .optional()
     .or(z.literal('')),
+  status: z.string().min(1, 'Status is required.'),
 });
 export const WorkingDaysSchema = z.array(workingDaySchema).optional();
 

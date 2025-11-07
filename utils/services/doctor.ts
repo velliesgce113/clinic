@@ -35,8 +35,19 @@ export async function getAllDoctors({
     const [doctors, totalRecord] = await Promise.all([
       db.user.findMany({
         where: whereCondition,
-        include: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          role: true,
+          img: true,
+          colorCode: true,
+          status: true,
+          lastLogin: true,
+          details: true, // contains department, specialization, etc.
           WorkingDays: true,
+          created_at: true,
         },
         skip: SKIP,
         take: LIMIT,

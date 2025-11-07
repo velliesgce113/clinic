@@ -62,10 +62,8 @@ export default function PatientForm({
   onSuccess?: () => void;
 }) {
   const router = useRouter();
-  const [loading, setLoading] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
-  const [imgURL, setImgURL] = useState<any>();
 
   const form = useForm<z.infer<typeof PatientFormSchema>>({
     resolver: zodResolver(PatientFormSchema),
@@ -100,14 +98,14 @@ export default function PatientForm({
   const onSubmit: SubmitHandler<z.infer<typeof PatientFormSchema>> = async (
     values,
   ) => {
-    setLoading(true);
+    setIsLoading(true);
 
     const res =
       type === 'create'
         ? await createNewPatient(values)
         : await updatePatient(values, data?.id);
 
-    setLoading(false);
+    setIsLoading(false);
 
     if (res?.success) {
       toast.success(res.msg);

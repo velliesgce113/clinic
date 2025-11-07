@@ -120,10 +120,7 @@ export default function ProfilePage() {
       {/* Profile Header */}
       <div className="flex items-center gap-6 border-b pb-4">
         <Avatar className="h-14 w-14">
-          <AvatarImage
-            src={profile.img || '/images/profile.jpg'}
-            alt="Profile"
-          />
+        
           <AvatarFallback>
             {profile.name?.[0]?.toUpperCase() || 'U'}
           </AvatarFallback>

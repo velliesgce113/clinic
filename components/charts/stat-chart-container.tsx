@@ -21,6 +21,5 @@ export const StaffChartContainer = async () => {
     count: st._count.role,
     fill: colors[index],
   }));
-console.log(result, patient, staff);
   return <StaffStats data={result} patient={patient} staff={staff} />;
 };

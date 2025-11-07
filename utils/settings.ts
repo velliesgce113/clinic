@@ -1,3 +1,5 @@
+import { UserStatus } from "@prisma/client";
+
 export const DATA_LIMIT = 10;
 
 export const SPECIALIZATION = [
@@ -95,5 +97,24 @@ export const SPECIALIZATION = [
     label: "Geriatrician",
     value: "geriatrician",
     department: "Geriatrics",
+  },
+];
+
+export const STATUS = [
+  {
+    label: UserStatus.PENDING,
+    value: UserStatus.PENDING,
+  },
+  {
+    label: UserStatus.ACTIVE,
+    value: UserStatus.ACTIVE,
+  },
+  {
+    label: UserStatus.SUSPENDED,
+    value: UserStatus.SUSPENDED,
+  },
+  {
+    label: UserStatus.INACTIVE,
+    value: UserStatus.INACTIVE,
   },
 ];

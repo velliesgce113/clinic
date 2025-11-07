@@ -1,8 +1,8 @@
-import db from "@/lib/db";
-import { daysOfWeek } from "..";
-import { isAuthenticatedUser } from "../is-authenticated";
-import { buildQuery } from "./appointment";
-import { processAppointments } from "./patient";
+import db from '@/lib/db';
+import { daysOfWeek } from '..';
+import { isAuthenticatedUser } from '../is-authenticated';
+import { buildQuery } from './appointment';
+import { processAppointments } from './patient';
 
 export async function getNursesDashboardStatistics(search?: string) {
   try {
@@ -21,7 +21,7 @@ export async function getNursesDashboardStatistics(search?: string) {
       db.appointment.findMany({
         where: {
           appointment_date: { gte: new Date() },
-          ...buildQuery("", search),
+          ...buildQuery('', search, 'NURSE'),
         },
 
         select: {
@@ -58,12 +58,12 @@ export async function getNursesDashboardStatistics(search?: string) {
             select: { id: true },
           },
         },
-        orderBy: { appointment_date: "desc" },
+        orderBy: { appointment_date: 'desc' },
       }),
     ]);
 
     const { appointmentCounts, monthlyData } = await processAppointments(
-      appointments
+      appointments,
     );
 
     return {
@@ -75,6 +75,6 @@ export async function getNursesDashboardStatistics(search?: string) {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }

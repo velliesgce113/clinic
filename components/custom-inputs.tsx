@@ -45,6 +45,7 @@ const RenderInput = ({
   const today = new Date().toISOString().split('T')[0];
   const minDate = props.inputType === 'date' ? props.min || today : undefined;
   const maxDate = props.inputType === 'date' ? props.max : undefined;
+
   switch (props.type) {
     case 'input':
       return (
@@ -82,8 +83,8 @@ const RenderInput = ({
         <div className="w-full">
           <FormLabel>{props.label}</FormLabel>
           <RadioGroup
-            defaultValue={props.defaultValue}
-            onChange={field.onChange}
+            value={field.value}
+            onValueChange={field.onChange}
             className="flex gap-4 flex-wrap"
           >
             {props?.selectList?.map((i, id) => (
@@ -206,73 +207,91 @@ type Day = {
   start_time?: string;
   close_time?: string;
 };
+
 interface SwitchProps {
   data: { label: string; value: string }[];
+  workScheduleData: Day[];
   setWorkSchedule: React.Dispatch<React.SetStateAction<Day[]>>;
-  // workSchedule: Day[];
 }
 
-export const SwitchInput = ({ data, setWorkSchedule }: SwitchProps) => {
-  const handleChange = (day: string, field: any, value: string) => {
-    setWorkSchedule((prevDays) => {
-      const dayExists = prevDays.find((d) => d.day === day);
-
-      if (dayExists) {
-        return prevDays.map((d) =>
-          d.day === day ? { ...d, [field]: value } : d,
-        );
+export const SwitchInput = ({
+  data,
+  workScheduleData,
+  setWorkSchedule,
+}: SwitchProps) => {
+  const handleSwitchToggle = (day: string, checked: boolean) => {
+    setWorkSchedule((prev) => {
+      if (checked) {
+        // Add if not exists
+        const exists = prev.some((d) => d.day === day);
+        if (!exists)
+          return [...prev, { day, start_time: '09:00', close_time: '17:00' }];
+        return prev;
       } else {
-        if (field === true) {
-          return [
-            ...prevDays,
-            { day, start_time: '09:00', close_time: '17:00' },
-          ];
-        } else return [...prevDays, { day, [field]: value }];
+        // Remove day if unchecked
+        return prev.filter((d) => d.day !== day);
       }
     });
   };
 
+  const handleTimeChange = (
+    day: string,
+    field: 'start_time' | 'close_time',
+    value: string,
+  ) => {
+    setWorkSchedule((prev) =>
+      prev.map((d) => (d.day === day ? { ...d, [field]: value } : d)),
+    );
+  };
+
   return (
-    <div className="">
-      {data?.map((i, id) => (
-        <div
-          className="w-full flex items-center space-x-3 border-t border-t-gray-200 dark:border-gray-800 py-5"
-          key={id}
-        >
-          <Switch
-            id={i.value}
-            className="data-[state=checked]:bg-blue-600 peer"
-            onCheckedChange={(e) => handleChange(i.value, true, '09:00')}
-          />
-          <Label htmlFor={i.value} className="w-20">
-            {i.label}
-          </Label>
+    <div className="w-full">
+      {data.map((i, id) => {
+        const existingDay = workScheduleData.find((d) => d.day === i.value);
+        const isChecked = !!existingDay;
 
-          {/* <div> */}
-          <Label className="text-gray-400 font-normal italic peer-data-[state=checked]:hidden pl-10">
-            Not working on this day
-          </Label>
+        return (
+          <div
+            key={id}
+            className="w-full flex items-center space-x-3 border-t border-t-gray-200 dark:border-gray-800 py-5"
+          >
+            <Switch
+              id={i.value}
+              checked={isChecked}
+              onCheckedChange={(checked) =>
+                handleSwitchToggle(i.value, checked)
+              }
+              className="data-[state=checked]:bg-blue-600 peer"
+            />
+            <Label htmlFor={i.value} className="w-20">
+              {i.label}
+            </Label>
 
-          <div className="hidden peer-data-[state=checked]:flex items-center gap-2 pl-6">
-            <Input
-              name={`${i.label}."start_time"`}
-              type="time"
-              defaultValue="09:00"
-              onChange={(e) =>
-                handleChange(i.value, 'start_time', e.target.value)
-              }
-            />
-            <Input
-              name={`${i.label}."close_time"`}
-              type="time"
-              defaultValue="17:00"
-              onChange={(e) =>
-                handleChange(i.value, 'close_time', e.target.value)
-              }
-            />
+            {!isChecked ? (
+              <Label className="text-gray-400 font-normal italic pl-10">
+                Not working on this day
+              </Label>
+            ) : (
+              <div className="flex items-center gap-2 pl-6">
+                <Input
+                  type="time"
+                  value={existingDay?.start_time || '09:00'}
+                  onChange={(e) =>
+                    handleTimeChange(i.value, 'start_time', e.target.value)
+                  }
+                />
+                <Input
+                  type="time"
+                  value={existingDay?.close_time || '17:00'}
+                  onChange={(e) =>
+                    handleTimeChange(i.value, 'close_time', e.target.value)
+                  }
+                />
+              </div>
+            )}
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 };
