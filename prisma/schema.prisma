@@ -41,6 +41,7 @@ enum AppointmentStatus {
   PENDING
   ARRIVED
   SCHEDULED
+  BILLING
   CANCELLED
   COMPLETED
 }

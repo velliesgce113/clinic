@@ -105,7 +105,6 @@ export default function ProfilePage() {
       toast.error('Failed to update password');
     }
   };
-  // console.log(form.formState.errors);
   if (loading)
     return (
       <div className="flex items-center justify-center min-h-[60vh] text-gray-500">

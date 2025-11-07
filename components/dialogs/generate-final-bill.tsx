@@ -62,7 +62,6 @@ export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
       setIsLoading(false);
     }
   };
-console.log(form.formState.errors)
   return (
     <>
       <Dialog>
