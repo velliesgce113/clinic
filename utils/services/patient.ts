@@ -76,9 +76,9 @@ export async function getPatientFullDataById(id: string) {
     const patient = await db.patient.findFirst({
       where: {
         OR: [
-          // {
-          //   id,
-          // },
+          {
+            id:Number(id),
+          },
           { email: id },
         ],
       },

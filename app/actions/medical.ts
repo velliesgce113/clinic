@@ -237,6 +237,7 @@ export async function addLabResult(data: any) {
         message: 'Only laboratory technicians can add lab results',
       };
     }
+    
     const isValidData = LabResultSchema.safeParse(data);
 
     if (!isValidData.success) {

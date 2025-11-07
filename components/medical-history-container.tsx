@@ -10,7 +10,7 @@ interface DataProps {
 export const MedicalHistoryContainer = async ({ id, patientId }: DataProps) => {
   const data = await db.medicalRecords.findMany({
     where: {
-      patient_id: patientId,
+      patient_id: Number(patientId),
     },
     include: {
       diagnosis: {

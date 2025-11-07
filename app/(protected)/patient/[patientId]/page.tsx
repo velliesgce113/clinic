@@ -1,14 +1,14 @@
 import { auth } from '@/lib/auth';
-import Link from "next/link";
+import Link from 'next/link';
 
-import { MedicalHistoryContainer } from "@/components/medical-history-container";
-import PatientRatingContainer from "@/components/patient-rating-container";
-import { Payments } from "@/components/payments";
-import { ProfileImage } from "@/components/profile-image";
-import { Card } from "@/components/ui/card";
-import { formatDate } from "@/utils";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { getPatientFullDataById } from "@/utils/services/patient";
+import { MedicalHistoryContainer } from '@/components/medical-history-container';
+import PatientRatingContainer from '@/components/patient-rating-container';
+import { Payments } from '@/components/payments';
+import { ProfileImage } from '@/components/profile-image';
+import { Card } from '@/components/ui/card';
+import { formatDate } from '@/utils';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
+import { getPatientFullDataById } from '@/utils/services/patient';
 
 interface ParamsProps {
   params: Promise<{ patientId: string }>;
@@ -21,11 +21,11 @@ const PatientDetail = async (props: ParamsProps) => {
   const searchParams = await props.searchParams;
   const params = await props.params;
   let id: string = params.patientId;
-  const cat = (searchParams?.cat || "medical-history") as String;
+  const cat = (searchParams?.cat || 'medical-history') as String;
 
   const patientId = params.patientId;
 
-  if (patientId === "self") {
+  if (patientId === 'self') {
     const { userId } = await auth();
     id = userId!;
   } else id = patientId;
@@ -46,12 +46,12 @@ const PatientDetail = async (props: ParamsProps) => {
           <Card className="rounded-xl p-4 w-full lg:w-[30%] flex flex-col items-center">
             <ProfileImage
               url={data?.img!}
-              name={data?.first_name + " " + data?.last_name}
+              name={data?.first_name + ' ' + data?.last_name}
               className="h-20 w-20 md:flex"
               textClassName="text-3xl"
             />
             <h1 className="font-semibold text-2xl mt-2">
-              {data?.first_name + " " + data?.last_name}
+              {data?.first_name + ' ' + data?.last_name}
             </h1>
             <span className="text-sm text-gray-500">{data?.email}</span>
 
@@ -93,7 +93,7 @@ const PatientDetail = async (props: ParamsProps) => {
                 value={
                   data?.lastVisit
                     ? formatDate(data?.lastVisit!)
-                    : "No last visit"
+                    : 'No last visit'
                 }
               />
             </div>
@@ -101,11 +101,11 @@ const PatientDetail = async (props: ParamsProps) => {
         </div>
 
         <div className="mt-10">
-          {cat === "medical-history" && (
+          {cat === 'medical-history' && (
             <MedicalHistoryContainer patientId={id} />
           )}
 
-          {cat === "payments" && <Payments patientId={id!} />}
+          {cat === 'payments' && <Payments patientId={id!} />}
         </div>
       </div>
 
@@ -144,7 +144,7 @@ const PatientDetail = async (props: ParamsProps) => {
             >
               Lab Test & Result
             </Link>
-            {patientId === "self" && (
+            {patientId === 'self' && (
               <Link
                 className="p-3 text-xs md:text-sm rounded-md bg-black/10 dark:text-white"
                 href={`/patient/registration`}
@@ -155,7 +155,7 @@ const PatientDetail = async (props: ParamsProps) => {
           </div>
         </Card>
 
-        <PatientRatingContainer id={id} />
+        <PatientRatingContainer id={Number(id)} />
       </div>
     </Card>
   );

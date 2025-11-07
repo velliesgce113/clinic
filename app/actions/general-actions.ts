@@ -121,18 +121,18 @@ export const checkAndAddNewUser = async () => {
     }
 
     const userExist = await db.user.findUnique({
-      where: { id: user?.id },
+      where: { id: Number(user?.id) },
     });
 
     if (userExist) {
       if (
-        userExist.lastLogin.toISOString().slice(0, 10) ===
+        userExist?.lastLogin.toISOString().slice(0, 10) ===
         new Date().toISOString().slice(0, 10)
       )
         return;
 
       await db.user.update({
-        where: { id: user?.id },
+        where: { id: Number(user?.id) },
         data: { lastLogin: new Date() },
       });
     } else {

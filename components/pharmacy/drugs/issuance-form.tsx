@@ -38,7 +38,7 @@ import * as z from "zod";
 const issuanceSchema = z.object({
   prescriptionId: z.coerce.number(),
   appointment_id: z.coerce.number(),
-  patientId: z.string(),
+  patientId: z.number(),
   drugs: z.array(
     z.object({
       drugId: z.string(),

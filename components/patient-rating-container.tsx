@@ -1,10 +1,10 @@
 import { auth } from '@/lib/auth';
 
-import db from "@/lib/db";
+import db from '@/lib/db';
 
-import { RatingList } from "./rating-list";
+import { RatingList } from './rating-list';
 
-const PatientRatingContainer = async ({ id }: { id?: string }) => {
+const PatientRatingContainer = async ({ id }: { id?: Number }) => {
   const { userId } = await auth();
 
   const data = await db.rating?.findMany({
@@ -15,7 +15,7 @@ const PatientRatingContainer = async ({ id }: { id?: string }) => {
         select: { last_name: true, first_name: true },
       },
     },
-    orderBy: { created_at: "desc" },
+    orderBy: { created_at: 'desc' },
   });
 
   if (!data) return null;

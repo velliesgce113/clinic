@@ -78,7 +78,6 @@ export const AddVitalSigns = ({
       setIsLoading(false);
     }
   };
-console.log(form.formState.errors)
   return (
     <>
       <Dialog>

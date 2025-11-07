@@ -36,7 +36,7 @@ export const getNotification = async () => {
     if (!userId) return { message: 'Unauthorized', status: 404 };
 
     const data = await db.notification.findMany({
-      where: { user_id: userId!, isRead: false },
+      where: { user_id: Number(userId), isRead: false },
       take: 5,
       orderBy: { created_at: 'desc' },
     });

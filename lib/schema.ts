@@ -222,9 +222,6 @@ export const ServicesSchema = z.object({
   price: z.string().min(1, {
     message: 'Price is required.',
   }),
-  tat: z.string().min(1, {
-    message: 'Turn around time is required.',
-  }),
   description: z.string().optional(),
   department: z.enum(['GENERAL', 'LABORATORY']).default('GENERAL'),
 });
@@ -249,7 +246,7 @@ export const PatientBillSchema = z.object({
 export const LabRequestSchema = z.object({
   patientName: z.string().min(2, 'Patient name must be at least 2 characters'),
   recordId: z.string().min(1, 'Medical ID is required'),
-  patientId: z.string().min(1, 'Patient ID is required'),
+  patientId: z.number().min(1, 'Patient ID is required'),
   age: z.string().min(1, 'Age must be a positive number'),
   gender: z.enum(['male', 'female'], {
     required_error: 'Please select a gender',

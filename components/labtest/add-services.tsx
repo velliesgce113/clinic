@@ -1,7 +1,7 @@
-"use client";
+'use client';
 
-import { addNewService, updateService } from "@/app/actions/admin";
-import { Button } from "@/components/ui/button";
+import { addNewService, updateService } from '@/app/actions/admin';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
+} from '@/components/ui/dialog';
 import {
   Form,
   FormControl,
@@ -18,41 +18,42 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { ServicesSchema } from "@/lib/schema";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Edit2, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import * as z from "zod";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { ServicesSchema } from '@/lib/schema';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Edit2, Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import * as z from 'zod';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
-import { Textarea } from "../ui/textarea";
+} from '../ui/select';
+import { Textarea } from '../ui/textarea';
 
 type DataType = {
-  type?: "create" | "update";
+  type?: 'create' | 'update';
   data?: z.infer<typeof ServicesSchema>;
   id?: number;
 };
-export const AddServiceDialog = ({ type = "create", data, id }: DataType) => {
+export const AddServiceDialog = ({ type = 'create', data, id }: DataType) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [open, setOpen] = useState(false);
   const form = useForm<z.infer<typeof ServicesSchema>>({
     resolver: zodResolver(ServicesSchema),
     defaultValues: {
-      name: data?.name || "",
-      category: data?.category || "",
-      price: data?.price || "",
-      description: data?.description || "",
-      department: data?.department || "GENERAL",
+      name: data?.name || '',
+      category: data?.category || '',
+      price: data?.price || '',
+      description: data?.description || '',
+      department: data?.department || 'GENERAL',
     },
   });
 
@@ -61,43 +62,46 @@ export const AddServiceDialog = ({ type = "create", data, id }: DataType) => {
       setIsLoading(true);
 
       const res =
-        type === "create"
+        type === 'create'
           ? await addNewService({
               ...values,
               price: values.price,
             })
-          : await updateService(
-              { ...values, price: values.price},
-              id!
-            );
+          : await updateService({ ...values, price: values.price }, id!);
 
       if (res.success) {
+        setOpen(false);
         form.reset();
         router.refresh();
-        toast.success("Service added successfully!");
+        toast.success('Service added successfully!');
       } else {
         toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);
-      toast.error("Something went wrong. Try again later.");
+      toast.error('Something went wrong. Try again later.');
     } finally {
       setIsLoading(false);
     }
   }
 
   useEffect(() => {
-    type === "update" &&
+    type === 'update' &&
       form.reset({
         ...data,
       });
   }, [type]);
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        {type === "create" ? (
-          <Button className="flex items-center gap-2">
+        {type === 'create' ? (
+          <Button
+            className="flex items-center gap-2"
+            onClick={() => {
+              setOpen(true);
+            }}
+          >
             <Plus className="h-4 w-4" /> Add Service
           </Button>
         ) : (

@@ -1,15 +1,15 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Pen, Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
-import * as z from "zod";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Pen, Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import * as z from 'zod';
 
-import { addLabResult } from "@/app/actions/medical";
-import { Button } from "@/components/ui/button";
+import { addLabResult } from '@/app/actions/medical';
+import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
@@ -17,17 +17,17 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { LabResultSchema } from "@/lib/schema";
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { LabResultSchema } from '@/lib/schema';
 
 import {
   Dialog,
@@ -35,9 +35,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "../ui/dialog";
+} from '../ui/dialog';
 
-type STATUS = "PENDING" | "COMPLETED" | "CANCELLED";
+type STATUS = 'PENDING' | 'COMPLETED' | 'CANCELLED';
 
 export const LabResultForm = ({
   id,
@@ -57,14 +57,15 @@ export const LabResultForm = ({
 }) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [open, setOpen] = useState(false);
   const form = useForm<z.infer<typeof LabResultSchema>>({
     resolver: zodResolver(LabResultSchema),
     defaultValues: {
-      testId: id.toString() || "",
-      testDate: "",
-      result: "",
-      status: "PENDING",
-      notes: "",
+      testId: id.toString() || '',
+      testDate: '',
+      result: '',
+      status: 'PENDING',
+      notes: '',
     },
   });
 
@@ -73,13 +74,17 @@ export const LabResultForm = ({
       setIsLoading(true);
 
       const res = await addLabResult(values);
-      router.refresh();
-
-      toast.success(res?.message);
-      form.reset();
+      if (res.success) {
+        router.refresh();
+        setOpen(false);
+        toast.success(res?.message);
+        form.reset();
+      } else {
+        toast.error(res?.message);
+      }
     } catch (error) {
       console.log(error);
-      toast.error("Something went wrong. Please try again.");
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -90,21 +95,26 @@ export const LabResultForm = ({
       form.reset({
         testId: id.toString(),
         testDate: new Date(data.test_date).toISOString().slice(0, 10),
-        result: data.result || "",
-        status: (data.status || "PENDING") as STATUS,
-        notes: data.resultNote || "",
+        result: data.result || '',
+        status: (data.status || 'PENDING') as STATUS,
+        notes: data.resultNote || '',
       });
   }, [data]);
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         asChild
         disabled={disabled}
         className="disabled:cursor-not-allowed disabled:opacity-50"
       >
-        <button className="text-[13px] font-normal flex items-center text-black dak:text-emerald-500">
-          {label !== "Edit" ? (
+        <button
+          className="text-[13px] font-normal flex items-center text-black dak:text-emerald-500"
+          onClick={() => {
+            setOpen(true);
+          }}
+        >
+          {label !== 'Edit' ? (
             <Plus className="h-4 w-4" />
           ) : (
             <Pen className="h-3 w-3" />
@@ -115,12 +125,12 @@ export const LabResultForm = ({
 
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Add Test Result</DialogTitle>
+          <DialogTitle>Add Test Result </DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <div className="grid gap-4 md:grid-cols-2">
-              <FormField
+              {/* <FormField
                 control={form.control}
                 name="testId"
                 render={({ field }) => (
@@ -132,7 +142,7 @@ export const LabResultForm = ({
                     <FormMessage />
                   </FormItem>
                 )}
-              />
+              /> */}
 
               <FormField
                 control={form.control}

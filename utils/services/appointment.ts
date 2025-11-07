@@ -57,7 +57,7 @@ export const buildQuery = (id?: string, search?: string, role?: string) => {
   // ID filtering conditions if ID exists
   const idConditions: Prisma.AppointmentWhereInput = id
     ? {
-        OR: [{ patient_id: id }, { doctor_id: id }],
+        OR: [{ patient_id: Number(id) }, { doctor_id: Number(id) }],
       }
     : {};
 

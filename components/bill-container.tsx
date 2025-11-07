@@ -106,7 +106,6 @@ export const BillsContainer = async ({ id }: BillProps) => {
       </td>
     </tr>
   );
-
   return (
     <>
       <div className="bg-background rounded-xl p-2 2xl:p-4">
@@ -122,7 +121,7 @@ export const BillsContainer = async ({ id }: BillProps) => {
             </div>
           </div>
 
-          {((await checkRole("ADMIN")) || (await checkRole("DOCTOR"))) && (
+          {((await checkRole("ADMIN")) || (await checkRole("NURSE"))) && (
             <div className="flex items-center mt-5 justify-end gap-4">
               <AddBills
                 id={data?.id}

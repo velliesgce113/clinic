@@ -154,7 +154,9 @@ export const ViewAppointment = async ({
                 </div>
               </>
             )}
-            {(data?.doctor_id === userId || userRole === 'reception') && (
+            {(data?.doctor_id === userId ||
+              userRole === 'reception' ||
+              userRole === 'doctor') && (
               <>
                 <p className="w-fit bg-blue-100 text-blue-600 py-1 px-2 rounded text-xs md:text-sm mt-4">
                   Perform Action

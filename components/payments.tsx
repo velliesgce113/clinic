@@ -55,7 +55,7 @@ const columns = [
 
 export const Payments = async ({ patientId }: DataProps) => {
   const data = await db.payment.findMany({
-    where: { patient_id: patientId },
+    where: { patient_id: Number(patientId) },
   });
   const isAdmin = await checkRole("ADMIN");
 

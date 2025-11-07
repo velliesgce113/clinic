@@ -43,7 +43,7 @@ export const PatientInfoSection = ({ form, data }: PatientInfoSectionProps) => {
                   <SelectItem key={record.id} value={record.id.toString()}>
                     #
                     {record.id +
-                      " | " +
+                      ' | ' +
                       new Date(record?.created_at).toLocaleDateString()}
                   </SelectItem>
                 ))}
@@ -62,7 +62,7 @@ export const PatientInfoSection = ({ form, data }: PatientInfoSectionProps) => {
             <FormItem>
               <FormLabel>Patient Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter patient name" {...field} readOnly />
+                <Input placeholder="Enter patient name" {...field} disabled />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -76,7 +76,7 @@ export const PatientInfoSection = ({ form, data }: PatientInfoSectionProps) => {
             <FormItem>
               <FormLabel>Patient ID</FormLabel>
               <FormControl>
-                <Input placeholder="Enter patient ID" {...field} readOnly />
+                <Input placeholder="Enter patient ID" {...field} disabled />
               </FormControl>
               <FormMessage />
             </FormItem>

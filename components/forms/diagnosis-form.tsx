@@ -30,8 +30,8 @@ import {
 } from "../ui/select";
 
 const diagnosisSchema = z.object({
-  patientId: z.string().min(1, "Patient is required"),
-  doctorId: z.string().min(1, "Doctor is required"),
+  patientId: z.number().min(1, "Patient is required"),
+  doctorId: z.number().min(1, "Doctor is required"),
   medicalId: z.string().min(1, "Medical ID is required"),
   diagnosis: z.string().min(1, "Diagnosis is required"),
   symptoms: z.string().min(1, "Symptoms is required"),
