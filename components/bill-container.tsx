@@ -121,7 +121,7 @@ export const BillsContainer = async ({ id }: BillProps) => {
             </div>
           </div>
 
-          {((await checkRole("ADMIN")) || (await checkRole("NURSE"))) && (
+          {((await checkRole('ADMIN')) || (await checkRole('NURSE'))) && (
             <div className="flex items-center mt-5 justify-end gap-4">
               <AddBills
                 id={data?.id}
@@ -137,7 +137,7 @@ export const BillsContainer = async ({ id }: BillProps) => {
         <Table columns={columns} renderRow={renderRow} data={billData!} />
 
         <SelectSeparator className="mt-16" />
-        <div className="flex flex-wrap lg:flex-nowrap items-center justify-between md:text-center py-2 space-y-6">
+        {/* <div className="flex flex-wrap lg:flex-nowrap items-center justify-between md:text-center py-2 space-y-6">
           <div className="w-[120px]">
             <span className="text-gray-500">Total Bill</span>
             <p className="text-xl font-semibold">
@@ -147,10 +147,10 @@ export const BillsContainer = async ({ id }: BillProps) => {
           <div className="w-[120px]">
             <span className="text-gray-500">Discount</span>
             <p className="text-xl font-semibold text-yellow-600">
-              {(data?.discount || 0.0).toFixed(2)}{" "}
+              {(data?.discount || 0.0).toFixed(2)}{' '}
               <span className="text-sm text-gray-600">
-                {" "}
-                ({discount?.discountPercentage || "0.0"}%)
+                {' '}
+                ({discount?.discountPercentage || '0.0'}%)
               </span>
             </p>
           </div>
@@ -170,10 +170,54 @@ export const BillsContainer = async ({ id }: BillProps) => {
             <span className="text-gray-500">Unpaid</span>
             <p className="text-xl font-semibold text-red-600">
               {formatNumberToCurrency(
-                discount?.finalAmount! - data?.amount_paid! || 0.0
+                discount?.finalAmount! - data?.amount_paid! || 0.0,
               )}
             </p>
           </div>
+        </div> */}
+        <div className="flex flex-wrap lg:flex-nowrap items-start justify-between gap-6 py-2 text-center">
+          {[
+            {
+              label: 'Total Bill',
+              value: formatNumberToCurrency(data?.total_amount || totalBill),
+              color: 'text-gray-900',
+            },
+            {
+              label: 'Discount',
+              value: `${(data?.discount || 0.0).toFixed(2)} `,
+              extra: `(${discount?.discountPercentage || '0.0'}%)`,
+              color: 'text-yellow-600',
+            },
+            {
+              label: 'Payable',
+              value: formatNumberToCurrency(discount?.finalAmount || 0.0),
+              color: 'text-gray-900',
+            },
+            {
+              label: 'Paid',
+              value: formatNumberToCurrency(data?.amount_paid || 0.0),
+              color: 'text-emerald-600',
+            },
+            {
+              label: 'Unpaid',
+              value: formatNumberToCurrency(
+                (discount?.finalAmount || 0.0) - (data?.amount_paid || 0.0),
+              ),
+              color: 'text-red-600',
+            },
+          ].map((item, i) => (
+            <div key={i} className="flex flex-col w-[140px] text-center">
+              <span className="text-gray-500 text-sm">{item.label}</span>
+              <p className={`text-xl font-semibold ${item.color}`}>
+                {item.value}
+                {item.extra && (
+                  <span className="text-sm text-gray-600 ml-1">
+                    {item.extra}
+                  </span>
+                )}
+              </p>
+            </div>
+          ))}
         </div>
       </div>
     </>

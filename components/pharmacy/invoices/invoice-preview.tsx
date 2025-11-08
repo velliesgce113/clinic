@@ -44,9 +44,9 @@ export function InvoicePreview() {
               <TableRow key={drug.drugId}>
                 <TableCell>{drug.name}</TableCell>
                 <TableCell>{drug.quantity}</TableCell>
-                <TableCell>${drug.pricePerUnit.toFixed(2)}</TableCell>
+                <TableCell>RM{drug.pricePerUnit.toFixed(2)}</TableCell>
                 <TableCell>
-                  ${(drug?.quantity * drug.pricePerUnit).toFixed(2)}
+                  RM{(drug?.quantity * drug.pricePerUnit).toFixed(2)}
                 </TableCell>
               </TableRow>
             ))}
@@ -55,7 +55,7 @@ export function InvoicePreview() {
                 Total:
               </TableCell>
               <TableCell className="font-semibold">
-                ${total.toFixed(2)}
+                RM{total.toFixed(2)}
               </TableCell>
             </TableRow>
           </TableBody>

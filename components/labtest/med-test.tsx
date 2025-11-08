@@ -69,7 +69,17 @@ console.log({ availableTest });
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data?.map((test) => (
+               {data?.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={6}
+                      className="text-center text-gray-400"
+                    >
+                      No lab test found
+                    </TableCell>
+                  </TableRow>
+                ) : (
+              data?.map((test) => (
                 <TableRow key={test.id} className="hover:bg-muted/50">
                   <TableCell># {test.id}</TableCell>
                   <TableCell>
@@ -95,7 +105,8 @@ console.log({ availableTest });
                     </span>
                   </TableCell>
                 </TableRow>
-              ))}
+              )))
+            }
             </TableBody>
           </Table>
         </div>

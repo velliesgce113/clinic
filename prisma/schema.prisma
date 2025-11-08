@@ -304,7 +304,7 @@ model MedicalRecords {
   id             Int     @id @default(autoincrement())
   patient_id     Int
   appointment_id Int
-  doctor_id      Int
+  doctor_id      Int?
   treatment_plan String?
   lab_request    String?
 

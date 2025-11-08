@@ -44,7 +44,7 @@ export function DrugList({ data }: { data: Drug[] }) {
                 <TableCell>{el?.name}</TableCell>
                 <TableCell>{el?.category}</TableCell>
                 <TableCell>{el?.quantity}</TableCell>
-                <TableCell>${el?.pricePerUnit?.toFixed(2)}</TableCell>
+                <TableCell>RM{el?.pricePerUnit?.toFixed(2)}</TableCell>
                 <TableCell>{format(el?.expiryDate, "yyyy-MM-dd")}</TableCell>
                 <TableCell>
                   <Badge

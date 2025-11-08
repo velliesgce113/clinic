@@ -1,25 +1,25 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 
-import { generateBill } from "@/app/actions/medical";
-import { PaymentSchema } from "@/lib/schema";
-import { z } from "zod";
-import { CustomInput } from "../custom-inputs";
-import { Button } from "../ui/button";
-import { CardHeader } from "../ui/card";
+import { generateBill } from '@/app/actions/medical';
+import { PaymentSchema } from '@/lib/schema';
+import { z } from 'zod';
+import { CustomInput } from '../custom-inputs';
+import { Button } from '../ui/button';
+import { CardHeader } from '../ui/card';
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "../ui/dialog";
-import { Form } from "../ui/form";
+} from '../ui/dialog';
+import { Form } from '../ui/form';
 
 interface DataProps {
   id?: string | number;
@@ -28,6 +28,7 @@ interface DataProps {
 export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   let discountInfo = null;
 
   const form = useForm<z.infer<typeof PaymentSchema>>({
@@ -35,7 +36,7 @@ export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
     defaultValues: {
       id: id?.toString(),
       bill_date: new Date(),
-      discount: "0",
+      discount: '0',
       total_amount: total_bill.toString(),
     },
   });
@@ -44,29 +45,37 @@ export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
     try {
       setIsLoading(true);
       // alert("Please");
-      const res= await generateBill(values);
+      const res = await generateBill(values);
 
       if (res.success) {
-        toast.success("Patient bill generated successfully!");
-
+        toast.success('Patient bill generated successfully!');
+        setOpen(false);
         router.refresh();
 
         form.reset();
+        router.push('/record/appointments');
       } else if (res.error) {
         toast.error(res.msg);
       }
     } catch (error) {
       console.log(error);
-      toast.error("Something went wrong. Please try again.");
+      toast.error('Something went wrong. Please try again.');
     } finally {
       setIsLoading(false);
     }
   };
   return (
     <>
-      <Dialog>
+      <Dialog open={open} onOpenChange={setOpen}>
         <DialogTrigger asChild>
-          <Button variant="outline" size="sm" className="text-sm font-normal">
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-sm font-normal"
+            onClick={() => {
+              setOpen(true);
+            }}
+          >
             <Plus size={22} className="text-gray-400" />
             Generate Final Bill
           </Button>

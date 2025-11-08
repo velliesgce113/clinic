@@ -312,6 +312,14 @@ export async function createNewDiagnosis(data: {
       },
     });
 
+    //When nurse enter videl signs. sometime not have doctor it
+     await db.medicalRecords.update({
+       where: { id: Number(data?.medicalId) },
+       data: {
+         doctor_id: Number(data?.doctorId), // ✅ update or assign doctor
+       },
+     });
+
     if (data?.drugs.length > 0) {
       const pres = await db.prescription.create({
         data: {

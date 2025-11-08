@@ -8,16 +8,28 @@ export function getInitials(name: string): string {
   return initials.join("");
 }
 
+// export function formatNumberToCurrency(
+//   amount: number,
+//   currency: string = "USD",
+//   locale: string = "en-US"
+// ): string {
+//   return new Intl.NumberFormat(locale, {
+//     style: "currency",
+//     currency: currency,
+//   }).format(amount);
+// }
+
 export function formatNumberToCurrency(
   amount: number,
-  currency: string = "USD",
-  locale: string = "en-US"
+  currency: string = 'MYR', // ✅ Malaysian Ringgit
+  locale: string = 'ms-MY', // ✅ Malay (Malaysia) locale
 ): string {
   return new Intl.NumberFormat(locale, {
-    style: "currency",
+    style: 'currency',
     currency: currency,
   }).format(amount);
 }
+
 
 export function formatNumber(amount: number): string {
   return amount?.toLocaleString("en-US", {

@@ -12,7 +12,7 @@ import { Plus, X, Users, UserPlus } from 'lucide-react';
 import { Table } from '@/components/tables/table';
 import { format } from 'date-fns';
 import { ProfileImage } from '@/components/profile-image';
-import { ViewAppointment } from '@/components/view-appointment';
+import ViewAppointment  from '@/components/view-appointment';
 import { AppointmentStatusIndicator } from '@/components/appointment-status-indicator';
 import { User } from 'lucide-react';
 import Link from 'next/link';
@@ -56,7 +56,7 @@ interface AppointmentListClientProps {
   totalPages?: number;
   totalRecords?: number;
   currentPage?: number;
-  userRole?: string;
+  userRole?: string | undefined;
   userId?: any;
 }
 
@@ -69,8 +69,6 @@ export default function AppointmentListClient({
   userId,
 }: AppointmentListClientProps) {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const [open, setOpen] = useState(false);
   const [openAppointment, setOpenAppointment] = useState(false);
   const [type, setType] = useState<'view'>('view');
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
@@ -194,33 +192,6 @@ export default function AppointmentListClient({
       <div className="mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
       </div>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:w-[50%] overflow-y-scroll mx-[25%]"
-          side="top"
-          onPointerDownOutside={(e) => e.preventDefault()}
-        >
-          <div className="flex justify-between mb-4">
-            <SheetHeader>
-              <SheetTitle>View Appointment</SheetTitle>
-            </SheetHeader>
-            <div onClick={() => setOpenAppointment(false)}>
-              <X className="h-4 w-4" />
-              <span className="sr-only">Close</span>
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <ViewAppointment
-              id={selectedPatient}
-              userRole={userRole}
-              onSuccess={() => {
-                closeAppointmentModal();
-              }}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
       <Sheet open={openAppointment} onOpenChange={setOpenAppointment}>
         <SheetContent
           className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:w-[50%] overflow-y-scroll mx-[25%]"
@@ -241,6 +212,7 @@ export default function AppointmentListClient({
             <ViewAppointment
               id={selectedPatient}
               userRole={userRole}
+              userId={userId}
               onSuccess={() => {
                 closeAppointmentModal();
               }}

@@ -106,7 +106,7 @@ export function DrugSelectionTable({ drugs }: { drugs: Drug[] }) {
                   <TableCell>{drug.name}</TableCell>
                   <TableCell>{drug.category}</TableCell>
                   <TableCell>{drug.quantity}</TableCell>
-                  <TableCell>${drug.pricePerUnit.toFixed(2)}</TableCell>
+                  <TableCell>RM{drug.pricePerUnit.toFixed(2)}</TableCell>
                   <TableCell className="w-24">
                     <Input
                       type="number"
@@ -121,7 +121,7 @@ export function DrugSelectionTable({ drugs }: { drugs: Drug[] }) {
                     />
                   </TableCell>
                   <TableCell>
-                    ${(quantity * drug.pricePerUnit).toFixed(2)}
+                    RM{(quantity * drug.pricePerUnit).toFixed(2)}
                   </TableCell>
                 </TableRow>
               );

@@ -71,7 +71,7 @@ export const ReceptionStatSummary = ({
 
       {/* CHART */}
       <CardContent className="h-full py-2">
-        <div className="relative w-full h-[70%] -mt-12">
+        <div className="relative w-full h-[65%] -mt-12">
           <ResponsiveContainer>
             <RadialBarChart
               cx="50%"
@@ -106,7 +106,9 @@ export const ReceptionStatSummary = ({
               <div className="w-4 h-4 bg-[#3b82f6] rounded-full" />
               <h1 className="font-bold">{formatNumber(inProgress)}</h1>
             </div>
-            <h2 className="text-xs text-gray-400">In Progress</h2>
+            <h2 className="text-xs text-gray-400 whitespace-nowrap">
+              In Progress
+            </h2>
           </div>
 
           <div className="flex flex-col gap-1 items-center">

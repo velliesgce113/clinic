@@ -8,8 +8,8 @@ import { AppointmentStatusIndicator } from './appointment-status-indicator';
 import { AppointmentAction } from './appointment-action';
 import { calculateAge, formatDateTime } from '@/utils';
 import { format } from 'date-fns';
-
-export const ViewAppointment = async ({
+  
+export default function ViewAppointment({
   id,
   userRole,
   userId,
@@ -19,7 +19,7 @@ export const ViewAppointment = async ({
   userRole: string | undefined;
   userId: string | undefined;
   onSuccess?: () => void;
-}) => {
+}) {
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export const ViewAppointment = async ({
   return (
     <div>
       <div>
-        <div className="max-w-[425px] max-h-[95%] md:max-w-2xl 2xl:max-w-3xl p-8 overflow-y-auto">
+        <div className="max-w-[425px] max-h-[95%] md:max-w-2xl 2xl:max-w-3xl p-2 overflow-y-auto">
           <div>
             <h2>Patient Appointment</h2>
             <div>
@@ -63,11 +63,11 @@ export const ViewAppointment = async ({
           )}
 
           <div className="grid gap-4 py-4">
-            <p className="w-fit bg-blue-100 text-blue-600 py-1 rounded text-xs md:text-sm">
+            <p className="w-fit bg-blue-100 text-blue-600 py-1 rounded text-xs md:text-sm px-2">
               Personal Information
             </p>
 
-            <div className="flex flex-col md:flex-row gap-6 mb-16">
+            <div className="flex flex-col md:flex-row gap-6 mb-4">
               <div className="flex gap-1 w-full md:w-1/2">
                 <ProfileImage
                   url={data?.patient?.img}
@@ -101,7 +101,7 @@ export const ViewAppointment = async ({
               </div>
             </div>
 
-            <p className="w-fit bg-blue-100 text-blue-600 py-1 rounded text-xs md:text-sm">
+            <p className="w-fit bg-blue-100 text-blue-600 py-1 rounded text-xs md:text-sm px-2">
               Appointment Information
             </p>
 
@@ -131,10 +131,10 @@ export const ViewAppointment = async ({
 
             {data?.doctor?.name && (
               <>
-                <p className="w-fit bg-blue-100 text-blue-600 py-1 px-2 rounded text-xs md:text-sm mt-16">
+                <p className="w-fit bg-blue-100 text-blue-600 py-1 px-2 rounded text-xs md:text-sm mb-4">
                   Physician Information
                 </p>
-                <div className="w-full flex flex-col md:flex-row gap-8 mb-8">
+                <div className="w-full flex flex-col md:flex-row gap-8 mb-4">
                   <div className="flex gap-3">
                     <ProfileImage
                       url={data?.doctor?.img}
@@ -164,6 +164,7 @@ export const ViewAppointment = async ({
                 <AppointmentAction
                   id={data.id}
                   status={data?.status}
+                  userRole={userRole}
                   onSuccess={() => {
                     onSuccess?.();
                   }}

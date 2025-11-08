@@ -127,7 +127,7 @@ export const MedicalHistory = ({ data, isShowProfile }: DataProps) => {
 
   return (
     <>
-      <Card className="rounded-xl p-2 2xl:p-6">
+      <Card className="rounded-xl p-4 2xl:p-6">
         <div className="">
           <h1 className="font-semibold text-xl">Medical History (All)</h1>
           <div className="hidden lg:flex items-center gap-1">

@@ -10,7 +10,7 @@ import React from "react";
 
 interface DataProps {
   id: string | number;
-  patientId: string;
+  patientId: number;
   medicalId?: string;
   doctor_id: string | number;
   label: React.ReactNode;

@@ -15,7 +15,7 @@ import { DATA_LIMIT } from '@/utils/settings';
 import { format } from 'date-fns';
 import { ProfileImage } from '@/components/profile-image';
 import SearchInput from '@/components/search-input';
-import { ViewAppointment } from '@/components/view-appointment';
+import  ViewAppointment  from '@/components/view-appointment';
 import { AppointmentStatusIndicator } from '@/components/appointment-status-indicator';
 import {  User } from 'lucide-react';
 import Link from 'next/link';
@@ -60,7 +60,7 @@ interface AppointmentListClientProps {
   totalPages?: number;
   totalRecords?: number;
   currentPage?: number;
-  userRole?: string;
+  userRole?: string | undefined;
   userId?: any;
 }
 
@@ -75,26 +75,14 @@ export default function AppointmentListClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
   const [openAppointment, setOpenAppointment] = useState(false);
   const [type, setType] = useState<'view'>('view');
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
-
-  const openPatientModal = (modalType: 'view', patient?: any) => {
-    setType(modalType);
-    setSelectedPatient(patient || null);
-    setOpen(true);
-  };
 
   const viewAppointmentModal = (modalType: 'view', appointment?: any) => {
     setType(modalType);
     setSelectedPatient(appointment || null);
     setOpenAppointment(true);
-  };
-
-  const closePatientModal = () => {
-    setOpen(false);
-    setSelectedPatient(null);
   };
 
   const closeAppointmentModal = () => {
@@ -262,34 +250,6 @@ export default function AppointmentListClient({
           />
         )}
       </div>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent
-          className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:w-[50%] overflow-y-scroll mx-[25%]"
-          side="top"
-          onPointerDownOutside={(e) => e.preventDefault()}
-        >
-          <div className="flex justify-between mb-4">
-            <SheetHeader>
-              <SheetTitle>View Appointment</SheetTitle>
-            </SheetHeader>
-            <div onClick={() => setOpenAppointment(false)}>
-              <X className="h-4 w-4" />
-              <span className="sr-only">Close</span>
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <ViewAppointment
-              id={selectedPatient}
-              userRole={userRole}
-              userId={userId}
-              onSuccess={() => {
-                closeAppointmentModal();
-              }}
-            />
-          </div>
-        </SheetContent>
-      </Sheet>
       <Sheet open={openAppointment} onOpenChange={setOpenAppointment}>
         <SheetContent
           className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:w-[50%] overflow-y-scroll mx-[25%]"

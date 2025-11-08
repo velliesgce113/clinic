@@ -40,7 +40,7 @@ const Page = async (props: SearchParamsProps) => {
 
       <CardContent>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 gap-y-6 lg:gap-8">
-          {data.map((doctor) => (
+          {data.map((doctor:any) => (
             <Card
               key={doctor.id}
               className="w-full md:w-[300px] 2xl:w-[450px]  p-4 hover:scale-105 duration-700 ease-in-out"
@@ -66,7 +66,7 @@ const Page = async (props: SearchParamsProps) => {
 
               <span className="mt-4 text-sm">Working Days:</span>
               <div className="space-x-2 space-y-2">
-                {doctor?.working_days?.map((el) => {
+                {doctor?.working_days?.map((el:any) => {
                   return (
                     <p
                       key={el.id}

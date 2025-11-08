@@ -11,9 +11,15 @@ import { appointmentAction } from '@/app/actions/appointment';
 interface ActionProps {
   id: string | number;
   status: string;
+  userRole: string | undefined;
   onSuccess?: () => void;
 }
-export const AppointmentAction = ({ id, status, onSuccess }: ActionProps) => {
+export const AppointmentAction = ({
+  id,
+  status,
+  userRole,
+  onSuccess,
+}: ActionProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const [selected, setSelected] = useState('');
   const [reason, setReason] = useState('');
@@ -26,7 +32,7 @@ export const AppointmentAction = ({ id, status, onSuccess }: ActionProps) => {
         reason ||
         `Appointment has ben ${selected.toLowerCase()} on ${new Date()}`;
 
-      const res= await appointmentAction(
+      const res = await appointmentAction(
         id,
         selected as AppointmentStatus,
         newReason,
@@ -50,42 +56,124 @@ export const AppointmentAction = ({ id, status, onSuccess }: ActionProps) => {
   return (
     <div>
       <div className="flex items-center space-x-3">
-        <Button
-          variant="outline"
-          disabled={status === 'PENDING' || isLoading || status === 'COMPLETED'}
-          className="bg-yellow-200 text-black"
-          onClick={() => setSelected('PENDING')}
-        >
-          Pending
-        </Button>
-        <Button
-          variant="outline"
-          disabled={status === 'ARRIVED' || isLoading || status === 'COMPLETED'}
-          className="bg-blue-200 text-black"
-          onClick={() => setSelected('ARRIVED')}
-        >
-          Arrived
-        </Button>
-        <Button
-          variant="outline"
-          disabled={
-            status === 'COMPLETED' || isLoading || status === 'COMPLETED'
-          }
-          className="bg-emerald-200 text-black"
-          onClick={() => setSelected('COMPLETED')}
-        >
-          Completed
-        </Button>
-        <Button
-          variant="outline"
-          disabled={
-            status === 'CANCELLED' || isLoading || status === 'COMPLETED'
-          }
-          className="bg-red-200 text-black"
-          onClick={() => setSelected('CANCELLED')}
-        >
-          Cancel
-        </Button>
+        {userRole === 'reception' ? (
+          <>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'PENDING' || isLoading || status === 'COMPLETED'
+              }
+              className="bg-yellow-200 text-black"
+              onClick={() => setSelected('PENDING')}
+            >
+              Pending
+            </Button>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'ARRIVED' || isLoading || status === 'COMPLETED'
+              }
+              className="bg-blue-200 text-black"
+              onClick={() => setSelected('ARRIVED')}
+            >
+              Arrived
+            </Button>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'COMPLETED' || isLoading || status === 'COMPLETED'
+              }
+              className="bg-emerald-200 text-black"
+              onClick={() => setSelected('COMPLETED')}
+            >
+              Completed
+            </Button>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'CANCELLED' || isLoading || status === 'COMPLETED'
+              }
+              className="bg-red-200 text-black"
+              onClick={() => setSelected('CANCELLED')}
+            >
+              Cancel
+            </Button>
+          </>
+        ) : (
+          <></>
+        )}
+        {userRole === 'doctor' ? (
+          <>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'BILLING' || isLoading || status === 'BILLING'
+              }
+              className="bg-emerald-200 text-black"
+              onClick={() => setSelected('BILLING')}
+            >
+              Completed
+            </Button>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'CANCELLED' || isLoading || status === 'COMPLETED'
+              }
+              className="bg-red-200 text-black"
+              onClick={() => setSelected('CANCELLED')}
+            >
+              Cancel
+            </Button>
+          </>
+        ) : (
+          <></>
+        )}
+        {userRole === 'nurse' ? (
+          <>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'PENDING' || isLoading || status === 'COMPLETED'
+              }
+              className="bg-yellow-200 text-black"
+              onClick={() => setSelected('PENDING')}
+            >
+              Pending
+            </Button>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'ARRIVED' || isLoading || status === 'COMPLETED'
+              }
+              className="bg-blue-200 text-black"
+              onClick={() => setSelected('ARRIVED')}
+            >
+              Arrived
+            </Button>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'COMPLETED' || isLoading || status === 'COMPLETED'
+              }
+              className="bg-emerald-200 text-black"
+              onClick={() => setSelected('COMPLETED')}
+            >
+              Completed
+            </Button>
+            <Button
+              variant="outline"
+              disabled={
+                status === 'CANCELLED' || isLoading || status === 'COMPLETED'
+              }
+              className="bg-red-200 text-black"
+              onClick={() => setSelected('CANCELLED')}
+            >
+              Cancel
+            </Button>
+          </>
+        ) : (
+          <></>
+        )}
       </div>
       {selected === 'CANCELLED' && (
         <>
