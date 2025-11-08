@@ -115,12 +115,14 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Patients',
           href: '/record/patients',
+          activePaths: ['/patient'],
           access: STAFF_ONLY,
           icon: UsersRound,
         },
         {
           name: 'Appointments',
           href: '/record/appointments',
+          activePaths: ['/record/appointments'],
           access: ['admin', 'nurse', 'reception'],
           icon: ListOrdered,
         },
@@ -253,7 +255,22 @@ export const Sidebar = (userRole: any) => {
               </span>
               {section.links.map((item) => {
                 if (item.access.includes(role)) {
-                  const isActive = pathname === item.href;
+                  // const isActive = pathname === item.href;
+                  // const isActive = item.activePaths
+                  //   ? item.activePaths.some((path: string) =>
+                  //       pathname.startsWith(path),
+                  //     )
+                  //   : pathname === item.href;
+
+                    const isActive = item.activePaths
+                      ? item.activePaths.some(
+                          (path: string) =>
+                            pathname === path ||
+                            pathname.startsWith(`${path}/`),
+                        )
+                      : pathname === item.href;
+
+
                   return (
                     <Link
                       href={item.href}
