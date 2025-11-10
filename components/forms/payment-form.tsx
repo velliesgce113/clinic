@@ -28,7 +28,6 @@ export default function PaymentForm({
 }) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
-
   const form = useForm<z.infer<typeof PaymentFormSchema>>({
     resolver: zodResolver(PaymentFormSchema),
     defaultValues: {
@@ -37,7 +36,8 @@ export default function PaymentForm({
       appointment_id: data?.appointment_id?.toString() || '',
       total_amount: data?.total_amount?.toString() || '',
       discount: data?.discount?.toString() || '0',
-      amount_paid: data?.amount_paid?.toString() || '',
+      // amount_paid: 0,
+      amount_paid: '',
       payment_method: data?.payment_method || 'CASH',
       remarks: data?.remarks || '',
     },
@@ -45,6 +45,20 @@ export default function PaymentForm({
 
   const onSubmit = async (values: z.infer<typeof PaymentFormSchema>) => {
     try {
+      const totalAmount = Number(values.total_amount);
+      const amountPaid = Number(values.amount_paid);
+
+      // 🧠 Manual validation
+      if (amountPaid <= 0) {
+        toast.error('Amount paid must be greater than 0');
+        return;
+      }
+
+      if (amountPaid + Number(data?.amount_paid) > totalAmount) {
+        toast.error('Amount paid cannot exceed total amount');
+        return;
+      }
+
       setIsLoading(true);
 
       const res = await createPaymentAndDetails(values);
@@ -63,7 +77,6 @@ export default function PaymentForm({
       setIsLoading(false);
     }
   };
-  console.log('⚠️ Form errors:', form.formState.errors);
   return (
     <div>
       <Form {...form}>
@@ -72,21 +85,25 @@ export default function PaymentForm({
           className="space-y-8 mt-5 2xl:mt-10"
         >
           <>
-            <CustomInput
-              type="input"
-              control={form.control}
-              name="patient_id"
-              placeholder="pat_001"
-              label="Patient ID"
-            />
+            <div className="flex items-center gap-2">
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="patient_id"
+                placeholder="pat_001"
+                label="Patient ID"
+                disabled
+              />
 
-            <CustomInput
-              type="input"
-              control={form.control}
-              name="appointment_id"
-              placeholder="101"
-              label="Appointment ID"
-            />
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="appointment_id"
+                placeholder="101"
+                label="Appointment ID"
+                disabled
+              />
+            </div>
 
             <div className="flex items-center gap-2">
               <CustomInput
@@ -95,6 +112,7 @@ export default function PaymentForm({
                 name="total_amount"
                 placeholder="1500"
                 label="Total Amount"
+                disabled
               />
 
               <CustomInput

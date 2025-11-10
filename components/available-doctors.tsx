@@ -50,12 +50,12 @@ export const AvailableDoctors = async ({
         {data?.map((doc, id) => (
           <Card
             key={id}
-            className="border-none w-full md:w-[300px] min-h-28 xl:w-full p-0 flex gap-4"
+            className="border-none w-full md:w-[300px] min-h-16 xl:w-full p-0 flex gap-4"
           >
             <ProfileImage
               url={doc?.img!}
               name={doc?.name}
-              className="md:flex min-w-14 min-h-14 md:min-w-16 md:min-h-16"
+              className="md:flex min-w-8 min-h-8 md:min-w-8 md:min-h-8"
               textClassName="text-2xl font-semibold text-black"
               bgColor={doc?.colorCode!}
             />

@@ -73,7 +73,7 @@ interface PatientListClientProps {
 
 export default function PatientListClient({
   data = [],
-  doctors=[],
+  doctors = [],
   totalPages = 0,
   totalRecords = 0,
   currentPage = 0,
@@ -206,7 +206,7 @@ export default function PatientListClient({
       <div className="mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
 
-        {totalPages && (
+        {totalPages > 0 && (
           <Pagination
             totalPages={totalPages}
             currentPage={currentPage}

@@ -56,6 +56,7 @@ const RenderInput = ({
             max={maxDate}
             type={props.inputType}
             placeholder={props.placeholder}
+            className="placeholder:text-gray-400"
             {...field}
           />
         </FormControl>

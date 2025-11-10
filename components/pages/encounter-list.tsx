@@ -217,7 +217,7 @@ export default function EncounterListClient({
       <div className="mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
 
-        {totalPages && (
+        {totalPages>0 && (
           <Pagination
             totalPages={totalPages}
             currentPage={currentPage}

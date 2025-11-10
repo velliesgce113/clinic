@@ -67,17 +67,32 @@ export default function LoginForm() {
 
   return (
     <div className="max-w-md mx-auto w-full bg-white shadow-md rounded-2xl p-6">
+      {/* <h2 className="text-2xl font-semibold mb-4 flex flex-col items-center justify-center text-center">
+        Clinic Management System
+      </h2>
       <h2 className="text-2xl font-semibold mb-4 flex flex-col items-center justify-center text-center">
-        {/* <Image
+        <Image
           src="/logo.png"
           width={100}
           height={100}
           alt="Doctor"
           className="mb-2"
-        /> */}
+        />
         Login
-      </h2>
-
+      </h2> */}
+      <div className="flex flex-col items-center mb-6">
+        <Image
+          src="/logo.png"
+          width={90}
+          height={90}
+          alt="Clinic Logo"
+          className="mb-3"
+        />
+        <h1 className="text-2xl md:text-3xl font-bold text-gray-800 text-center">
+          Clinic Management System
+        </h1>
+        <p className="text-gray-500 text-sm mt-1">Sign in to continue</p>
+      </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField

@@ -261,8 +261,13 @@ export async function getPaymentDetails({
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "ACCOUNT" && session.role !== "ADMIN") {
-      throw new Error("Unauthorized");
+    if (
+      session.role !== 'ACCOUNT' &&
+      session.role !== 'ADMIN' &&
+      session.role !== 'RECEPTION' &&
+      session.role !== 'NURSE'
+    ) {
+      throw new Error('Unauthorized');
     }
 
     const PAGE_NUMBER = search ? 1 : Number(page) <= 0 ? 1 : Number(page);

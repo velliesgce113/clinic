@@ -24,6 +24,7 @@ export const login = async (data: any) => {
 
     // 2️⃣ Check user existence
     const user = await db.user.findUnique({ where: { email } });
+    
     if (!user) {
       return { success: false, error: true, msg: 'User not found.' };
     }

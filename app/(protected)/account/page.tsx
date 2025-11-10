@@ -50,7 +50,7 @@ export function StatsCard({
   );
 }
 
-const AccountPage = async (prop: SearchParamsProps) => {
+const FinancialPage = async (prop: SearchParamsProps) => {
   const searchParams = await prop.searchParams;
   const cat = searchParams?.c || "monthly";
 
@@ -131,4 +131,4 @@ const AccountPage = async (prop: SearchParamsProps) => {
   );
 };
 
-export default AccountPage;
+export default FinancialPage;

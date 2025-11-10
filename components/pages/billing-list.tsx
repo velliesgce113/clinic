@@ -107,32 +107,19 @@ export default function BillingListClient({
   userId,
 }: ExtendedPayment) {
   const [open, setOpen] = useState(false);
-  const [openAppointment, setOpenAppointment] = useState(false);
   const [type, setType] = useState<'create' | 'update'>('create');
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
 
   const openPaymentModal = (modalType: 'create' | 'update', patient?: any) => {
+
+    console.log({ patient });
     setType(modalType);
     setSelectedPatient(patient || null);
     setOpen(true);
   };
 
-  const openAppointmentModal = (
-    modalType: 'create' | 'update',
-    appointment?: any,
-  ) => {
-    setType(modalType);
-    setSelectedPatient(appointment || null);
-    setOpenAppointment(true);
-  };
-
   const closePatientModal = () => {
     setOpen(false);
-    setSelectedPatient(null);
-  };
-
-  const closeAppointmentModal = () => {
-    setOpenAppointment(false);
     setSelectedPatient(null);
   };
 
@@ -201,7 +188,10 @@ export default function BillingListClient({
               //   userRole === 'admin' ? false : userId !== item?.patient_id
               // }
             />
-            {(userRole === 'account' || isAdmin) &&
+            {(userRole === 'account' ||
+              userRole === 'reception' ||
+              userRole === 'nurse' ||
+              isAdmin) &&
               (item?.status === 'UNPAID' || item?.status === 'PART') && (
                 <Button
                   variant="outline"
@@ -209,7 +199,7 @@ export default function BillingListClient({
                   className="bg-green-500 text-white"
                   onClick={() => openPaymentModal('create', item)}
                 >
-                  <UserPlus size={16} className="mr-1 " /> Pay
+                  Pay
                 </Button>
               )}
 
@@ -247,7 +237,7 @@ export default function BillingListClient({
       <div className="mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
 
-        {totalPages && (
+        {totalPages>0 && (
           <Pagination
             totalPages={totalPages}
             currentPage={currentPage}
@@ -260,7 +250,7 @@ export default function BillingListClient({
       {/* Patient Form Sheet */}
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetContent
-          className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:w-[30%] overflow-y-scroll mx-[35%]"
+          className="rounded-xl rounded-r-xl w-full md:h-[90%] md:top-[5%] md:w-[30%] overflow-y-scroll md:mx-[35%]"
           side="top"
           onPointerDownOutside={(e) => e.preventDefault()}
         >

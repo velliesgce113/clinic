@@ -63,7 +63,7 @@ export const LogoLink = () => (
         />
       </div>
       <span className="hidden lg:flex text-base 2xl:text-xl font-bold">
-        Clinic HMS
+        CMS
       </span>
     </Link>
   </div>
@@ -115,7 +115,7 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Patients',
           href: '/record/patients',
-          activePaths: ['/patient'],
+          activePaths: ['/record/patients', '/patient'],
           access: STAFF_ONLY,
           icon: UsersRound,
         },
@@ -157,15 +157,21 @@ export const Sidebar = (userRole: any) => {
           icon: SquareActivity,
         },
         {
+          name: 'Financial',
+          href: '/financial',
+          access: ['admin'],
+          icon: Receipt,
+        },
+        {
           name: 'Billing Overview',
           href: '/record/billing',
-          access: ['admin', 'doctor', 'account'],
+          access: ['admin', 'doctor', 'account', 'reception', 'nurse'],
           icon: Receipt,
         },
         {
           name: 'Payments Received',
           href: '/record/payments',
-          access: ['admin', 'account'],
+          access: ['admin', 'account', 'reception', 'nurse'],
           icon: Receipt,
         },
         {
@@ -198,18 +204,18 @@ export const Sidebar = (userRole: any) => {
           access: ['patient'],
           icon: Receipt,
         },
-        {
-          name: 'Leaves',
-          href: '/admin/leaves',
-          access: ['admin'],
-          icon: List,
-        },
-        {
-          name: 'Leaves',
-          href: '/record/leaves',
-          access: STAFF_ONLY.slice(1),
-          icon: List,
-        },
+        // {
+        //   name: 'Leaves',
+        //   href: '/admin/leaves',
+        //   access: ['admin'],
+        //   icon: List,
+        // },
+        // {
+        //   name: 'Leaves',
+        //   href: '/record/leaves',
+        //   access: STAFF_ONLY.slice(1),
+        //   icon: List,
+        // },
         {
           name: 'Invoices',
           href: '/pharmacy/invoices',
@@ -227,12 +233,12 @@ export const Sidebar = (userRole: any) => {
           access: ACCESS_LEVELS_ALL,
           icon: Bell,
         },
-        {
-          name: 'Audit Logs',
-          href: '/admin/audit-logs',
-          access: ['admin'],
-          icon: Logs,
-        },
+        // {
+        //   name: 'Audit Logs',
+        //   href: '/admin/audit-logs',
+        //   access: ['admin'],
+        //   icon: Logs,
+        // },
         {
           name: 'Settings',
           href: '/admin/system-settings',
@@ -262,14 +268,12 @@ export const Sidebar = (userRole: any) => {
                   //     )
                   //   : pathname === item.href;
 
-                    const isActive = item.activePaths
-                      ? item.activePaths.some(
-                          (path: string) =>
-                            pathname === path ||
-                            pathname.startsWith(`${path}/`),
-                        )
-                      : pathname === item.href;
-
+                  const isActive = item.activePaths
+                    ? item.activePaths.some(
+                        (path: string) =>
+                          pathname === path || pathname.startsWith(`${path}/`),
+                      )
+                    : pathname === item.href;
 
                   return (
                     <Link

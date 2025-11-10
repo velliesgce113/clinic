@@ -266,7 +266,7 @@ export async function issueDrugs(data: {
       await tx.drugIssuance.create({
         data: {
           prescriptionId: Number(data.prescriptionId),
-          patientId: data.patientId,
+          patientId: Number(data.patientId),
           pharmacistId: userId!,
           totalCost,
           drugs: {
@@ -294,7 +294,7 @@ export async function issueDrugs(data: {
       } else {
         payment = await tx.payment.create({
           data: {
-            patient_id: data.patientId,
+            patient_id: Number(data.patientId),
             appointment_id: data?.appointment_id,
             total_amount: totalCost,
           },

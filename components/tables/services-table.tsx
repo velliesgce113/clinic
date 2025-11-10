@@ -25,7 +25,6 @@ export const ServiceTable = async ({ data }: { data: Services[] }) => {
           <TableHead>Service Name</TableHead>
           <TableHead>Category</TableHead>
           <TableHead>Price</TableHead>
-          <TableHead>TAT (hours)</TableHead>
           <TableHead>Status</TableHead>
           <TableHead className="text-right">Actions</TableHead>
         </TableRow>
@@ -37,14 +36,12 @@ export const ServiceTable = async ({ data }: { data: Services[] }) => {
             <TableCell>{el?.name}</TableCell>
             <TableCell>{el?.category}</TableCell>
             <TableCell>{formatNumberToCurrency(Number(el?.price))}</TableCell>
-            <TableCell>{el?.tat}</TableCell>
             <TableCell>Active</TableCell>
             <TableCell className="text-right space-x-2">
               <AddServiceDialog
                 data={{
                   name: el?.name,
                   description: el?.description!,
-                  tat: el?.tat?.toString()!,
                   category: el?.category,
                   price: String(el?.price),
                   department: el?.department,

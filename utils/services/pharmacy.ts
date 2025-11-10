@@ -94,7 +94,6 @@ export async function getInvoices({
     ]);
 
     const totalPages = Math.ceil(total / LIMIT);
-    console.log(invoices);
     return {
       data: invoices,
       totalRecord: total,

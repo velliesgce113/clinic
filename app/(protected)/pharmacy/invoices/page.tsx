@@ -27,7 +27,7 @@ const InvoicesPage = async (props: SearchParamsProps) => {
   return (
     <div className="container mx-auto py-6">
       <Card>
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex justify-between items-center mb-6 px-2 pt-2">
           <div>
             <h1 className="text-3xl font-bold">Invoices</h1>
             <p>
