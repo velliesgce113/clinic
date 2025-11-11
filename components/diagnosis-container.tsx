@@ -68,20 +68,26 @@ export const DiagnosisContainer = async ({
       {diagnosis?.length === 0 || !diagnosis ? (
         <div className="flex flex-col items-center justify-center mt-20">
           <NoDataFound note="No Diagnosis found for this appointment" />
-          {data?.id && doctor_id === userId && (
-            <Link href={`/diagnosis/${data?.id}`}>
-              <Button
-                size="lg"
-                className="text-white text-sm md:text-base mt-4"
-              >
-                <Plus size={22} className="text-white" />
-                Add Diagnosis
-                <span className="ml-2 text-xs md:text-sm font-medium text-gray-300">
-                  (New)
-                </span>
-              </Button>
-            </Link>
-          )}
+          {/* {data?.id && doctor_id === userId && ( */}
+          <Link href={`/diagnosis/${data?.id}`}>
+            <Button size="lg" className="text-white text-sm md:text-base mt-4">
+              <Plus size={22} className="text-white" />
+              Add Diagnosis
+              <span className="ml-2 text-xs md:text-sm font-medium text-gray-300">
+                (New)
+              </span>
+            </Button>
+          </Link>
+          {/* <Link href={`/drug/${data?.id}`}>
+            <Button size="lg" className="text-white text-sm md:text-base mt-4">
+              <Plus size={22} className="text-white" />
+              Add Drug
+              <span className="ml-2 text-xs md:text-sm font-medium text-gray-300">
+                (New)
+              </span>
+            </Button>
+          </Link> */}
+          {/* )} */}
         </div>
       ) : (
         <section className="space-y-6">

@@ -90,7 +90,7 @@ export const AppointmentQuickLinks = ({
             onClick={() => {
               viewAppointmentModal('view', appointmentId?.toString());
             }}
-            className='bg-green-200'
+            className="bg-green-200"
           >
             Complete Appointment
           </Button>
@@ -120,6 +120,12 @@ export const AppointmentQuickLinks = ({
           className="px-2 md:px-4 py-2 rounded-lg bg-blue-600/10 text-blue-600"
         >
           Diagnosis
+        </Link>
+        <Link
+          href="?cat=drug"
+          className="px-2 md:px-4 py-2 rounded-lg bg-gray-600/10 text-gray-600"
+        >
+          Drug
         </Link>
 
         {userRole.toUpperCase() === 'NURSE' && (

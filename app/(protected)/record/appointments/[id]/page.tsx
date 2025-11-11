@@ -4,6 +4,7 @@ import { BillsContainer } from "@/components/bill-container";
 import { PatientDetailCard } from "@/components/cards/patient-detail-card";
 import { BloodChartContainer } from "@/components/charts/blood-chart-container";
 import { DiagnosisContainer } from "@/components/diagnosis-container";
+import { DrugContainer } from '@/components/drug-container';
 import { MedLabTest } from "@/components/labtest/med-test";
 import { MedicalHistoryContainer } from "@/components/medical-history-container";
 import { Payments } from "@/components/payments";
@@ -47,6 +48,13 @@ const Page = async (props: ParamsProps) => {
         )}
         {cat === 'diagnosis' && (
           <DiagnosisContainer
+            id={id}
+            patientId={data?.patient_id!}
+            doctor_id={data?.doctor_id!}
+          />
+        )}
+        {cat === 'drug' && (
+          <DrugContainer
             id={id}
             patientId={data?.patient_id!}
             doctor_id={data?.doctor_id!}

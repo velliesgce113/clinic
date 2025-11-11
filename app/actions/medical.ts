@@ -29,7 +29,7 @@ export async function addNewDiagnosis(data: any) {
     if (!validatedData?.medical_id) {
       medicalRecords = await db.medicalRecords.create({
         data: {
-          patient_id: validatedData?.patient_id!,
+          patient_id: Number(validatedData?.patient_id!),
           doctor_id: data?.doctor_id!,
           appointment_id: data?.appointment_id,
         },
@@ -237,7 +237,7 @@ export async function addLabResult(data: any) {
         message: 'Only laboratory technicians can add lab results',
       };
     }
-    
+
     const isValidData = LabResultSchema.safeParse(data);
 
     if (!isValidData.success) {
@@ -291,13 +291,13 @@ export async function createNewDiagnosis(data: {
     const session = await isAuthenticatedUser();
 
     if (session.role !== 'DOCTOR') {
-      throw new Error('Unauthorized');
+      throw new Error('Unauthorized: Only Doctor add diagnosis');
     }
 
     const diagnosis = await db.diagnosis.create({
       data: {
-        patient_id: data.patientId,
-        doctor_id: data.doctorId,
+        patient_id: Number(data.patientId),
+        doctor_id: Number(data.doctorId),
         diagnosis: data.diagnosis,
         medical_id: Number(data?.medicalId),
         symptoms: data.symptoms,
@@ -313,18 +313,18 @@ export async function createNewDiagnosis(data: {
     });
 
     //When nurse enter videl signs. sometime not have doctor it
-     await db.medicalRecords.update({
-       where: { id: Number(data?.medicalId) },
-       data: {
-         doctor_id: Number(data?.doctorId), // ✅ update or assign doctor
-       },
-     });
+    await db.medicalRecords.update({
+      where: { id: Number(data?.medicalId) },
+      data: {
+        doctor_id: Number(data?.doctorId), // ✅ update or assign doctor
+      },
+    });
 
     if (data?.drugs.length > 0) {
       const pres = await db.prescription.create({
         data: {
-          patientId: data.patientId,
-          doctorId: data.doctorId,
+          patientId: Number(data.patientId),
+          doctorId: Number(data.doctorId),
           diagnosisId: diagnosis?.id,
           drugs: {
             create: data.drugs,
@@ -337,8 +337,66 @@ export async function createNewDiagnosis(data: {
       `/record/appointments/${diagnosis?.medical?.appointment_id}`,
     );
     return { diagnosis };
-  } catch (error) {
+  } catch (error: any) {
     console.log(error);
-    return { error: 'Failed to create prescription' };
+    return { success: false, message: error.message };
+  }
+}
+
+export async function createNewDrug(data: {
+  patientId: string;
+  doctorId: string;
+  medicalId?: string;
+  drugs: {
+    drugId: string;
+    quantity: number;
+    instructions?: string;
+    frequency?: string;
+    duration?: number;
+  }[];
+}) {
+  try {
+    const session = await isAuthenticatedUser();
+
+console.log({data});
+    if (session.role !== 'DOCTOR') {
+      throw new Error('Unauthorized: Only Doctor add diagnosis');
+    }
+
+    console.log({ data });
+
+    //When nurse enter videl signs. sometime not have doctor it
+    await db.medicalRecords.update({
+      where: { id: Number(data?.medicalId) },
+      data: {
+        doctor_id: Number(data?.doctorId), // ✅ update or assign doctor
+      },
+    });
+
+    // const pres = await db.prescription.create({
+    //   data: {
+    //     patientId: Number(data.patientId),
+    //     doctorId: Number(data.doctorId),
+    //     drugs: {
+    //       create: data.drugs,
+    //     },
+    //   },
+    // });
+   const pres = await db.prescription.create({
+     data: {
+       patientId: Number(data.patientId),
+       doctorId: Number(data.doctorId),
+      //  ...(data?.medicalId ? { diagnosisId: Number(data.medicalId) } : {}),
+       drugs: {
+         create: data.drugs,
+       },
+     },
+   });
+
+
+    return { pres };
+  } catch (error: any) {
+    console.log(error);
+    return { success: false, message: error.message };
   }
 }

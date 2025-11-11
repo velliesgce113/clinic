@@ -286,7 +286,7 @@ export async function getPatientAppointments({
             },
           },
         },
-        orderBy: { appointment_date: 'desc' },
+        orderBy: { id: 'desc' },
       }),
       db.appointment.count({
         where: buildQuery(id, search, role),

@@ -308,7 +308,11 @@ export async function getDoctorDashboardStatistics() {
 
 export async function getDoctors() {
   try {
-    const doctors = await db.user.findMany();
+    const doctors = await db.user.findMany({
+      where: {
+        role: 'DOCTOR',
+      },
+    });
 
     if (!doctors) {
       return { success: false, message: 'Data not found', status: 404 };

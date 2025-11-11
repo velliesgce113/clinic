@@ -1,38 +1,38 @@
-"use client";
+'use client';
 
-import { Users } from "lucide-react";
-import { useTheme } from "next-themes";
-import Link from "next/link";
-import { RadialBar, RadialBarChart, ResponsiveContainer } from "recharts";
+import { Users } from 'lucide-react';
+import { useTheme } from 'next-themes';
+import Link from 'next/link';
+import { RadialBar, RadialBarChart, ResponsiveContainer } from 'recharts';
 
-import { formatNumber } from "@/utils";
+import { formatNumber } from '@/utils';
 
-import { Button } from "../ui/button";
-import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
+import { Button } from '../ui/button';
+import { Card, CardContent, CardFooter, CardHeader } from '../ui/card';
 
 export const StatSummary = ({ data, total }: { data: any; total: number }) => {
   const { theme, setTheme } = useTheme();
 
   const dataInfo = [
     {
-      name: "Total",
+      name: 'Total',
       count: total,
-      fill: "white",
+      fill: 'white',
     },
     {
-      name: "Appointments",
+      name: 'Appointments',
       count: data?.PENDING + data?.SCHEDULED || 0,
-      fill: theme !== "light" ? "#2a9d90" : "#000000",
+      fill: theme !== 'light' ? '#2a9d90' : '#000000',
     },
     {
-      name: "Completed",
+      name: 'Completed',
       count: data?.COMPLETED ?? 0,
-      fill: "#2563eb",
+      fill: '#2563eb',
     },
   ];
 
-  const appointment = dataInfo[1].count;
-  const consultation = dataInfo[2].count;
+  const appointment = dataInfo[1].count || 0;
+  const consultation = dataInfo[2].count || 0;
 
   return (
     <Card className="w-full max-h-[320px] md:max-h-[300px] h-full">
@@ -78,7 +78,10 @@ export const StatSummary = ({ data, total }: { data: any; total: number }) => {
             </div>
             <h2 className="text-xs text-gray-400">
               {dataInfo[1].name} (
-              {((appointment / (appointment + consultation)) * 100).toFixed(0)}
+              {(appointment && appointment + consultation > 0
+                ? (appointment / (appointment + consultation)) * 100
+                : 0
+              ).toFixed(0)}
               %)
             </h2>
           </div>
@@ -89,7 +92,10 @@ export const StatSummary = ({ data, total }: { data: any; total: number }) => {
             </div>
             <h2 className="text-xs text-gray-400">
               {dataInfo[2].name} (
-              {((consultation / (appointment + consultation)) * 100).toFixed(0)}
+              {(consultation && appointment + consultation > 0
+                ? (consultation / (appointment + consultation)) * 100
+                : 0
+              ).toFixed(0)}
               %)
             </h2>
           </div>

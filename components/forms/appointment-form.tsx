@@ -152,14 +152,14 @@ export default function AppointmentForm({
                   </FormControl>
                   <SelectContent className="">
                     {physicians?.map((i, id) => (
-                      <SelectItem key={id} value={i.id} className="p-2">
-                        <div className="flex flex-row gap-2 p-2">
-                          <ProfileImage
+                      <SelectItem key={id} value={String(i.id)} className="p-2">
+                        <div className="flex flex-row gap-2 px-4">
+                          {/* <ProfileImage
                             url={i?.img!}
                             name={i?.name}
                             bgColor={i?.colorCode!}
                             textClassName="text-black"
-                          />
+                          /> */}
                           <div>
                             <p className="font-medium text-start ">{i.name}</p>
                             <span className="text-sm text-gray-600">

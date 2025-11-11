@@ -131,54 +131,6 @@ const DoctorDashboard = async () => {
         </div>
         <div className="bg-white rounded-xl p-4 mb-8">
           <div className="w-full flex flex-wrap gap-2">
-            <Card className="w-full md:w-[330px] 2xl:w-[250px] bg-[#f5dce7]">
-              <CardHeader className="flex flex-row items-center justify-between py-3 capitalize">
-                <h3>Encounter</h3>
-                <Button
-                  asChild
-                  size="sm"
-                  variant="outline"
-                  className="font-normal text-xs bg-transparent p-2 h-0 hover:underline"
-                >
-                  <Link href="/record/encounters">See details</Link>
-                </Button>
-              </CardHeader>
-
-              <CardContent>
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full flex items-center justify-center bg-blue-600/25 text-blue-600">
-                    <CardIcon icon={Stethoscope} />
-                  </div>
-
-                  <h2 className="text-2xl 2xl:text-3xl font-semibold">
-                    {formatNumber(encounterCount?.total || 0)}
-                  </h2>
-                </div>
-              </CardContent>
-
-              <CardFooter className="pb-3">
-                {encounterCount?.breakdown &&
-                encounterCount.breakdown.length > 0 ? (
-                  <div className="flex flex-wrap gap-3 text-sm text-gray-600">
-                    {encounterCount.breakdown.map((item) => (
-                      <div
-                        key={item.status}
-                        className="flex items-center gap-1 bg-blue-500/10 px-2 py-1 rounded-full"
-                      >
-                        <span className="font-medium capitalize">
-                          {item.status}
-                        </span>
-                        <span className="text-blue-600 font-semibold">
-                          {item.count}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-sm text-gray-500">No encounters today</p>
-                )}
-              </CardFooter>
-            </Card>
             <Card
               className={cn('w-full md:w-[330px] 2xl:w-[250px] bg-[#dcf5f2]')}
             >
@@ -190,7 +142,7 @@ const DoctorDashboard = async () => {
                   variant="outline"
                   className="font-normal text-xs bg-transparent p-2 h-0 hover:underline"
                 >
-                  <Link href="/queue">See all</Link>
+                  <Link href="/record/encounters">See all</Link>
                 </Button>
               </CardHeader>
 

@@ -30,6 +30,11 @@ export const ServiceTable = async ({ data }: { data: Services[] }) => {
         </TableRow>
       </TableHeader>
       <TableBody>
+        {data?.length < 1 && (
+          <tr className="">
+            <td className="text-gray-400 text-base py-10">No Data found</td>
+          </tr>
+        )}
         {data?.map((el) => (
           <TableRow key={el?.id}>
             <TableCell># {el?.id}</TableCell>

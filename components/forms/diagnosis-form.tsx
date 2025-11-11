@@ -111,7 +111,7 @@ export function DiagnosisForm({
         toast.success("Diagnosis created successfully");
         router.back();
       } else {
-        toast.error(result.error);
+        toast.error(result.message);
       }
     } catch (error) {
       console.log(error);

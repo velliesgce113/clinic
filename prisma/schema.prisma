@@ -217,6 +217,7 @@ model Appointment {
   reason           String?
   created_at       DateTime          @default(now())
   updated_at       DateTime          @updatedAt
+  Prescription     Prescription[]
 }
 
 model QueueToken {
@@ -316,8 +317,9 @@ model MedicalRecords {
   vital_signs VitalSigns[]
   diagnosis   Diagnosis[]
 
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  created_at   DateTime       @default(now())
+  updated_at   DateTime       @updatedAt
+  Prescription Prescription[]
 }
 
 model VitalSigns {
@@ -425,17 +427,21 @@ model Leave {
 }
 
 model Prescription {
-  id        Int     @id @default(autoincrement())
-  patient   Patient @relation(fields: [patientId], references: [id])
-  patientId Int
-  doctor    User    @relation(fields: [doctorId], references: [id])
-  doctorId  Int
+  id             Int            @id @default(autoincrement())
+  patient        Patient        @relation(fields: [patientId], references: [id])
+  patientId      Int
+  doctor         User           @relation(fields: [doctorId], references: [id])
+  doctorId       Int
+  appointment    Appointment    @relation(fields: [appointment_id], references: [id], onDelete: Cascade)
+  appointment_id Int
+  medical_id     Int
+  medical        MedicalRecords @relation(fields: [medical_id], references: [id], onDelete: Cascade)
 
   notes  String?
   status PrescriptionStatus @default(PENDING) // PENDING, COMPLETED, CANCELLED
 
-  diagnosis   Diagnosis @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
-  diagnosisId Int
+  diagnosis   Diagnosis? @relation(fields: [diagnosisId], references: [id], onDelete: Cascade)
+  diagnosisId Int? // ✅ make optional
 
   drugs     PrescribedDrug[]
   issuance  DrugIssuance?

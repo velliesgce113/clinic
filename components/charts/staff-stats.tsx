@@ -53,7 +53,7 @@ export function StaffStats({
   patient: number;
   data: { label: string; count: number; fill: string }[];
 }) {
-  const ratio = calculateRatio(data[0].count, data[1].count);
+  const ratio = calculateRatio(data[0]?.count, data[1]?.count);
 
   return (
     <Card className="flex flex-col mb-8">

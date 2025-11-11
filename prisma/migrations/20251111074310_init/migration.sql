@@ -11,7 +11,7 @@ CREATE TYPE "JOBTYPE" AS ENUM ('FULL', 'PART');
 CREATE TYPE "Gender" AS ENUM ('MALE', 'FEMALE');
 
 -- CreateEnum
-CREATE TYPE "AppointmentStatus" AS ENUM ('PENDING', 'ARRIVED', 'SCHEDULED', 'CANCELLED', 'COMPLETED');
+CREATE TYPE "AppointmentStatus" AS ENUM ('PENDING', 'ARRIVED', 'SCHEDULED', 'BILLING', 'CANCELLED', 'COMPLETED');
 
 -- CreateEnum
 CREATE TYPE "QueueStatus" AS ENUM ('WAITING', 'IN_PROGRESS', 'COMPLETED');
@@ -61,7 +61,7 @@ CREATE TABLE "User" (
     "token" TEXT,
     "token_type" TEXT,
     "token_expires" TIMESTAMP(3),
-    "lastLogin" TIMESTAMP(3) DEFAULT CURRENT_TIMESTAMP,
+    "lastLogin" TIMESTAMP(3),
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -212,7 +212,7 @@ CREATE TABLE "MedicalRecords" (
     "id" SERIAL NOT NULL,
     "patient_id" INTEGER NOT NULL,
     "appointment_id" INTEGER NOT NULL,
-    "doctor_id" INTEGER NOT NULL,
+    "doctor_id" INTEGER,
     "treatment_plan" TEXT,
     "lab_request" TEXT,
     "notes" TEXT,
@@ -293,7 +293,6 @@ CREATE TABLE "Services" (
     "description" TEXT,
     "department" "Department" NOT NULL DEFAULT 'GENERAL',
     "price" DOUBLE PRECISION NOT NULL,
-    "tat" INTEGER,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 

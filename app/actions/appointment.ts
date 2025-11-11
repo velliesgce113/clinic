@@ -157,6 +157,15 @@ export async function appointmentAction(
           // date and created_at default automatically
         },
       });
+
+      //When patient arrived also create medical record
+      await db.medicalRecords.create({
+        data: {
+          patient_id: Number(appointment.patient_id),
+          doctor_id: appointment.doctor_id ?? null,
+          appointment_id: Number(appointment.id),
+        },
+      });
     }
 
     // ✅ When appointment is COMPLETED → mark encounter as COMPLETED
@@ -306,7 +315,7 @@ export async function createNewAppointment(data: any) {
     };
 
     if (validated?.doctor_id) {
-      appointmentData.doctor_id = validated.doctor_id;
+      appointmentData.doctor_id = Number(validated.doctor_id);
     }
 
     await db.appointment.create({
