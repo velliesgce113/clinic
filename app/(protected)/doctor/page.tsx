@@ -36,7 +36,7 @@ const CardIcon = ({ icon: Icon }: { icon: LucideIcon }) => {
 const DoctorDashboard = async () => {
   await isAuthenticatedUser();
 
-  const user = await currentUser();
+  const user:any = await currentUser();
   const data = await getDoctorDashboardStatistics();
 
   if (!data) {
@@ -101,7 +101,7 @@ const DoctorDashboard = async () => {
         <div className="bg-background rounded-xl p-4 mb-8">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-lg xl:text-2xl font-semibold">
-              Welcome, Dr. {user?.firstName}
+              Welcome, Dr. {user?.name}
             </h1>
             <div className="space-x-2">
               <Button size="sm" variant="outline" asChild>

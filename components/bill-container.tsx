@@ -8,6 +8,7 @@ import { AddBills } from './dialogs/add-bills';
 import { GenerateFinalBills } from './dialogs/generate-final-bill';
 import { Table } from './tables/table';
 import { SelectSeparator } from './ui/select';
+import { Button } from '@/components/ui/button';
 
 const columns = [
   {
@@ -131,11 +132,23 @@ export const BillsContainer = async ({ id }: BillProps) => {
                 appId={id}
                 servicesData={servicesData as any}
               />
+              {/* {data?.id}
               <GenerateFinalBills
                 id={data?.id}
                 total_bill={totalBill}
                 appointment_id={id}
-              />
+              /> */}
+              {data?.id ? (
+                <GenerateFinalBills
+                  id={data.id}
+                  total_bill={totalBill}
+                  appointment_id={id}
+                />
+              ) : (
+                <Button disabled size="sm" variant="outline">
+                  Waiting for Bill...
+                </Button>
+              )}
             </div>
           )}
         </div>

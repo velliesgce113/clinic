@@ -59,7 +59,7 @@ export const AppointmentQuickLinks = ({
   return (
     <Card className="w-full rounded-xl shadow-none">
       <CardHeader>
-        <CardTitle className="text-lg text-gray-500">Quick Links33</CardTitle>
+        <CardTitle className="text-lg text-gray-500">Quick Links</CardTitle>
       </CardHeader>
 
       <CardContent className="text-xs md:text-sm font-normal flex flex-wrap gap-4 p-2 md:p-6">

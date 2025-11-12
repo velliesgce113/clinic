@@ -31,7 +31,7 @@ export const GenerateFinalBills = ({
   total_bill,
   appointment_id,
 }: DataProps) => {
-  
+  console.log({ id, total_bill, appointment_id });
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -71,6 +71,7 @@ export const GenerateFinalBills = ({
     }
   };
 
+  console.log('ERRORS', form.formState.errors);
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
