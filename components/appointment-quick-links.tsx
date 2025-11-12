@@ -15,13 +15,14 @@ import {
 import { X } from 'lucide-react';
 import ViewAppointment from '@/components/view-appointment';
 import { Button } from '@/components/ui/button';
-import { redirect } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 export const AppointmentQuickLinks = ({
   staffId,
 }: {
   staffId?: string | any;
 }) => {
+  const router = useRouter();
   const params = useParams();
   const appointmentId = params?.id;
   const [userRole, setUserRole] = useState<string | null>(null);
@@ -49,7 +50,8 @@ export const AppointmentQuickLinks = ({
   const closeAppointmentModal = () => {
     setOpenAppointment(false);
     setSelectedPatient(null);
-    redirect('/record/appointments');
+    router.push('/record/appointments');
+    // redirect('/record/appointments');
   };
 
   if (!userRole) return null; // wait until role is fetched
@@ -57,7 +59,7 @@ export const AppointmentQuickLinks = ({
   return (
     <Card className="w-full rounded-xl shadow-none">
       <CardHeader>
-        <CardTitle className="text-lg text-gray-500">Quick Links</CardTitle>
+        <CardTitle className="text-lg text-gray-500">Quick Links33</CardTitle>
       </CardHeader>
 
       <CardContent className="text-xs md:text-sm font-normal flex flex-wrap gap-4 p-2 md:p-6">
@@ -128,7 +130,8 @@ export const AppointmentQuickLinks = ({
           Drug
         </Link>
 
-        {userRole.toUpperCase() === 'NURSE' && (
+        {(userRole.toUpperCase() === 'NURSE' ||
+          userRole.toUpperCase() === 'RECEPTION') && (
           <>
             {/* <Link
               href="?cat=appointment#vital-signs"

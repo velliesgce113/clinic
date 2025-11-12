@@ -134,6 +134,7 @@ export const APPOINTMENT_STATUS = [
   { label: 'All', value: '' },
   { label: 'Pending', value: 'PENDING' },
   { label: 'Arrived', value: 'ARRIVED' },
+  { label: 'Billing', value: 'BILLING' },
   { label: 'Scheduled', value: 'SCHEDULED' },
   { label: 'Cancelled', value: 'CANCELLED' },
   { label: 'Completed', value: 'COMPLETED' },

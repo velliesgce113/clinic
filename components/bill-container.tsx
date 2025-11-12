@@ -1,49 +1,49 @@
-import db from "@/lib/db";
-import { calculateDiscount, formatDate, formatNumberToCurrency } from "@/utils";
-import { checkRole } from "@/utils/roles";
-import { PatientBills } from "@prisma/client";
-import { ReceiptText } from "lucide-react";
-import ActionDialog from "./dialogs/action-dialog";
-import { AddBills } from "./dialogs/add-bills";
-import { GenerateFinalBills } from "./dialogs/generate-final-bill";
-import { Table } from "./tables/table";
-import { SelectSeparator } from "./ui/select";
+import db from '@/lib/db';
+import { calculateDiscount, formatDate, formatNumberToCurrency } from '@/utils';
+import { checkRole } from '@/utils/roles';
+import { PatientBills } from '@prisma/client';
+import { ReceiptText } from 'lucide-react';
+import ActionDialog from './dialogs/action-dialog';
+import { AddBills } from './dialogs/add-bills';
+import { GenerateFinalBills } from './dialogs/generate-final-bill';
+import { Table } from './tables/table';
+import { SelectSeparator } from './ui/select';
 
 const columns = [
   {
-    header: "No",
-    key: "no",
-    className: "hidden md:table-cell",
+    header: 'No',
+    key: 'no',
+    className: 'hidden md:table-cell',
   },
   {
-    header: "Service",
-    key: "service",
+    header: 'Service',
+    key: 'service',
   },
   {
-    header: "Date",
-    key: "date",
-    className: "",
+    header: 'Date',
+    key: 'date',
+    className: '',
   },
   {
-    header: "Quantity",
-    key: "qnty",
-    className: "hidden md:table-cell",
+    header: 'Quantity',
+    key: 'qnty',
+    className: 'hidden md:table-cell',
   },
   {
-    header: "Unit Price",
-    key: "price",
-    className: "hidden md:table-cell",
+    header: 'Unit Price',
+    key: 'price',
+    className: 'hidden md:table-cell',
   },
   {
-    header: "Total Cost",
-    key: "total",
-    className: "",
+    header: 'Total Cost',
+    key: 'total',
+    className: '',
   },
-  {
-    header: "Action",
-    key: "action",
-    className: "hidden xl:table-cell",
-  },
+  // {
+  //   header: 'Action',
+  //   key: 'action',
+  //   className: 'hidden xl:table-cell',
+  // },
 ];
 
 interface BillProps {
@@ -57,7 +57,7 @@ export const BillsContainer = async ({ id }: BillProps) => {
     },
     include: {
       bills: {
-        orderBy: { service_date: "asc" },
+        orderBy: { service_date: 'asc' },
       },
     },
   });
@@ -97,15 +97,16 @@ export const BillsContainer = async ({ id }: BillProps) => {
       </td>
       <td>{formatNumberToCurrency(item?.total_cost)}</td>
 
-      <td className="hidden xl:table-cell">
+      {/* <td className="hidden xl:table-cell">
         <ActionDialog
           type="delete"
           id={item?.id.toString()}
           deleteType="bill"
         />
-      </td>
+      </td> */}
     </tr>
   );
+  
   return (
     <>
       <div className="bg-background rounded-xl p-2 2xl:p-4">
@@ -121,15 +122,20 @@ export const BillsContainer = async ({ id }: BillProps) => {
             </div>
           </div>
 
-          {((await checkRole('ADMIN')) || (await checkRole('NURSE'))) && (
+          {((await checkRole('ADMIN')) ||
+            (await checkRole('NURSE')) ||
+            (await checkRole('RECEPTION'))) && (
             <div className="flex items-center mt-5 justify-end gap-4">
               <AddBills
                 id={data?.id}
                 appId={id}
                 servicesData={servicesData as any}
               />
-
-              <GenerateFinalBills id={data?.id} total_bill={totalBill} />
+              <GenerateFinalBills
+                id={data?.id}
+                total_bill={totalBill}
+                appointment_id={id}
+              />
             </div>
           )}
         </div>

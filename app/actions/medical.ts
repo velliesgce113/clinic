@@ -129,13 +129,37 @@ export async function addNewBill(data: any) {
   }
 }
 
-export async function generateBill(data: any) {
+export async function generateBill(data: any, appointment_id: any) {
   try {
     await isAuthenticatedUser();
 
     const isValidData = PaymentSchema.safeParse(data);
 
+console.log({ appointment_id });
     const validatedData = isValidData.data;
+    const appointment = await db.appointment.findUnique({
+      where: { id: Number(appointment_id) },
+      select: { id: true, status: true },
+    });
+
+console.log({ appointment });
+    if (!appointment) {
+      // throw new Error('Appointment not found');
+       return {
+         success: false,
+         error: true,
+         msg: 'Appointment not found',
+       };
+    }
+
+    // ✅ 2. Ensure appointment is ready for billing
+    if (appointment.status !== 'BILLING') {
+       return {
+         success: false,
+         error: true,
+         msg: 'Doctor not yet complected appointment',
+       };
+    }
 
     const discountAmount =
       (Number(validatedData?.discount) / 100) *
@@ -178,7 +202,11 @@ export async function generateBill(data: any) {
   }
 }
 
-export async function addLabRequest(data: any) {
+export async function addLabRequest(
+  data: any,
+  selectedTests: any,
+  appointmentId: number,
+) {
   try {
     await isAuthenticatedUser();
 
@@ -199,15 +227,27 @@ export async function addLabRequest(data: any) {
 
     const med_id = data?.recordId || medicalRecords?.id;
 
-    const labData = validatedData?.testTypes.map((el) => ({
+    const labData: any = validatedData?.testTypes.map((el) => ({
       service_id: Number(el),
       record_id: Number(med_id!),
       patient_id: data?.patientId,
     }));
 
-    console.log(labData);
-
     await db.labTest.createMany({ data: labData! });
+
+    for (let i = 0; i < labData.length; i++) {
+      const selectedTest = selectedTests.find(
+        (test: any) => test.id === Number(labData[i].service_id),
+      );
+
+      await handlePrescriptionBilling(appointmentId, labData[i].patient_id, {
+        service_name: selectedTest?.name,
+        service_date: new Date(),
+        quantity: 1,
+        unit_cost: Number(selectedTest?.price),
+        total_cost: Number(selectedTest?.price),
+      });
+    }
 
     return {
       success: true,
@@ -343,27 +383,26 @@ export async function createNewDiagnosis(data: {
   }
 }
 
-export async function createNewDrug(data: {
+export async function createPrescription(data: {
   patientId: string;
   doctorId: string;
   medicalId?: string;
+  appointmentId?: string;
   drugs: {
     drugId: string;
     quantity: number;
     instructions?: string;
     frequency?: string;
     duration?: number;
+    pricePerUnit?: number;
   }[];
 }) {
   try {
     const session = await isAuthenticatedUser();
 
-console.log({data});
     if (session.role !== 'DOCTOR') {
-      throw new Error('Unauthorized: Only Doctor add diagnosis');
+      throw new Error('Unauthorized: Only Doctor add Prescription');
     }
-
-    console.log({ data });
 
     //When nurse enter videl signs. sometime not have doctor it
     await db.medicalRecords.update({
@@ -373,26 +412,40 @@ console.log({data});
       },
     });
 
-    // const pres = await db.prescription.create({
-    //   data: {
-    //     patientId: Number(data.patientId),
-    //     doctorId: Number(data.doctorId),
-    //     drugs: {
-    //       create: data.drugs,
-    //     },
-    //   },
-    // });
-   const pres = await db.prescription.create({
-     data: {
-       patientId: Number(data.patientId),
-       doctorId: Number(data.doctorId),
-      //  ...(data?.medicalId ? { diagnosisId: Number(data.medicalId) } : {}),
-       drugs: {
-         create: data.drugs,
-       },
-     },
-   });
+    const pres = await db.prescription.create({
+      data: {
+        patient: {
+          connect: { id: Number(data.patientId) },
+        },
+        doctor: {
+          connect: { id: Number(data.doctorId) },
+        },
+        appointment: {
+          connect: { id: Number(data.appointmentId) },
+        },
+        medical: {
+          connect: { id: Number(data.medicalId) },
+        },
+        drugs: {
+          create: data.drugs.map((d) => ({
+            drugId: d.drugId,
+            quantity: d.quantity,
+            instructions: d.instructions,
+            frequency: d.frequency,
+            duration: d.duration,
+          })),
+        },
+      },
+    });
 
+    await handlePrescriptionBilling(pres.appointment_id, pres.patientId, {
+      service_name: 'Drug',
+      service_date: new Date(),
+      quantity: data.drugs[0].quantity,
+      unit_cost: Number(data.drugs[0].pricePerUnit),
+      total_cost:
+        Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
+    });
 
     return { pres };
   } catch (error: any) {
@@ -400,3 +453,194 @@ console.log({data});
     return { success: false, message: error.message };
   }
 }
+
+// export const updatePrescription = async (id: number, data: any) => {
+//   try {
+//     // Delete existing prescribed drugs for this prescription
+//     await db.prescribedDrug.deleteMany({
+//       where: { prescriptionId: id },
+//     });
+
+//     // Then update the prescription
+//     const pres = await db.prescription.update({
+//       where: { id },
+//       data: {
+//         doctorId: Number(data.doctorId),
+//         patientId: Number(data.patientId),
+//         drugs: {
+//           create: data.drugs.map((d: any) => ({
+//             drugId: d.drugId,
+//             quantity: d.quantity,
+//             instructions: d.instructions,
+//             frequency: d.frequency,
+//             duration: d.duration,
+//           })),
+//         },
+//       },
+//       include: {
+//         drugs: { include: { drug: true } },
+//       },
+//     });
+
+//     console.log({ data });
+//     console.log({ pres });
+
+//     console.log(data.drugs);
+//     let a = {
+//       appointment_id: pres.appointment_id,
+//       patient_id: pres.patientId,
+//       validatedData: {
+//         service_name: 'Drug',
+//         service_date: new Date(),
+//         quantity: data.drugs[0].quantity,
+//         unit_cost:
+//           Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
+//         total_cost:
+//           Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
+//       },
+//     };
+//     await handlePrescriptionBilling(pres.appointment_id, pres.patientId, {
+//       service_name: 'Drug',
+//       service_date: new Date(),
+//       quantity: data.drugs[0].quantity,
+//       unit_cost:
+//         Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
+//       total_cost:
+//         Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
+//     });
+//     return { pres };
+//   } catch (error) {
+//     console.error('Error updating prescription:', error);
+//     return { error: true, message: 'Failed to update prescription' };
+//   }
+// };
+
+export async function deletePrescription(prescriptionId: number) {
+  try {
+    const session = await isAuthenticatedUser();
+
+    if (session.role !== 'DOCTOR') {
+      throw new Error('Unauthorized: Only Doctor can delete prescriptions');
+    }
+
+    // Check if prescription exists
+    const prescription = await db.prescription.findUnique({
+      where: { id: Number(prescriptionId) },
+      include: {
+        drugs: true,
+        appointment: true,
+        patient: true,
+      },
+    });
+
+    if (!prescription) {
+      throw new Error('Prescription not found');
+    }
+
+    // Delete all prescribed drugs for this prescription
+    await db.prescribedDrug.deleteMany({
+      where: { prescriptionId: Number(prescriptionId) },
+    });
+
+    // Find related payment record
+    const payment = await db.payment.findFirst({
+      where: { appointment_id: prescription.appointment_id },
+    });
+
+    if (payment) {
+      // Delete corresponding bill entries for drug services
+      await db.patientBills.deleteMany({
+        where: {
+          payment_id: payment.id,
+          service_name: 'Drug',
+        },
+      });
+
+      // Update payment total after deletion
+      const totalBills = await db.patientBills.aggregate({
+        where: { payment_id: payment.id },
+        _sum: { total_cost: true },
+      });
+
+      await db.payment.update({
+        where: { id: payment.id },
+        data: {
+          total_amount: totalBills._sum.total_cost ?? 0,
+        },
+      });
+    }
+
+    // Finally, delete the prescription itself
+    await db.prescription.delete({
+      where: { id: Number(prescriptionId) },
+    });
+
+    return {
+      success: true,
+      message: 'Prescription and related bills deleted successfully',
+    };
+  } catch (error: any) {
+    console.error(error);
+    return { success: false, message: error.message };
+  }
+}
+
+export const handlePrescriptionBilling = async (
+  appointment_id: number,
+  patient_id: number,
+  // appointment: any,
+  validatedData: {
+    service_name: string;
+    service_date: string | Date;
+    quantity: number;
+    unit_cost: number;
+    total_cost: number;
+  },
+) => {
+  // 🧾 Step 1: Find or create a payment record
+  let paymentInfo = await db.payment.findFirst({
+    where: { appointment_id: appointment_id },
+  });
+
+  if (!paymentInfo) {
+    paymentInfo = await db.payment.create({
+      data: {
+        appointment_id: appointment_id,
+        patient_id: patient_id,
+        bill_date: new Date(),
+        payment_date: new Date(),
+        discount: 0.0,
+        amount_paid: 0.0,
+        total_amount: 0.0,
+      },
+    });
+  }
+
+  // 💰 Step 2: Create patient bill and update total in a transaction
+  await db.$transaction(async (tx) => {
+    const { service_name, service_date, quantity, unit_cost, total_cost } =
+      validatedData;
+
+    // Add new bill entry for this drug/prescription
+    await tx.patientBills.create({
+      data: {
+        payment_id: paymentInfo.id,
+        service_name,
+        service_date: new Date(service_date),
+        quantity: Number(quantity),
+        unit_cost: Number(unit_cost),
+        total_cost: Number(total_cost),
+      },
+    });
+
+    // Update payment total
+    await tx.payment.update({
+      where: { id: paymentInfo.id },
+      data: {
+        total_amount: paymentInfo.total_amount! + Number(total_cost),
+      },
+    });
+  });
+
+  return paymentInfo;
+};

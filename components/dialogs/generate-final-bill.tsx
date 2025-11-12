@@ -24,8 +24,14 @@ import { Form } from '../ui/form';
 interface DataProps {
   id?: string | number;
   total_bill: number;
+  appointment_id?: number | string;
 }
-export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
+export const GenerateFinalBills = ({
+  id,
+  total_bill,
+  appointment_id,
+}: DataProps) => {
+  
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -35,7 +41,7 @@ export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
     resolver: zodResolver(PaymentSchema),
     defaultValues: {
       id: id?.toString(),
-      bill_date: new Date(),
+      bill_date: new Date().toISOString().slice(0, 10),
       discount: '0',
       total_amount: total_bill.toString(),
     },
@@ -45,7 +51,7 @@ export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
     try {
       setIsLoading(true);
       // alert("Please");
-      const res = await generateBill(values);
+      const res = await generateBill(values, appointment_id);
 
       if (res.success) {
         toast.success('Patient bill generated successfully!');
@@ -64,6 +70,7 @@ export const GenerateFinalBills = ({ id, total_bill }: DataProps) => {
       setIsLoading(false);
     }
   };
+
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>

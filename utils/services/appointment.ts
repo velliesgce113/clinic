@@ -17,6 +17,7 @@ export const buildQuery = (id?: string, search?: string, role?: string) => {
     'SCHEDULED',
     'CANCELLED',
     'COMPLETED',
+    'BILLING',
   ];
 
   // detect if search matches a valid status

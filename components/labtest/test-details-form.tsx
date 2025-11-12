@@ -27,7 +27,6 @@ interface TestDetailsSectionProps {
 
 export const TestDetailsSection = ({ form, data }: TestDetailsSectionProps) => {
   
-  console.log({data});
   return (
     <>
       <FormField

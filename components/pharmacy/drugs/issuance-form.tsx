@@ -23,7 +23,6 @@ import {
 import { formatNumberToCurrency } from "@/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
-  Doctor,
   Drug,
   Patient,
   PrescribedDrug,
@@ -53,20 +52,19 @@ interface Drugs extends PrescribedDrug {
   drug: Drug;
 }
 
-interface Props extends Prescription {
-  patient: Patient;
-  doctor: Doctor;
-  drugs: Drugs[];
-  diagnosis: {
-    id: number;
-    medical: {
-      id: number;
-      appointment_id: number;
-    };
-  };
-}
+// interface Props extends Prescription {
+//   patient: Patient;
+//   drugs: Drugs[];
+//   diagnosis: {
+//     id: number;
+//     medical: {
+//       id: number;
+//       appointment_id: number;
+//     };
+//   };
+// }
 
-export const IssuanceForm = ({ prescription }: { prescription: Props }) => {
+export const IssuanceForm = ({ prescription }: { prescription: any }) => {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -75,7 +73,7 @@ export const IssuanceForm = ({ prescription }: { prescription: Props }) => {
     defaultValues: {
       prescriptionId: prescription.id,
       patientId: prescription.patient.id,
-      appointment_id: prescription.diagnosis.medical.appointment_id,
+      appointment_id: prescription?.appointment_id,
       drugs: prescription.drugs.map((drug: Drugs) => ({
         drugId: drug.drug.id,
         // prescribedQuantity: drug.quantity,

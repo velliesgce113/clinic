@@ -1,25 +1,26 @@
-"use client";
+'use client';
 
-import { DeleteType } from "@/types";
-import { Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { FaQuestion } from "react-icons/fa6";
-import { toast } from "sonner";
+import { DeleteType } from '@/types';
+import { Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { FaQuestion } from 'react-icons/fa6';
+import { toast } from 'sonner';
 
-import { deleteDataById } from "@/app/actions/general-actions";
+import { deleteDataById } from '@/app/actions/general-actions';
 
-import { SmallCard } from "../cards/small-card";
-import { ProfileImage } from "../profile-image";
-import { Table } from "../tables/table";
-import { Button } from "../ui/button";
+import { SmallCard } from '../cards/small-card';
+import { ProfileImage } from '../profile-image';
+import { Table } from '../tables/table';
+import { Button } from '../ui/button';
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "../ui/dialog";
+} from '../ui/dialog';
+import { deletePrescription } from '@/app/actions/medical';
 
 interface BaseActionDialogProps {
   data?: any;
@@ -28,23 +29,31 @@ interface BaseActionDialogProps {
 }
 
 type ActionDialogProps =
-  | (BaseActionDialogProps & { type: "doctor" | "staff"; deleteType?: never })
-  | (BaseActionDialogProps & { type: "delete"; deleteType: DeleteType });
+  | (BaseActionDialogProps & {
+      type: 'doctor' | 'staff' | 'bill';
+      deleteType?: never;
+      onActionComplete?: () => void; // 👈 new
+    })
+  | (BaseActionDialogProps & {
+      type: 'delete';
+      deleteType: DeleteType;
+      onActionComplete?: () => void;
+    });
 
 const columns = [
   {
-    header: "No.",
-    key: "info",
+    header: 'No.',
+    key: 'info',
   },
   {
-    header: "Day",
-    key: "Day",
-    className: "",
+    header: 'Day',
+    key: 'Day',
+    className: '',
   },
   {
-    header: "Time",
-    key: "time",
-    className: "",
+    header: 'Time',
+    key: 'time',
+    className: '',
   },
 ];
 
@@ -54,11 +63,13 @@ const ActionDialog = ({
   id,
   deleteType,
   showText = false,
+  onActionComplete,
 }: ActionDialogProps) => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
 
-  if (type === "doctor") {
+  if (type === 'doctor') {
     const renderRow = (item: {
       id: number;
       index: number;
@@ -152,7 +163,7 @@ const ActionDialog = ({
     );
   }
 
-  if (type === "staff") {
+  if (type === 'staff') {
     return (
       <Dialog>
         <DialogTrigger asChild>
@@ -215,24 +226,23 @@ const ActionDialog = ({
     );
   }
 
-  if (type === "delete") {
+  if (type === 'delete') {
     const handleDelete = async () => {
       try {
         setLoading(true);
         const res = await deleteDataById(id!, deleteType!);
 
-console.log({res});
         if (res.success === true) {
-          toast.success("Record deleted successfully");
+          toast.success('Record deleted successfully');
           router.refresh();
         } else {
           toast.error(
-            res?.message || "Failed to delete record. Try again later."
+            res?.message || 'Failed to delete record. Try again later.',
           );
         }
       } catch (error: any) {
         console.log(error);
-        toast.error(error?.message || "Something went wrong. Try again");
+        toast.error(error?.message || 'Something went wrong. Try again');
       } finally {
         setLoading(false);
       }
@@ -244,7 +254,80 @@ console.log({res});
           <Button variant="ghost" className="size-4  text-red-500">
             <Trash2 size={16} className="text-sm text-red-500" />
 
-            {showText && "Delete"}
+            {showText && 'Delete'}
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="">
+          <div className="flex flex-col items-center justify-center py-6">
+            <DialogTitle>
+              <div className="bg-red-200 p-4 rounded-full mb-2">
+                <FaQuestion size={50} className="text-red-500" />
+              </div>
+            </DialogTitle>
+            <span className="text-xl text-black">Delete Confirmation</span>
+            <p className="text-sm">
+              Are you sure you want to delete the selected record?
+            </p>
+
+            <div className="flex justify-center mt-6 items-center gap-x-3">
+              <DialogClose asChild>
+                <Button variant="outline" className="px-4 py-2">
+                  Cancel
+                </Button>
+              </DialogClose>
+              <Button
+                disabled={loading}
+                onClick={() => handleDelete()}
+                variant="outline"
+                className="px-4 py-2 text-sm font-medium bg-destructive text-white hover:bg-destructive hover:text-white hover:underline"
+              >
+                Yes, Delete
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
+  if (type === 'bill') {
+    const handleDelete = async () => {
+      try {
+        setLoading(true);
+
+        const res = await deletePrescription(id!);
+        if (res.success) {
+          toast.success('Drug deleted successfully');
+          setOpen(false);
+          router.refresh();
+          if (onActionComplete) onActionComplete();
+        } else {
+          toast.error(res.message);
+        }
+
+        // if (res.success === true) {
+        //   toast.success('Record deleted successfully');
+        //   router.refresh();
+        // } else {
+        //   toast.error(
+        //     res?.message || 'Failed to delete record. Try again later.',
+        //   );
+        // }
+      } catch (error: any) {
+        console.log(error);
+        toast.error(error?.message || 'Something went wrong. Try again');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="ghost" className="size-4  text-red-500">
+            <Trash2 size={16} className="text-sm text-red-500" />
+
+            {showText && 'Delete'}
           </Button>
         </DialogTrigger>
         <DialogContent className="">

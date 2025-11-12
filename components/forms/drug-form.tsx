@@ -6,8 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import * as z from 'zod';
-
-import { createNewDrug } from '@/app/actions/medical';
+import { createPrescription } from '@/app/actions/medical';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -18,8 +17,6 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { MedicalRecords } from '@prisma/client';
 import { toast } from 'sonner';
 import {
   Select,
@@ -33,25 +30,17 @@ const diagnosisSchema = z.object({
   patientId: z.string().min(1, 'Patient is required'),
   doctorId: z.string().min(1, 'Doctor is required'),
   medicalId: z.string().min(1, 'Medical ID is required'),
+  appointmentId: z.string().min(1, 'Appointment ID is required'),
   name: z.string().optional(),
-  drugs: z
-    .array(
-      z.object({
-        drugId: z.string().min(1, 'Drug is required'),
-        // drugName: z.string(),
-        // maxQuantity: z.number().min(1, "Max quantity must be at least 1"),
-        quantity: z.number().min(1, 'Quantity must be at least 1'),
-        instructions: z.string().optional(),
-        frequency: z.string().optional(),
-        duration: z.number().optional(),
-      }),
-    )
-    .refine(
-      (drugs) => drugs.length === 0 || drugs.every((drug) => !!drug.drugId),
-      {
-        message: 'At least one drug must have valid details.',
-      },
-    ),
+  drugs: z.array(
+    z.object({
+      drugId: z.string().min(1, 'Drug is required'),
+      quantity: z.number().min(1, 'Quantity must be at least 1'),
+      instructions: z.string().optional(),
+      frequency: z.string().optional(),
+      duration: z.number().optional(),
+    }),
+  ),
 });
 
 type DiagnosisFormData = z.infer<typeof diagnosisSchema>;
@@ -60,21 +49,19 @@ export function DrugForm({
   data,
   doctorId,
   drugs,
+  prescription,
+  onSuccess,
 }: {
   data: any;
   doctorId: string;
-  drugs: {
-    id: string;
-    name: string;
-    quantity: number;
-    expiryDate: Date;
-    category: string;
-  }[];
+  drugs: any[];
+  prescription?: any;
+  onSuccess?: () => void;
 }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const isEditing = !!prescription?.id;
 
-console.log({data});
   const form = useForm<DiagnosisFormData>({
     resolver: zodResolver(diagnosisSchema),
     defaultValues: {
@@ -84,8 +71,15 @@ console.log({data});
         ' ' +
         data?.appointment?.patient?.last_name,
       medicalId: String(data?.id ?? ''),
+      appointmentId: String(data?.appointment?.id),
       doctorId: String(doctorId ?? ''),
-      drugs: [
+      drugs: prescription?.drugs?.map((d: any) => ({
+        drugId: d.drugId || d.drug?.id,
+        quantity: d.quantity,
+        instructions: d.instructions || '',
+        frequency: d.frequency || '',
+        duration: d.duration || undefined,
+      })) ?? [
         {
           drugId: '',
           quantity: 1,
@@ -102,33 +96,54 @@ console.log({data});
     name: 'drugs',
   });
 
-  const onSubmit = async (data: DiagnosisFormData) => {
+  const onSubmit = async (formData: DiagnosisFormData) => {
+    setLoading(true);
     try {
-      setLoading(true);
+      // let result;
+      // if (isEditing) {
+      //   result = await updatePrescription(prescription.id, formData);
+      // } else {
+      //   result = await createPrescription(formData);
+      // }
 
-console.log(111);
-      const result = await createNewDrug({
-        ...data,
-        patientId: data.patientId.toString(),
-        doctorId: data.doctorId.toString(),
-        medicalId: data.medicalId.toString(),
+      const updatedDrugs = formData.drugs.map((drug) => {
+        const selectedDrug = drugs.find((d) => d.id === drug.drugId);
+        
+        return {
+          ...drug,
+          pricePerUnit: selectedDrug?.pricePerUnit ?? 0, // take from backend drug list
+        };
       });
 
-console.log({result});
-      if (result.pres) {
-        toast.success('Drug created successfully');
-        router.back();
+      const updatedFormData = { ...formData, drugs: updatedDrugs };
+
+      // let result;
+      // if (isEditing) {
+      //   result = await updatePrescription(prescription.id, updatedFormData);
+      // } else {
+       let result = await createPrescription(updatedFormData);
+      // }
+
+      if (result?.pres) {
+        toast.success(
+          isEditing
+            ? 'Prescription updated successfully'
+            : 'Drug created successfully',
+        );
+        form.reset();
+        onSuccess?.();
+        router.refresh();
       } else {
-        toast.error(result.message);
+        toast.error(result?.message || 'Something went wrong');
       }
     } catch (error) {
-      console.log(error);
+      console.error(error);
+      toast.error('An error occurred');
     } finally {
       setLoading(false);
     }
   };
 
-console.log(form.formState.errors);
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -138,16 +153,10 @@ console.log(form.formState.errors);
             name="name"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Patient Search</FormLabel>
+                <FormLabel>Patient</FormLabel>
                 <FormControl>
-                  <Input
-                    {...field}
-                    placeholder="Patient name"
-                    className="pl-10"
-                    disabled
-                  />
+                  <Input {...field} disabled />
                 </FormControl>
-                <FormMessage />
               </FormItem>
             )}
           />
@@ -160,24 +169,22 @@ console.log(form.formState.errors);
                 <FormControl>
                   <Input {...field} disabled />
                 </FormControl>
-                <FormMessage />
               </FormItem>
             )}
           />
         </div>
 
+        {/* Dynamic drug fields */}
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Drug Prescription</h3>
-            <Button
+            {/* <Button
               variant="outline"
               type="button"
               onClick={() =>
                 append({
                   drugId: '',
-                  //   drugName: "",
                   quantity: 1,
-                  //   maxQuantity: 0,
                   instructions: '',
                   frequency: '',
                   duration: undefined,
@@ -186,94 +193,76 @@ console.log(form.formState.errors);
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Drug
-            </Button>
+            </Button> */}
           </div>
 
           {fields.map((field, index) => (
-            <>
-              <div
-                key={field.id}
-                className="grid grid-cols-4 gap-4 p-4 border rounded-md mt-10"
-              >
-                <FormField
-                  control={form.control}
-                  name={`drugs.${index}.drugId`}
-                  render={({ field: drugField }) => (
-                    <FormItem>
-                      <FormLabel>Drug Name</FormLabel>
-                      <Select
-                        onValueChange={(value) => {
-                          const selectedDrug = drugs.find(
-                            (drug) => drug.id === value,
-                          );
-                          if (selectedDrug) {
-                            form.setValue(
-                              `drugs.${index}.drugId`,
-                              selectedDrug.id,
-                            );
-                            //   form.setValue(
-                            //     `drugs.${index}.drugName`,
-                            //     selectedDrug.name
-                            //   );
-                            //   form.setValue(
-                            //     `drugs.${index}.maxQuantity`,
-                            //     selectedDrug.quantity
-                            //   );
-                          }
-                        }}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select drug" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {drugs.map((drug) => (
-                            <SelectItem key={drug.id} value={drug.id}>
-                              {drug.name} - {drug.quantity} available
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+            <div
+              key={field.id}
+              className="grid grid-cols-4 gap-4 p-4 border rounded-md mt-4"
+            >
+              <FormField
+                control={form.control}
+                name={`drugs.${index}.drugId`}
+                render={({ field: drugField }) => (
+                  <FormItem>
+                    <FormLabel>Drug</FormLabel>
+                    <Select
+                      onValueChange={(value) =>
+                        form.setValue(`drugs.${index}.drugId`, value)
+                      }
+                      value={form.watch(`drugs.${index}.drugId`)}
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select drug" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {drugs.map((drug) => (
+                          <SelectItem key={drug.id} value={drug.id}>
+                            {drug.name} ({drug.quantity} left)
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
 
-                <FormItem>
-                  <FormLabel>Quantity</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      {...form.register(`drugs.${index}.quantity`, {
-                        valueAsNumber: true,
-                      })}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
+              <FormItem>
+                <FormLabel>Qty</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    {...form.register(`drugs.${index}.quantity`, {
+                      valueAsNumber: true,
+                    })}
+                  />
+                </FormControl>
+              </FormItem>
 
-                <FormItem>
-                  <FormLabel>Frequency</FormLabel>
-                  <FormControl>
-                    <Input {...form.register(`drugs.${index}.frequency`)} />
-                  </FormControl>
-                </FormItem>
+              <FormItem>
+                <FormLabel>Frequency</FormLabel>
+                <FormControl>
+                  <Input {...form.register(`drugs.${index}.frequency`)} />
+                </FormControl>
+              </FormItem>
 
-                <FormItem>
-                  <FormLabel>Duration (Days)</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      {...form.register(`drugs.${index}.duration`, {
-                        valueAsNumber: true,
-                      })}
-                    />
-                  </FormControl>
-                </FormItem>
-              </div>
-              <div className="flex items-center gap-6">
+              <FormItem>
+                <FormLabel>Duration</FormLabel>
+                <FormControl>
+                  <Input
+                    type="number"
+                    {...form.register(`drugs.${index}.duration`, {
+                      valueAsNumber: true,
+                    })}
+                  />
+                </FormControl>
+              </FormItem>
+
+              <div className="col-span-4 mt-2 flex justify-between items-center">
                 <FormItem className="w-full">
-                  <FormLabel>Instruction</FormLabel>
-                  <FormControl className="w-full">
+                  <FormLabel>Instructions</FormLabel>
+                  <FormControl>
                     <Input {...form.register(`drugs.${index}.instructions`)} />
                   </FormControl>
                 </FormItem>
@@ -281,24 +270,25 @@ console.log(form.formState.errors);
                   <Button
                     type="button"
                     variant="outline"
+                    className="text-red-500 ml-4"
                     onClick={() => remove(index)}
-                    className="col-span-4 text-red-600"
                   >
-                    <Trash2 className="w-4 h-4 mr-2" />
-                    Remove Drug
+                    <Trash2 className="w-4 h-4 mr-2" /> Remove
                   </Button>
                 )}
               </div>
-            </>
+            </div>
           ))}
         </div>
 
         <div className="flex justify-end gap-4">
-          <Button type="button" variant="outline" onClick={() => router.back()}>
-            Cancel
-          </Button>
+   
           <Button type="submit" disabled={loading}>
-            {loading ? 'Submitting...' : 'Submit Diagnosis'}
+            {loading
+              ? 'Saving...'
+              : isEditing
+              ? 'Update Prescription'
+              : 'Submit Prescription'}
           </Button>
         </div>
       </form>

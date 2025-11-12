@@ -27,10 +27,12 @@ export const LabRequestForm = ({
   patient,
   medicalRecords,
   availableTest,
+  appointmentId,
 }: {
   patient: Patient;
   medicalRecords: MedicalRecords[];
-  availableTest: { id: number; name: string }[];
+  availableTest: { id: number; name: string; price: string }[];
+  appointmentId: number;
 }) => {
   const router = useRouter();
   const form = useForm<z.infer<typeof LabRequestSchema>>({
@@ -55,7 +57,11 @@ export const LabRequestForm = ({
     try {
       setIsLoading(true);
 
-      const res = await addLabRequest(values);
+      const selectedTests = availableTest.filter((test) =>
+        values.testTypes.includes(test.id.toString()),
+      );
+
+      const res = await addLabRequest(values, selectedTests, appointmentId);
       router.refresh();
       setOpen(false);
       toast.success('The lab test request has been submitted successfully.');

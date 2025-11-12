@@ -94,7 +94,7 @@ export function PatientDetailCard({ data }: { data: PatientData }) {
             </p>
           </div>
         </div>
-        <div className="flex items-start gap-3">
+        {/* <div className="flex items-start gap-3">
           <Clipboard size={22} className="hidden md:flex text-gray-500" />
           <div>
             <p className="text-xs md:text-sm text-gray-500">Next Visit</p>
@@ -103,18 +103,8 @@ export function PatientDetailCard({ data }: { data: PatientData }) {
               <span className="text-xs text-blue-600 ml-2">(Standard)</span>
             </p>
           </div>
-        </div>
-        <div className="flex items-start gap-3">
-          <Info size={22} className="hidden md:flex text-gray-500" />
-          <div>
-            <p className="text-xs md:text-sm text-gray-500">
-              Primary Physician
-            </p>
-            <p className="text-sm md:text-base font-medium">
-              {data?.primaryPhysician?.name || "N/A"}
-            </p>
-          </div>
-        </div>
+        </div> */}
+      
         <div className="flex flex-col gap-3">
           <div>
             <p className="text-xs md:text-sm text-gray-500">

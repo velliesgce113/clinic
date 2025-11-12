@@ -55,6 +55,7 @@ export async function getAvailableDrugs() {
       quantity: true,
       expiryDate: true,
       category: true,
+      pricePerUnit:true,
     },
   });
   return drugs;

@@ -59,7 +59,6 @@ const data = await db.prescription.findMany({
 
 
 
-console.log({data});
   // const diagnosis = data?.diagnosis ? data?.diagnosis : [];
 
   return (
