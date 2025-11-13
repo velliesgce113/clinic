@@ -56,20 +56,21 @@ const DoctorDashboard = async () => {
     upcomingToken,
     // todayAppointments,
     todayAppointmentCount,
+    totalEncounterPendingCount,
   } = data;
 
+// console.log({ encounterCount });
   const waitingCount =
     encounterCount?.breakdown?.find((item) => item.status === 'WAITING')
       ?.count || 0;
 
   const totalCompletedOrBilling =
-    (Number(appointmentCounts?.COMPLETED) || 0) +
-    (Number(appointmentCounts?.BILLING) || 0);
+    (Number(appointmentCounts?.COMPLETED) || 0)
 
-  let appointmentdata = {
-    pending: appointmentCounts?.ARRIVED,
-    complected: totalCompletedOrBilling,
-  };
+  // let appointmentdata = {
+  //   pending: appointmentCounts?.ARRIVED,
+  //   complected: totalCompletedOrBilling,
+  // };
   const cardData = [
     // {
     //   title: 'Patients',
@@ -93,28 +94,37 @@ const DoctorDashboard = async () => {
       title: 'Appointments',
       value: todayAppointmentCount,
       icon: BriefcaseBusiness,
-      className: 'bg-yellow-600/15',
-      iconClassName: 'bg-yellow-600/25 text-yellow-600',
+      className: 'bg-indigo-600/15',
+      iconClassName: 'bg-indigo-600/25 text-indigo-600',
       note: 'Total appointments',
-      link: '/record/appointments',
+      link: '#',
     },
     {
       title: 'Pending Appointments',
-      value: appointmentCounts?.ARRIVED,
+      value: appointmentCounts?.PENDING,
       icon: BriefcaseMedical,
       className: 'bg-red-600/15',
       iconClassName: 'bg-red-600/25 text-red-600',
       note: 'Pending appointments',
-      link: '/record/appointments',
+      link: '#',
     },
     {
-      title: 'Pending Encounter',
+      title: 'Pending Encounters',
+      value: totalEncounterPendingCount,
+      icon: BriefcaseMedical,
+      className: 'bg-amber-600/15',
+      iconClassName: 'bg-amber-600/25 text-amber-600',
+      note: 'Pending Encounter',
+      link: '#',
+    },
+    {
+      title: 'Pending Encounter for you',
       value: waitingCount,
       icon: BriefcaseMedical,
       className: 'bg-orange-600/15',
       iconClassName: 'bg-orange-600/25 text-orange-600',
       note: 'Pending Encounter',
-      link: '/record/appointments',
+      link: '/record/encounters',
     },
     {
       title: 'Complected Appointments',
@@ -123,7 +133,7 @@ const DoctorDashboard = async () => {
       className: 'bg-emerald-600/15',
       iconClassName: 'bg-emerald-600/25 text-emerald-600',
       note: 'Complected Appointments',
-      link: '/record/appointments',
+      link: '#',
     },
   ];
 
@@ -143,17 +153,17 @@ const DoctorDashboard = async () => {
   return (
     <div className="rounded-xl py-6 px-3 flex flex-col xl:flex-row gap-6">
       {/* LEFT */}
-      <div className="w-full xl:w-[69%]">
+      <div className="w-full">
         <div className="bg-background rounded-xl p-4 mb-8">
           <div className="flex items-center justify-between mb-6">
             <h1 className="text-lg xl:text-2xl font-semibold">
               Welcome, Dr. {user?.name}
             </h1>
-            <div className="space-x-2">
+            {/* <div className="space-x-2">
               <Button size="sm" variant="outline" asChild>
                 <Link href={`/record/doctors/${user?.id}`}>View Profile</Link>
               </Button>
-            </div>
+            </div> */}
           </div>
           <div className="w-full flex flex-wrap gap-5">
             {cardData?.map((i, id) => (
@@ -252,7 +262,7 @@ const DoctorDashboard = async () => {
       </div>
 
       {/* RIGHT */}
-      <div className="w-full xl:w-[30%]">
+      {/* <div className="w-full xl:w-[30%]">
         <div className="w-full h-[450px] mb-8">
           <StatSummary data={appointmentdata} total={todayAppointmentCount!} />
         </div>
@@ -260,7 +270,7 @@ const DoctorDashboard = async () => {
         <StaffChartContainer />
 
         <AvailableDoctors data={availableDoctors as any} />
-      </div>
+      </div> */}
     </div>
   );
 };
