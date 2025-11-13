@@ -46,16 +46,6 @@ const columns = [
     className: 'hidden xl:table-cell',
   },
   {
-    header: 'Last Visit',
-    key: 'created_at',
-    className: 'hidden lg:table-cell',
-  },
-  // {
-  //   header: 'Last Treatment',
-  //   key: 'treatment',
-  //   className: 'hidden 2xl:table-cell',
-  // },
-  {
     header: 'Actions',
     key: 'action',
   },
@@ -111,7 +101,6 @@ export default function PatientListClient({
   };
 
   const renderRow = (item: any) => {
-    const lastVisit = item?.appointments[0]?.medical[0] || null;
 
     const name = item?.first_name + ' ' + item?.last_name;
 
@@ -121,12 +110,7 @@ export default function PatientListClient({
         className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
       >
         <td className="flex items-center gap-4 p-4">
-          {/* <ProfileImage
-            url={item?.img!}
-            name={name}
-            bgColor={item?.colorCode!}
-            textClassName="text-black"
-          /> */}
+          
           <div>
             <h3 className="uppercase">{name}</h3>
             <span className="text-sm capitalize">
@@ -138,20 +122,7 @@ export default function PatientListClient({
         <td className="hidden md:table-cell">{item?.phone}</td>
         <td className="hidden lg:table-cell">{item?.email}</td>
         <td className="hidden xl:table-cell">{item?.address}</td>
-        <td className="hidden xl:table-cell">
-          {lastVisit ? (
-            format(lastVisit?.created_at, 'yyyy-MM-dd HH:mm:ss')
-          ) : (
-            <span className="text-gray-400 italic">No last visit</span>
-          )}
-        </td>
-        {/* <td className="hidden md:table-cell">
-          {lastVisit ? (
-            lastVisit?.treatment_plan
-          ) : (
-            <span className="text-gray-400 italic">No last treatment</span>
-          )}
-        </td> */}
+      
         <td>
           <div className="flex items-center gap-2">
             {isReception && (

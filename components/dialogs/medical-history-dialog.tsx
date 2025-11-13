@@ -1,18 +1,18 @@
-import { Button } from "@/components/ui/button";
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "@/components/ui/dialog";
-import { DiagnosisContainer } from "../diagnosis-container";
-import React from "react";
+} from '@/components/ui/dialog';
+import { DiagnosisContainer } from '../diagnosis-container';
+import React from 'react';
 
 interface DataProps {
   id: string | number;
   patientId: number;
   medicalId?: string;
-  doctor_id: string | number;
+  doctor_id: string | number | null;
   label: React.ReactNode;
 }
 export const MedicalHistoryDialog = async ({

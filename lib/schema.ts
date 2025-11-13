@@ -19,7 +19,13 @@ export const PatientFormSchema = z.object({
     .max(30, '`Last name must be at most 30 characters'),
   date_of_birth: z.string().min(1, 'Date of birth is required'),
   gender: z.enum(['MALE', 'FEMALE'], { message: 'Gender is required!' }),
-  phone: z.string().min(10, 'Enter phone number'), //.max(10, "Enter phone number"),
+  // phone: z.string().min(10, 'Enter phone number'), //.max(10, "Enter phone number"),
+  phone: z
+    .string()
+    .regex(
+      /^(\+91\d{10}|\+60\d{9,10})$/,
+       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
+    ),
   email: z.string().email('Invalid email address.'),
   address: z
     .string()
@@ -33,7 +39,13 @@ export const PatientFormSchema = z.object({
     .string()
     .min(2, 'Emergency contact name is required.')
     .max(50, 'Emergency contact must be at most 50 characters'),
-  emergency_contact_number: z.string().min(10, 'Enter phone number'),
+  // emergency_contact_number: z.string().min(10, 'Enter phone number'),
+  emergency_contact_number: z
+    .string()
+    .regex(
+      /^(\+91\d{10}|\+60\d{9,10})$/,
+      'Enter a valid phone number with country code (EX: +60 for Malaysia)',
+    ),
   // .max(10, "Enter phone number"),
   relation: z.enum(['mother', 'father', 'husband', 'wife', 'other'], {
     message: 'Relations with contact person required',
@@ -86,7 +98,12 @@ export const DoctorSchema = z.object({
     .trim()
     .min(2, 'Name must be at least 2 characters')
     .max(50, 'Name must be at most 50 characters'),
-  phone: z.string().min(10, 'Enter phone number').max(10, 'Enter phone number'),
+  phone: z
+    .string()
+    .regex(
+      /^(\+91\d{10}|\+60\d{9,10})$/,
+      'Enter a valid phone number with country code (EX: +60 for Malaysia)',
+    ),
   email: z.string().email('Invalid email address.'),
   address: z
     .string()
@@ -117,8 +134,10 @@ export const StaffSchema = z.object({
   }),
   phone: z
     .string()
-    .min(10, 'Contact must be 10-digits')
-    .max(10, 'Contact must be 10-digits'),
+    .regex(
+      /^(\+91\d{10}|\+60\d{9,10})$/,
+       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
+    ),
   email: z.string().email('Invalid email address.'),
   address: z
     .string()
@@ -180,12 +199,10 @@ export const VitalSignsSchema = z.object({
 
   respiratory_rate: z.coerce
     .number()
-    // .min(1, { message: "Respiratory rate must be greater than 0" })
     .optional(),
 
   oxygen_saturation: z.coerce
     .number()
-    // .min(1, { message: "Oxygen saturation must be greater than 0" })
     .optional(),
 
   weight: z.coerce

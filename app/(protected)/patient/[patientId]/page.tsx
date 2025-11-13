@@ -114,16 +114,10 @@ const PatientDetail = async (props: ParamsProps) => {
           <h1 className="text-lg md:text-xl font-semibold">Quick Links</h1>
           <div className="mt-4 flex gap-4 flex-wrap text-sm text-gray-500">
             <Link
-              className="p-3 text-xs md:text-sm rounded-md bg-yellow-600/10 text-yellow-600 hover:underline"
-              href={`/record/appointments?id=${id}`}
-            >
-              Patient&apos;s Appointments
-            </Link>
-            <Link
               className="p-3 text-xs md:text-sm rounded-md bg-purple-600/10 text-purple-600 hover:underline"
               href="?cat=medical-history"
             >
-              Medical Records
+              Medical History
             </Link>
             <Link
               className="p-3 text-xs md:text-sm rounded-md bg-emerald-600/10 text-emerald-600 hover:underline"
@@ -131,31 +125,9 @@ const PatientDetail = async (props: ParamsProps) => {
             >
               Medical Bills
             </Link>
-            <Link
-              className="p-3 text-xs md:text-sm rounded-md bg-pink-600/10 text-pink-600 hover:underline"
-              href={`/`}
-            >
-              Dashboard
-            </Link>
 
-            <Link
-              className="p-3 text-xs md:text-sm rounded-md bg-rose-600/10 text-rose-600 hover:underline"
-              href={`#`}
-            >
-              Lab Test & Result
-            </Link>
-            {patientId === 'self' && (
-              <Link
-                className="p-3 text-xs md:text-sm rounded-md bg-black/10 dark:text-white"
-                href={`/patient/registration`}
-              >
-                Edit Information
-              </Link>
-            )}
           </div>
         </Card>
-
-        {/* <PatientRatingContainer id={Number(id)} /> */}
       </div>
     </Card>
   );

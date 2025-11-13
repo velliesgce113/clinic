@@ -13,7 +13,7 @@ import { StepProgress } from '../step-progress';
 import { PatientFormSchema } from '@/lib/schema';
 import { SubmitHandler, useForm } from 'react-hook-form';
 import { createNewPatient, updatePatient } from '@/app/actions/patient';
-import { GENDER, MARITAL_STATUS, RELATION } from '@/utils';
+import { BLOOD_GROUPS, GENDER, MARITAL_STATUS, RELATION } from '@/utils';
 import { format } from 'date-fns';
 
 export type PatientFormType = z.infer<typeof PatientFormSchema>;
@@ -159,11 +159,6 @@ export default function PatientForm({
             {/* STEP 1 */}
             {currentStep === 0 && (
               <>
-                {/* <ImageUploader
-                            imgURL={imgURL?.secure_url}
-                            setImgURL={setImgURL}
-                          /> */}
-
                 <div className="flex items-center gap-2">
                   <CustomInput
                     type="input"
@@ -212,7 +207,7 @@ export default function PatientForm({
                     type="input"
                     control={form.control}
                     name="phone"
-                    placeholder="9225600735"
+                    placeholder="+601234567890"
                     label="Contact Number"
                   />
                   <CustomInput
@@ -247,7 +242,7 @@ export default function PatientForm({
                   type="input"
                   control={form.control}
                   name="emergency_contact_number"
-                  placeholder="675444467"
+                  placeholder="+601234567890"
                   label="Emergency contact"
                 />
                 <CustomInput
@@ -265,11 +260,12 @@ export default function PatientForm({
             {currentStep === 2 && (
               <>
                 <CustomInput
-                  type="input"
+                  type="select"
                   control={form.control}
                   name="blood_group"
-                  placeholder="A+"
+                  placeholder="Select blood group"
                   label="Blood group"
+                  selectList={BLOOD_GROUPS!}
                 />
                 <CustomInput
                   type="input"

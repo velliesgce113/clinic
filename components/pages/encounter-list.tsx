@@ -55,15 +55,7 @@ const columns = [
     key: 'email',
     className: 'hidden lg:table-cell',
   },
-  {
-    header: 'Address',
-    key: 'address',
-    className: 'hidden xl:table-cell',
-  },
-  // {
-  //   header: 'Actions',
-  //   key: 'action',
-  // },
+
 ];
 
 interface PatientListClientProps {
@@ -174,7 +166,6 @@ export default function EncounterListClient({
         <td className="hidden md:table-cell">{patient?.gender}</td>
         <td className="hidden md:table-cell">{patient?.phone}</td>
         <td className="hidden lg:table-cell">{patient?.email}</td>
-        <td className="hidden xl:table-cell">{patient?.address}</td>
       </tr>
     );
   };

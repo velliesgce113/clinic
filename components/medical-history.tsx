@@ -38,11 +38,6 @@ export const MedicalHistory = ({ data, isShowProfile }: DataProps) => {
       className: "",
     },
     {
-      header: "Doctor",
-      key: "doctor",
-      className: "hidden xl:table-cell",
-    },
-    {
       header: "Diagnosis",
       key: "diagnosis",
       className: "hidden md:table-cell",
@@ -55,6 +50,7 @@ export const MedicalHistory = ({ data, isShowProfile }: DataProps) => {
   ];
 
   const renderRow = (item: ExtendedMedicalHistory) => {
+    
     return (
       <tr key={item.id} className="table-style">
         <td className="py-2 xl:py-6"># {item?.id}</td>
@@ -78,9 +74,6 @@ export const MedicalHistory = ({ data, isShowProfile }: DataProps) => {
 
         <td className="">{formatDateTime(item?.created_at.toString())}</td>
 
-        <td className="hidden  items-center py-2  xl:table-cell">
-          {item?.doctor_id}
-        </td>
         <td className="hidden lg:table-cell">
           {item?.diagnosis?.length === 0 ? (
             <span className="text-sm italic text-gray-500">

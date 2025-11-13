@@ -147,6 +147,18 @@ export const ENCOUNTER_STATUS = [
   { label: 'Completed', value: 'COMPLETED' },
 ];
 
+export const BLOOD_GROUPS = [
+  { label: 'A+', value: 'A+' },
+  { label: 'A−', value: 'A-' },
+  { label: 'B+', value: 'B+' },
+  { label: 'B−', value: 'B-' },
+  { label: 'AB+', value: 'AB+' },
+  { label: 'AB−', value: 'AB-' },
+  { label: 'O+', value: 'O+' },
+  { label: 'O−', value: 'O-' },
+];
+
+
 export function calculateAge(dob: Date): string {
   const today = new Date();
   let years = today.getFullYear() - dob.getFullYear();

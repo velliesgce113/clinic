@@ -193,7 +193,7 @@ export default function AppointmentForm({
               control={form.control}
               name="time"
               placeholder="Select time"
-              label="Time"
+              label="Approximate time"
               selectList={appointmentTimes}
             />
           </div>

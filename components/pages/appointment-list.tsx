@@ -15,9 +15,9 @@ import { DATA_LIMIT } from '@/utils/settings';
 import { format } from 'date-fns';
 import { ProfileImage } from '@/components/profile-image';
 import SearchInput from '@/components/search-input';
-import  ViewAppointment  from '@/components/view-appointment';
+import ViewAppointment from '@/components/view-appointment';
 import { AppointmentStatusIndicator } from '@/components/appointment-status-indicator';
-import {  User } from 'lucide-react';
+import { User } from 'lucide-react';
 import Link from 'next/link';
 import { startDoctorConsultation } from '@/app/actions/appointment';
 import { toast } from 'sonner';
@@ -168,25 +168,19 @@ export default function AppointmentListClient({
             <Button
               variant="outline"
               size="sm"
-              // className="text-white"
               onClick={() => {
                 viewAppointmentModal('view', item?.id.toString());
               }}
             >
               <UserPlus size={16} className="mr-1 " /> View
             </Button>
-            
-            <Link href={`appointments/${item.id}`}>
-              <Button
-                size="sm"
-                variant="outline"
-                // className="w-full justify-start"
-                // asChild
-              >
-                <User size={16} /> View Full Details
-              </Button>
-            </Link>
-         
+            {item.status != 'PENDING' && (
+              <Link href={`appointments/${item.id}`}>
+                <Button size="sm" variant="outline">
+                  <User size={16} /> View Full Details
+                </Button>
+              </Link>
+            )}
           </div>
         </td>
       </tr>
@@ -241,7 +235,7 @@ export default function AppointmentListClient({
       <div className="mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
 
-        {totalPages>0 && (
+        {totalPages > 0 && (
           <Pagination
             totalPages={totalPages}
             currentPage={currentPage}
