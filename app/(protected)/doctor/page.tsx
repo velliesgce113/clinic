@@ -57,6 +57,7 @@ const DoctorDashboard = async () => {
     // todayAppointments,
     todayAppointmentCount,
     totalEncounterPendingCount,
+    ongoingEncounterPendingCount,
   } = data;
 
 // console.log({ encounterCount });
@@ -124,6 +125,15 @@ const DoctorDashboard = async () => {
       className: 'bg-amber-600/15',
       iconClassName: 'bg-amber-600/25 text-amber-600',
       note: 'Pending Encounter',
+      link: '#',
+    },
+    {
+      title: 'Ongoing Encounters',
+      value: ongoingEncounterPendingCount,
+      icon: BriefcaseMedical,
+      className: 'bg-amber-600/15',
+      iconClassName: 'bg-amber-600/25 text-amber-600',
+      note: 'Ongoing Encounter',
       link: '#',
     },
     {

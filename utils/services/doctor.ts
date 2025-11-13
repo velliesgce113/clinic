@@ -189,6 +189,7 @@ export async function getDoctorDashboardStatistics() {
       // todayAppointments,
       todayAppointmentCount,
       totalEncounterPendingCount,
+      ongoingEncounterPendingCount,
     ] = await Promise.all([
       db.patient.count(),
       db.user.count({ where: { role: 'NURSE' } }),
@@ -324,6 +325,12 @@ export async function getDoctorDashboardStatistics() {
           created_at: { gte: start, lte: end },
         },
       }),
+      db.appointment.count({
+        where: {
+          status: { in: ['SCHEDULED', 'BILLING'] },
+          created_at: { gte: start, lte: end },
+        },
+      }),
     ]);
 
     const { appointmentCounts, monthlyData } = await processAppointments(
@@ -347,6 +354,7 @@ export async function getDoctorDashboardStatistics() {
       // todayAppointments,
       todayAppointmentCount,
       totalEncounterPendingCount,
+      ongoingEncounterPendingCount,
     };
   } catch (error) {
     console.log(error);
