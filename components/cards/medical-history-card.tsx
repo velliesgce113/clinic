@@ -87,7 +87,7 @@ export const MedicalHistoryCard = ({ index, el }: MedicalPros) => {
             <p className="text-lg font-medium">{el?.notes}</p>
           </div>
 
-          <div>
+          {/* <div>
             <p className="text-sm text-gray-500">
               Prescriptions
               <span
@@ -110,7 +110,7 @@ export const MedicalHistoryCard = ({ index, el }: MedicalPros) => {
             <span className={cn("text-xs text-gray-600 italic")}>
               {getStatusVariantNote(el?.prescriptions[0]?.status.toLowerCase())}
             </span>
-          </div>
+          </div> */}
 
           <div className="flex items-center justify-between">
             <div>

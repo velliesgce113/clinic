@@ -71,7 +71,6 @@ export const GenerateFinalBills = ({
     }
   };
 
-  console.log('ERRORS', form.formState.errors);
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>

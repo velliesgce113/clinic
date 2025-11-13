@@ -80,6 +80,7 @@ export const BillsContainer = async ({ id }: BillProps) => {
       })
     : null;
 
+console.log({ data });
   // if (!data) return null;
 
   const renderRow = (item: PatientBills) => (
