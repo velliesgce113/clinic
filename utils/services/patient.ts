@@ -4,7 +4,13 @@ import { startOfYear, endOfMonth, getMonth, format } from 'date-fns';
 import { daysOfWeek } from '..';
 import path from 'path';
 
-type AppointmentStatus = 'PENDING' | 'SCHEDULED' | 'COMPLETED' | 'CANCELLED';
+type AppointmentStatus =
+  | 'PENDING'
+  | 'SCHEDULED'
+  | 'COMPLETED'
+  | 'CANCELLED'
+  | 'ARRIVED'
+  | 'BILLING';
 
 interface Appointment {
   status: AppointmentStatus;
@@ -12,7 +18,14 @@ interface Appointment {
 }
 
 function isValidStatus(status: string): status is AppointmentStatus {
-  return ['PENDING', 'SCHEDULED', 'COMPLETED', 'CANCELLED'].includes(status);
+  return [
+    'PENDING',
+    'SCHEDULED',
+    'COMPLETED',
+    'CANCELLED',
+    'ARRIVED',
+    'BILLING',
+  ].includes(status);
 }
 
 const initializeMonthlyData = () => {
@@ -65,6 +78,8 @@ export const processAppointments = async (appointments: Appointment[]) => {
       SCHEDULED: 0,
       COMPLETED: 0,
       CANCELLED: 0,
+      ARRIVED: 0,
+      BILLING:0
     },
   );
 
@@ -77,7 +92,7 @@ export async function getPatientFullDataById(id: string) {
       where: {
         OR: [
           {
-            id:Number(id),
+            id: Number(id),
           },
           { email: id },
         ],

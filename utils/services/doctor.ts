@@ -186,11 +186,16 @@ export async function getDoctorDashboardStatistics() {
       doctors,
       encounterCount,
       upcomingToken,
+      // todayAppointments,
+      todayAppointmentCount,
     ] = await Promise.all([
       db.patient.count(),
       db.user.count({ where: { role: 'NURSE' } }),
       db.appointment.findMany({
-        where: { doctor_id: userId!, appointment_date: { lte: new Date() } },
+        where: {
+          // doctor_id: userId!,
+          appointment_date: { gte: start, lte: end },
+        },
         include: {
           patient: {
             select: {
@@ -201,14 +206,14 @@ export async function getDoctorDashboardStatistics() {
               gender: true,
             },
           },
-          doctor: {
-            select: {
-              id: true,
-              name: true,
-              details: true,
-              img: true,
-            },
-          },
+          // doctor: {
+          //   select: {
+          //     id: true,
+          //     name: true,
+          //     details: true,
+          //     img: true,
+          //   },
+          // },
         },
         orderBy: { appointment_date: 'desc' },
       }),
@@ -280,6 +285,38 @@ export async function getDoctorDashboardStatistics() {
           },
         },
       }),
+      // db.appointment.findMany({
+      //   where: {
+      //     doctor_id: userId!,
+      //     appointment_date: { gte: start, lte: end },
+      //   },
+      //   include: {
+      //     patient: {
+      //       select: {
+      //         id: true,
+      //         first_name: true,
+      //         last_name: true,
+      //         img: true,
+      //         gender: true,
+      //       },
+      //     },
+      //     doctor: {
+      //       select: {
+      //         id: true,
+      //         name: true,
+      //         details: true,
+      //         img: true,
+      //       },
+      //     },
+      //   },
+      //   orderBy: { appointment_date: 'desc' },
+      // }),
+      db.appointment.count({
+        where: {
+          // doctor_id: userId!,
+          appointment_date: { gte: start, lte: end },
+        },
+      }),
     ]);
 
     const { appointmentCounts, monthlyData } = await processAppointments(
@@ -290,6 +327,7 @@ export async function getDoctorDashboardStatistics() {
     // const availableDoctors = doctors.slice(0, 5);
 
     return {
+      appointments,
       totalPatient,
       appointmentCounts,
       last5Records,
@@ -299,6 +337,8 @@ export async function getDoctorDashboardStatistics() {
       monthlyData,
       encounterCount,
       upcomingToken,
+      // todayAppointments,
+      todayAppointmentCount,
     };
   } catch (error) {
     console.log(error);

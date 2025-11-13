@@ -20,13 +20,13 @@ export const StatSummary = ({ data, total }: { data: any; total: number }) => {
       fill: 'white',
     },
     {
-      name: 'Appointments',
-      count: data?.PENDING + data?.SCHEDULED || 0,
+      name: 'Pending',
+      count: data?.pending || 0,
       fill: theme !== 'light' ? '#2a9d90' : '#000000',
     },
     {
       name: 'Completed',
-      count: data?.COMPLETED ?? 0,
+      count: data?.complected ?? 0,
       fill: '#2563eb',
     },
   ];

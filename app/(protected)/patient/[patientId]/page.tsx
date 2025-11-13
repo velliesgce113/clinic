@@ -155,7 +155,7 @@ const PatientDetail = async (props: ParamsProps) => {
           </div>
         </Card>
 
-        <PatientRatingContainer id={Number(id)} />
+        {/* <PatientRatingContainer id={Number(id)} /> */}
       </div>
     </Card>
   );
