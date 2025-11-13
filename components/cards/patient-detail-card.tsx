@@ -31,7 +31,7 @@ export function PatientDetailCard({ data }: { data: PatientData }) {
           </p>
           <p className="text-xs text-gray-500">Patient ID: {data?.id}</p>
         </div>
-        <div className="flex gap-2 mt-4">
+        {/* <div className="flex gap-2 mt-4">
           <Link href={`tel:${data?.phone}`}>
             <Button
               size="sm"
@@ -52,9 +52,9 @@ export function PatientDetailCard({ data }: { data: PatientData }) {
               Email
             </Button>
           </Link>
-        </div>
+        </div> */}
       </CardHeader>
-      <CardContent className="mt-4 space-y-4 p-4 md:p-6">
+      <CardContent className="mt-4 space-y-4 p-4 md:p-2">
         <div className="flex items-start gap-3">
           <Calendar size={22} className="hidden md:flex text-gray-500" />
           <div>
