@@ -109,6 +109,15 @@ const DoctorDashboard = async () => {
       link: '#',
     },
     {
+      title: 'Complected Appointments',
+      value: totalCompletedOrBilling,
+      icon: BriefcaseMedical,
+      className: 'bg-emerald-600/15',
+      iconClassName: 'bg-emerald-600/25 text-emerald-600',
+      note: 'Complected Appointments',
+      link: '#',
+    },
+    {
       title: 'Pending Encounters',
       value: totalEncounterPendingCount,
       icon: BriefcaseMedical,
@@ -125,15 +134,6 @@ const DoctorDashboard = async () => {
       iconClassName: 'bg-orange-600/25 text-orange-600',
       note: 'Pending Encounter',
       link: '/record/encounters',
-    },
-    {
-      title: 'Complected Appointments',
-      value: totalCompletedOrBilling,
-      icon: BriefcaseMedical,
-      className: 'bg-emerald-600/15',
-      iconClassName: 'bg-emerald-600/25 text-emerald-600',
-      note: 'Complected Appointments',
-      link: '#',
     },
   ];
 
