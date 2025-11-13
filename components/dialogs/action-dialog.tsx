@@ -305,14 +305,6 @@ const ActionDialog = ({
           toast.error(res.message);
         }
 
-        // if (res.success === true) {
-        //   toast.success('Record deleted successfully');
-        //   router.refresh();
-        // } else {
-        //   toast.error(
-        //     res?.message || 'Failed to delete record. Try again later.',
-        //   );
-        // }
       } catch (error: any) {
         console.log(error);
         toast.error(error?.message || 'Something went wrong. Try again');

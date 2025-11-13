@@ -9,7 +9,6 @@ export const BloodChartContainer = async ({ id }: { id: number }) => {
   const { data, average, heartRateData, averageHeartRate } =
     await getVitalSignsData(id);
 
-console.log({ data, average, heartRateData, averageHeartRate });
   return (
     <>
       {/* Blood Pressure chart */}

@@ -95,7 +95,6 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
       form.reset();
       router.push('/');
     } else {
-      console.log(res);
       toast.error('Failed to register, Try again.');
     }
   };

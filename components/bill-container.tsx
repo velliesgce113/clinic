@@ -80,9 +80,6 @@ export const BillsContainer = async ({ id }: BillProps) => {
       })
     : null;
 
-console.log({ data });
-  // if (!data) return null;
-
   const renderRow = (item: PatientBills) => (
     <tr key={item.id} className="table-style">
       <td className="hidden md:table-cell py-2 xl:py-6"># {item?.id}</td>
@@ -99,16 +96,9 @@ console.log({ data });
       </td>
       <td>{formatNumberToCurrency(item?.total_cost)}</td>
 
-      {/* <td className="hidden xl:table-cell">
-        <ActionDialog
-          type="delete"
-          id={item?.id.toString()}
-          deleteType="bill"
-        />
-      </td> */}
     </tr>
   );
-  
+
   return (
     <>
       <div className="bg-background rounded-xl p-2 2xl:p-4">
@@ -133,12 +123,6 @@ console.log({ data });
                 appId={id}
                 servicesData={servicesData as any}
               />
-              {/* {data?.id}
-              <GenerateFinalBills
-                id={data?.id}
-                total_bill={totalBill}
-                appointment_id={id}
-              /> */}
               {data?.id ? (
                 <GenerateFinalBills
                   id={data.id}
@@ -157,44 +141,6 @@ console.log({ data });
         <Table columns={columns} renderRow={renderRow} data={billData!} />
 
         <SelectSeparator className="mt-16" />
-        {/* <div className="flex flex-wrap lg:flex-nowrap items-center justify-between md:text-center py-2 space-y-6">
-          <div className="w-[120px]">
-            <span className="text-gray-500">Total Bill</span>
-            <p className="text-xl font-semibold">
-              {formatNumberToCurrency(data?.total_amount || totalBill)}
-            </p>
-          </div>
-          <div className="w-[120px]">
-            <span className="text-gray-500">Discount</span>
-            <p className="text-xl font-semibold text-yellow-600">
-              {(data?.discount || 0.0).toFixed(2)}{' '}
-              <span className="text-sm text-gray-600">
-                {' '}
-                ({discount?.discountPercentage || '0.0'}%)
-              </span>
-            </p>
-          </div>
-          <div className="w-[120px]">
-            <span className="text-gray-500">Payable</span>
-            <p className="text-xl font-semibold ">
-              {formatNumberToCurrency(discount?.finalAmount || 0.0)}
-            </p>
-          </div>
-          <div className="w-[120px]">
-            <span className="text-gray-500">Paid</span>
-            <p className="text-xl font-semibold text-emerald-600">
-              {formatNumberToCurrency(data?.amount_paid || 0.0)}
-            </p>
-          </div>
-          <div className="w-[120px]">
-            <span className="text-gray-500">Unpaid</span>
-            <p className="text-xl font-semibold text-red-600">
-              {formatNumberToCurrency(
-                discount?.finalAmount! - data?.amount_paid! || 0.0,
-              )}
-            </p>
-          </div>
-        </div> */}
         <div className="flex flex-wrap lg:flex-nowrap items-start justify-between gap-6 py-2 text-center">
           {[
             {

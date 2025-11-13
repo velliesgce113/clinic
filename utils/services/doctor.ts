@@ -180,19 +180,14 @@ export async function getDoctorDashboardStatistics() {
     const end = endOfDay(new Date());
 
     const [
-      totalPatient,
-      totalNurses,
       appointments,
-      doctors,
+      // doctors,
       encounterCount,
       upcomingToken,
-      // todayAppointments,
       todayAppointmentCount,
       totalEncounterPendingCount,
       ongoingEncounterPendingCount,
     ] = await Promise.all([
-      db.patient.count(),
-      db.user.count({ where: { role: 'NURSE' } }),
       db.appointment.findMany({
         where: {
           // doctor_id: userId!,
@@ -219,19 +214,19 @@ export async function getDoctorDashboardStatistics() {
         },
         orderBy: { appointment_date: 'desc' },
       }),
-      db.user.findMany({
-        where: {
-          WorkingDays: { some: { day: todayDay } },
-        },
-        select: {
-          id: true,
-          name: true,
-          details: true,
-          img: true,
-          WorkingDays: true,
-        },
-        take: 5,
-      }),
+      // db.user.findMany({
+      //   where: {
+      //     WorkingDays: { some: { day: todayDay } },
+      //   },
+      //   select: {
+      //     id: true,
+      //     name: true,
+      //     details: true,
+      //     img: true,
+      //     WorkingDays: true,
+      //   },
+      //   take: 5,
+      // }),
       (async () => {
         const whereCondition: any = {
           created_at: { gte: start, lte: end },
@@ -287,35 +282,8 @@ export async function getDoctorDashboardStatistics() {
           },
         },
       }),
-      // db.appointment.findMany({
-      //   where: {
-      //     doctor_id: userId!,
-      //     appointment_date: { gte: start, lte: end },
-      //   },
-      //   include: {
-      //     patient: {
-      //       select: {
-      //         id: true,
-      //         first_name: true,
-      //         last_name: true,
-      //         img: true,
-      //         gender: true,
-      //       },
-      //     },
-      //     doctor: {
-      //       select: {
-      //         id: true,
-      //         name: true,
-      //         details: true,
-      //         img: true,
-      //       },
-      //     },
-      //   },
-      //   orderBy: { appointment_date: 'desc' },
-      // }),
       db.appointment.count({
         where: {
-          // doctor_id: userId!,
           appointment_date: { gte: start, lte: end },
         },
       }),
@@ -338,20 +306,16 @@ export async function getDoctorDashboardStatistics() {
     );
 
     const last5Records = appointments?.slice(0, 5);
-    // const availableDoctors = doctors.slice(0, 5);
 
     return {
-      appointments,
-      totalPatient,
+      // appointments,
       appointmentCounts,
       last5Records,
-      totalAppointments: appointments?.length,
-      availableDoctors: doctors,
-      totalNurses,
-      monthlyData,
+      // totalAppointments: appointments?.length,
+      // availableDoctors: doctors,
+      // monthlyData,
       encounterCount,
       upcomingToken,
-      // todayAppointments,
       todayAppointmentCount,
       totalEncounterPendingCount,
       ongoingEncounterPendingCount,

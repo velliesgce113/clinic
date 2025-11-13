@@ -45,8 +45,6 @@ export async function staffCreatedEmail(htmlData: any) {
       subject: 'Welcome to Clinic HMS',
       html: htmlToSend,
     });
-
-    console.log('✅ Staff Created Email Sent to:', htmlData.email);
   } catch (error) {
     console.error('❌ Error sending staff created email:', error);
   }

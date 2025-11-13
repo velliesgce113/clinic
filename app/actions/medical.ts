@@ -135,14 +135,12 @@ export async function generateBill(data: any, appointment_id: any) {
 
     const isValidData = PaymentSchema.safeParse(data);
 
-console.log({ appointment_id });
     const validatedData = isValidData.data;
     const appointment = await db.appointment.findUnique({
       where: { id: Number(appointment_id) },
       select: { id: true, status: true },
     });
 
-console.log({ appointment });
     if (!appointment) {
       // throw new Error('Appointment not found');
        return {
@@ -453,67 +451,6 @@ export async function createPrescription(data: {
     return { success: false, message: error.message };
   }
 }
-
-// export const updatePrescription = async (id: number, data: any) => {
-//   try {
-//     // Delete existing prescribed drugs for this prescription
-//     await db.prescribedDrug.deleteMany({
-//       where: { prescriptionId: id },
-//     });
-
-//     // Then update the prescription
-//     const pres = await db.prescription.update({
-//       where: { id },
-//       data: {
-//         doctorId: Number(data.doctorId),
-//         patientId: Number(data.patientId),
-//         drugs: {
-//           create: data.drugs.map((d: any) => ({
-//             drugId: d.drugId,
-//             quantity: d.quantity,
-//             instructions: d.instructions,
-//             frequency: d.frequency,
-//             duration: d.duration,
-//           })),
-//         },
-//       },
-//       include: {
-//         drugs: { include: { drug: true } },
-//       },
-//     });
-
-//     console.log({ data });
-//     console.log({ pres });
-
-//     console.log(data.drugs);
-//     let a = {
-//       appointment_id: pres.appointment_id,
-//       patient_id: pres.patientId,
-//       validatedData: {
-//         service_name: 'Drug',
-//         service_date: new Date(),
-//         quantity: data.drugs[0].quantity,
-//         unit_cost:
-//           Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
-//         total_cost:
-//           Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
-//       },
-//     };
-//     await handlePrescriptionBilling(pres.appointment_id, pres.patientId, {
-//       service_name: 'Drug',
-//       service_date: new Date(),
-//       quantity: data.drugs[0].quantity,
-//       unit_cost:
-//         Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
-//       total_cost:
-//         Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
-//     });
-//     return { pres };
-//   } catch (error) {
-//     console.error('Error updating prescription:', error);
-//     return { error: true, message: 'Failed to update prescription' };
-//   }
-// };
 
 export async function deletePrescription(prescriptionId: number) {
   try {

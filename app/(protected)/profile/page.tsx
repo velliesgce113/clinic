@@ -72,7 +72,6 @@ export default function ProfilePage() {
   // ✅ Update profile
   const handleProfileSubmit = async (values: z.infer<typeof ProfileSchema>) => {
     try {
-      console.log(11);
       const res = await updateProfile(values);
       if (res.status === 200) toast.success(res.message);
       else toast.error(res.message);

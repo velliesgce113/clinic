@@ -44,23 +44,18 @@ const DoctorDashboard = async () => {
   }
 
   const {
-    appointments,
-    totalPatient,
     appointmentCounts,
     last5Records,
-    totalAppointments,
-    availableDoctors,
-    monthlyData,
-    totalNurses,
+    // totalAppointments,
+    // availableDoctors,
+    // monthlyData,
     encounterCount,
     upcomingToken,
-    // todayAppointments,
     todayAppointmentCount,
     totalEncounterPendingCount,
     ongoingEncounterPendingCount,
   } = data;
 
-// console.log({ encounterCount });
   const waitingCount =
     encounterCount?.breakdown?.find((item) => item.status === 'WAITING')
       ?.count || 0;
@@ -68,29 +63,9 @@ const DoctorDashboard = async () => {
   const totalCompletedOrBilling =
     (Number(appointmentCounts?.COMPLETED) || 0)
 
-  // let appointmentdata = {
-  //   pending: appointmentCounts?.ARRIVED,
-  //   complected: totalCompletedOrBilling,
-  // };
+
   const cardData = [
-    // {
-    //   title: 'Patients',
-    //   value: totalPatient,
-    //   icon: Users,
-    //   className: 'bg-blue-600/15',
-    //   iconClassName: 'bg-blue-600/25 text-blue-600',
-    //   note: 'Total patients',
-    //   link: '/record/patients',
-    // },
-    // {
-    //   title: 'Nurses',
-    //   value: totalNurses,
-    //   icon: User,
-    //   className: 'bg-rose-600/15',
-    //   iconClassName: 'bg-rose-600/25 text-rose-600',
-    //   note: 'Total nurses',
-    //   link: '',
-    // },
+   
     {
       title: 'Appointments',
       value: todayAppointmentCount,
@@ -147,19 +122,6 @@ const DoctorDashboard = async () => {
     },
   ];
 
-  // console.log({
-  //   appointments,
-  //   // totalPatient,
-  //   appointmentCounts,
-  //   // last5Records,
-  //   totalAppointments,
-  //   availableDoctors,
-  //   // monthlyData,
-  //   // totalNurses,
-  //   encounterCount,
-  //   upcomingToken,
-  //   todayAppointmentCount,
-  // });
   return (
     <div className="rounded-xl py-6 px-3 flex flex-col xl:flex-row gap-6">
       {/* LEFT */}
@@ -169,11 +131,6 @@ const DoctorDashboard = async () => {
             <h1 className="text-lg xl:text-2xl font-semibold">
               Welcome, Dr. {user?.name}
             </h1>
-            {/* <div className="space-x-2">
-              <Button size="sm" variant="outline" asChild>
-                <Link href={`/record/doctors/${user?.id}`}>View Profile</Link>
-              </Button>
-            </div> */}
           </div>
           <div className="w-full flex flex-wrap gap-5">
             {cardData?.map((i, id) => (
@@ -263,24 +220,10 @@ const DoctorDashboard = async () => {
           </div>
         </div>
 
-        {/* <div className="h-[500px]">
-          <AppointmentChart data={monthlyData!} />
-        </div> */}
         <div className="bg-background rounded-xl p-0 mt-8">
           <RecentAppointments data={last5Records as any} />
         </div>
       </div>
-
-      {/* RIGHT */}
-      {/* <div className="w-full xl:w-[30%]">
-        <div className="w-full h-[450px] mb-8">
-          <StatSummary data={appointmentdata} total={todayAppointmentCount!} />
-        </div>
-
-        <StaffChartContainer />
-
-        <AvailableDoctors data={availableDoctors as any} />
-      </div> */}
     </div>
   );
 };

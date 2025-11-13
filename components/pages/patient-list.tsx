@@ -212,7 +212,6 @@ export default function PatientListClient({
               data={selectedPatient}
               onSuccess={() => {
                 closePatientModal();
-                console.log('✅ Form submitted successfully');
               }}
             />
           </div>

@@ -187,7 +187,6 @@ export async function createNewAppointment(data: any) {
       },
     });
 
-    console.log({ existingAppointment });
     if (
       existingAppointment &&
       !['COMPLETED', 'CANCELLED'].includes(existingAppointment.status)

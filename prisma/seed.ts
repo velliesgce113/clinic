@@ -15,13 +15,8 @@ async function main() {
       status: 'ACTIVE',
     },
   });
-
-  console.log('✅ Seeded admin user');
 }
 
 main().finally(async () => {
   await prisma.$disconnect();
 });
-
-
-    // "reset": "prisma migrate reset && prisma db push && prisma db seed"

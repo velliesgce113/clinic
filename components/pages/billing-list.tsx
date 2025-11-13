@@ -111,8 +111,6 @@ export default function BillingListClient({
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
 
   const openPaymentModal = (modalType: 'create' | 'update', patient?: any) => {
-
-    console.log({ patient });
     setType(modalType);
     setSelectedPatient(patient || null);
     setOpen(true);

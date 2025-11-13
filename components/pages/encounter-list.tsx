@@ -275,7 +275,6 @@ export default function EncounterListClient({
               doctors={doctors}
               onSuccess={() => {
                 closeAppointmentModal();
-                console.log('✅ Form submitted successfully');
               }}
             />
           </div>

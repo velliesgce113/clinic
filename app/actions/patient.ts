@@ -51,15 +51,6 @@ export async function createNewPatient(data: any) {
       },
     });
 
-    // console.log({ patient });
-    // await db.notification.create({
-    //   data: {
-    //     title: 'Welcome on board',
-    //     message: `You are welcome to the Healthcare Management System Dr ${validatedData.first_name}  ${validatedData.last_name}.`,
-    //     user_id: Number(patient.id),
-    //   },
-    // });
-
     return { success: true, error: false, msg: 'Registered successfully' };
   } catch (error: any) {
     console.error(error);
@@ -70,7 +61,6 @@ export async function updatePatient(data: any, pid: string) {
   try {
     await isAuthenticatedUser();
 
-    console.log({ pid });
     const validateData = PatientFormSchema.safeParse(data);
 
     if (!validateData.success) {
@@ -82,13 +72,7 @@ export async function updatePatient(data: any, pid: string) {
     }
 
     const validatedData = validateData.data;
-    // const client = await clerkClient();
-
-    // await client.users.updateUser(pid, {
-    //   firstName: validatedData.first_name,
-    //   lastName: validatedData.last_name,
-    // });
-
+   
     await db.patient.update({
       data: {
         first_name: validatedData.first_name,
@@ -123,13 +107,3 @@ export async function updatePatient(data: any, pid: string) {
     return { success: false, error: true, msg: error?.message };
   }
 }
-
-// export async function updatedPatientMetadata(patientId: string) {
-//   const client = await clerkClient();
-
-//   await client.users.updateUser(Number(patientId), {
-//     publicMetadata: { role: "patient" },
-//   });
-
-//   return { success: true, message: "Updated patient metadata" };
-// }
