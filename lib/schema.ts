@@ -19,7 +19,6 @@ export const PatientFormSchema = z.object({
     .max(30, '`Last name must be at most 30 characters'),
   date_of_birth: z.string().min(1, 'Date of birth is required'),
   gender: z.enum(['MALE', 'FEMALE'], { message: 'Gender is required!' }),
-  // phone: z.string().min(10, 'Enter phone number'), //.max(10, "Enter phone number"),
   phone: z
     .string()
     .regex(
@@ -39,14 +38,12 @@ export const PatientFormSchema = z.object({
     .string()
     .min(2, 'Emergency contact name is required.')
     .max(50, 'Emergency contact must be at most 50 characters'),
-  // emergency_contact_number: z.string().min(10, 'Enter phone number'),
   emergency_contact_number: z
     .string()
     .regex(
       /^(\+91\d{10}|\+60\d{9,10})$/,
       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
     ),
-  // .max(10, "Enter phone number"),
   relation: z.enum(['mother', 'father', 'husband', 'wife', 'other'], {
     message: 'Relations with contact person required',
   }),
