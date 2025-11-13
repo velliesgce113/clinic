@@ -122,7 +122,7 @@ export async function addNewVitalSigns(data: any) {
       medicalRecords = await db.medicalRecords.create({
         data: {
           patient_id: Number(validatedData?.patient_id!),
-          doctor_id: data?.doctor_id!,  
+          doctor_id: data?.doctor_id!,
           appointment_id: Number(data?.appointment_id),
         },
       });
@@ -361,5 +361,60 @@ export async function getAppointmentById(id: number) {
   } catch (error) {
     console.log(error);
     return { success: false, message: 'Internal Server Error', status: 500 };
+  }
+}
+
+export async function getConsultationStatus(doctorId: string) {
+  try {
+    let record = await db.autoConsultation.findUnique({
+      where: { doctor_id: Number(doctorId) },
+      select: { is_active: true },
+    });
+
+    // 👇 if no record found, create one automatically
+    if (!record) {
+      record = await db.autoConsultation.create({
+        data: {
+          doctor_id: Number(doctorId),
+          is_active: false, // default
+        },
+        select: { is_active: true },
+      });
+    }
+
+    return { success: true, is_active: record.is_active };
+  } catch (error) {
+    console.error('❌ Error in getConsultationStatus:', error);
+    return {
+      success: false,
+      is_active: false,
+      message: (error as Error).message,
+    };
+  }
+}
+
+export async function stopDoctorConsultation(doctorId: string) {
+  try {
+    const updated = await db.autoConsultation.update({
+      where: { doctor_id: Number(doctorId) },
+      data: { is_active: false },
+    });
+
+    return {
+      success: true,
+      message: 'Consultation stopped successfully.',
+      data: updated,
+    };
+  } catch (error: any) {
+    // Handle not found case gracefully
+    if (error.code === 'P2025') {
+      return {
+        success: false,
+        message: 'No consultation found for this doctor.',
+      };
+    }
+
+    console.error('❌ Error in stopConsultation:', error);
+    return { success: false, message: error.message };
   }
 }

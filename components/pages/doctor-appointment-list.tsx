@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
@@ -8,15 +8,19 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Plus, X, Users, UserPlus } from 'lucide-react';
+import { Plus, X, Users, UserPlus, CircleStop, Play } from 'lucide-react';
 import { Table } from '@/components/tables/table';
 import { format } from 'date-fns';
 import { ProfileImage } from '@/components/profile-image';
-import ViewAppointment  from '@/components/view-appointment';
+import ViewAppointment from '@/components/view-appointment';
 import { AppointmentStatusIndicator } from '@/components/appointment-status-indicator';
 import { User } from 'lucide-react';
 import Link from 'next/link';
-import { startDoctorConsultation } from '@/app/actions/appointment';
+import {
+  getConsultationStatus,
+  startDoctorConsultation,
+  stopDoctorConsultation,
+} from '@/app/actions/appointment';
 import { toast } from 'sonner';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 
@@ -72,6 +76,12 @@ export default function AppointmentListClient({
   const [openAppointment, setOpenAppointment] = useState(false);
   const [type, setType] = useState<'view'>('view');
   const [selectedPatient, setSelectedPatient] = useState<any>(null);
+  const [isActive, setIsActive] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    fetchConsultationStatus();
+  }, []);
 
   const viewAppointmentModal = (modalType: 'view', appointment?: any) => {
     setType(modalType);
@@ -84,19 +94,59 @@ export default function AppointmentListClient({
     setSelectedPatient(null);
   };
 
-  const startConsultation = async () => {
-    try {
-      const res = await startDoctorConsultation(userId);
+  const fetchConsultationStatus = async () => {
+    setLoading(true);
+    const res = await getConsultationStatus(userId);
 
-      if (res?.success) {
-        toast.success(res.message || 'Consultation started successfully');
-        router.refresh();
-      } else {
-        toast.error(res?.message || 'Failed to start consultation');
-      }
-    } catch (error) {
-      toast.error('Something went wrong while starting consultation');
-      console.error('❌ Unexpected Error:', error);
+    console.log({ res });
+    if (res.success) {
+      setIsActive(res.is_active);
+      setLoading(false);
+    } else {
+      setLoading(false);
+      toast.error(res.message || 'Error checking consultation');
+    }
+  };
+
+  // const startStopConsultation = async () => {
+  //   try {
+  //     const res = await startDoctorConsultation(userId);
+
+  //     if (res?.success) {
+  //       toast.success(res.message || 'Consultation started successfully');
+  //       router.refresh();
+  //     } else {
+  //       toast.error(res?.message || 'Failed to start consultation');
+  //     }
+  //   } catch (error) {
+  //     toast.error('Something went wrong while starting consultation');
+  //     console.error('❌ Unexpected Error:', error);
+  //   }
+  // };
+
+  const startStopConsultation = async () => {
+    const res = isActive
+      ? await stopDoctorConsultation(userId)
+      : await startDoctorConsultation(userId);
+
+    // 3️⃣ Show result
+    if (res?.success) {
+      toast.success(
+        res.message ||
+          (isActive
+            ? 'Consultation stopped successfully'
+            : 'Consultation started successfully'),
+      );
+      fetchConsultationStatus();
+      router.refresh();
+    } else {
+      fetchConsultationStatus();
+      toast.error(
+        res?.message ||
+          (isActive
+            ? 'Failed to stop consultation'
+            : 'Failed to start consultation'),
+      );
     }
   };
 
@@ -179,14 +229,40 @@ export default function AppointmentListClient({
         </div>
         <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
           {userRole === 'doctor' && (
-            <Button
-            className='bg-blue-600'
-              onClick={() => {
-                startConsultation();
-              }}
-            >
-              <Plus size={16} className="mr-1" /> Start Consultation
-            </Button>
+            <>
+              {/* <Button
+                className="bg-blue-600"
+                onClick={() => {
+                  startConsultation();
+                }}
+              >
+                <Plus size={16} className="mr-1" /> Start Consultation
+              </Button> */}
+              <Button
+                disabled={loading}
+                onClick={() => {
+                  console.log('Toggle');
+                  startStopConsultation();
+                }}
+                className={
+                  isActive
+                    ? 'bg-red-600 hover:bg-red-700'
+                    : 'bg-blue-600 hover:bg-blue-700'
+                }
+              >
+                {loading ? (
+                  'Processing...'
+                ) : isActive ? (
+                  <>
+                    <CircleStop size={16} className="mr-1" /> Stop Consultation
+                  </>
+                ) : (
+                  <>
+                    <Play size={16} className="mr-1" /> Start Consultation
+                  </>
+                )}
+              </Button>
+            </>
           )}
         </div>
       </div>

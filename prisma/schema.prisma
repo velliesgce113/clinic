@@ -139,11 +139,12 @@ model User {
   doctorAppointments Appointment[]  @relation("DoctorAppointments") // <-- Added this
   primaryPatients    Patient[]      @relation("PrimaryPhysician") // ✅ renamed properly
 
-  WorkingDays  WorkingDays[]
-  QueueToken   QueueToken[]
-  Diagnosis    Diagnosis[]
-  Rating       Rating[]
-  Prescription Prescription[]
+  WorkingDays      WorkingDays[]
+  QueueToken       QueueToken[]
+  Diagnosis        Diagnosis[]
+  Rating           Rating[]
+  Prescription     Prescription[]
+  AutoConsultation AutoConsultation?
 }
 
 model Patient {
@@ -554,4 +555,15 @@ model PurchasedDrug {
 
   @@index([invoiceId])
   @@index([drugId])
+}
+
+model AutoConsultation {
+  id            Int       @id @default(autoincrement())
+  doctor_id     Int       @unique
+  is_active     Boolean   @default(false)
+  current_token Int?
+  started_at    DateTime?
+  stopped_at    DateTime?
+
+  doctor User @relation(fields: [doctor_id], references: [id])
 }
