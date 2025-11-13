@@ -162,7 +162,7 @@ export function calculateAge(dob: Date): string {
     months = 11;
   }
 
-  if (years === 0) {
+  if (years === 0) { 
     return `${months} months old`;
   }
 
