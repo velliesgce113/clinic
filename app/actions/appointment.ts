@@ -24,8 +24,15 @@ export async function appointmentAction(
 
     const data = await db.appointment.findUnique({
       where: { id: Number(id) },
-      include: {
-        doctor: { select: { name: true } },
+      select: {
+        id: true,
+        doctor_id: true,
+        status: true,
+        doctor: {
+          select: {
+            name: true,
+          },
+        },
       },
     });
 
@@ -102,6 +109,7 @@ export async function appointmentAction(
       success: true,
       error: false,
       msg: `Appointment ${status.toLowerCase()} successfully`,
+      data,
     };
   } catch (error) {
     console.log(error);
@@ -230,6 +238,19 @@ export async function startDoctorConsultation(doctorId: number) {
     const todayEnd = endOfDay(new Date());
 
     return await db.$transaction(async (tx) => {
+      // ⚠️ 0) CHECK AUTO-CONSULTATION STATUS
+      // const auto = await tx.autoConsultation.findUnique({
+      //   where: { doctor_id: doctorId },
+      //   select: { is_active: true },
+      // });
+
+      // if (!auto || !auto.is_active) {
+      //   return {
+      //     success: false,
+      //     message: 'Auto Consultation is not active for this doctor.',
+      //   };
+      // }
+
       // 🧠  Check if doctor already has an ongoing or scheduled consultation
       const existingActive = await tx.appointment.findFirst({
         where: {
@@ -393,7 +414,33 @@ export async function getConsultationStatus(doctorId: string) {
   }
 }
 
-export async function stopDoctorConsultation(doctorId: string) {
+export async function startConsultation(doctorId: string) {
+  try {
+    const updated = await db.autoConsultation.update({
+      where: { doctor_id: Number(doctorId) },
+      data: { is_active: true },
+    });
+
+    return {
+      success: true,
+      message: 'Consultation start successfully.',
+      data: updated,
+    };
+  } catch (error: any) {
+    // Handle not found case gracefully
+    if (error.code === 'P2025') {
+      return {
+        success: false,
+        message: 'No consultation found for this doctor.',
+      };
+    }
+
+    console.error('❌ Error in stopConsultation:', error);
+    return { success: false, message: error.message };
+  }
+}
+
+export async function stopConsultation(doctorId: string) {
   try {
     const updated = await db.autoConsultation.update({
       where: { doctor_id: Number(doctorId) },
@@ -416,5 +463,74 @@ export async function stopDoctorConsultation(doctorId: string) {
 
     console.error('❌ Error in stopConsultation:', error);
     return { success: false, message: error.message };
+  }
+}
+
+export async function getAvailableDoctorForConsultation() {
+  try {
+    const start = startOfDay(new Date());
+    const end = endOfDay(new Date());
+
+    // 1️⃣ Get all active auto-consultation doctors
+    const activeDoctors = await db.autoConsultation.findMany({
+      where: { is_active: true },
+      select: {
+        doctor_id: true,
+        doctor: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+
+    if (activeDoctors.length === 0) {
+      return {
+        success: false,
+        message: 'No active doctors found for consultation today.',
+      };
+    }
+
+    // 2️⃣ Calculate today's completed appointment count
+    const doctorsWithStats = await Promise.all(
+      activeDoctors.map(async (doc) => {
+        const completedCount = await db.appointment.count({
+          where: {
+            doctor_id: doc.doctor_id,
+            status: 'COMPLETED',
+            appointment_date: {
+              gte: start,
+              lte: end,
+            },
+          },
+        });
+
+        return {
+          doctor_id: doc?.doctor_id,
+          name: doc?.doctor?.name,
+          completedAppointmentsToday: completedCount,
+        };
+      }),
+    );
+
+    // 3️⃣ Find doctor with the lowest completed count
+    const leastBusyDoctor = doctorsWithStats.reduce((min, doc) =>
+      doc.completedAppointmentsToday < min.completedAppointmentsToday
+        ? doc
+        : min,
+    );
+
+    return {
+      success: true,
+      message: 'Least busy doctor found successfully.',
+      data: leastBusyDoctor,
+    };
+  } catch (error: any) {
+    console.error('❌ Error in getAvailableDoctorForConsultation:', error);
+    return {
+      success: false,
+      message: error.message || 'Something went wrong.',
+    };
   }
 }

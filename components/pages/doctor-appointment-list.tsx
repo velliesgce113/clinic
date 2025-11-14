@@ -19,7 +19,8 @@ import Link from 'next/link';
 import {
   getConsultationStatus,
   startDoctorConsultation,
-  stopDoctorConsultation,
+  startConsultation,
+  stopConsultation,
 } from '@/app/actions/appointment';
 import { toast } from 'sonner';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -98,7 +99,7 @@ export default function AppointmentListClient({
     setLoading(true);
     const res = await getConsultationStatus(userId);
 
-    console.log({ res });
+    // console.log({ res });
     if (res.success) {
       setIsActive(res.is_active);
       setLoading(false);
@@ -125,10 +126,33 @@ export default function AppointmentListClient({
   // };
 
   const startStopConsultation = async () => {
+    setLoading(true);
     const res = isActive
-      ? await stopDoctorConsultation(userId)
-      : await startDoctorConsultation(userId);
+      ? await stopConsultation(userId)
+      : await startConsultation(userId);
 
+    if (res.success) {
+      let isActive: boolean = res?.data?.is_active ? true : false;
+      setIsActive(isActive);
+      setLoading(false);
+      if (isActive) {
+        startDoctorConsultations()
+      }else if(!isActive){
+         toast.success(
+           res.message ||
+             (isActive
+               ? 'Consultation stopped successfully'
+               : 'Consultation started successfully'),
+         );
+      }
+    } else {
+      setLoading(false);
+      toast.error(res.message || 'Error checking consultation');
+    }
+  };
+
+  const startDoctorConsultations = async () => {
+    const res = await startDoctorConsultation(userId);
     // 3️⃣ Show result
     if (res?.success) {
       toast.success(
@@ -241,13 +265,12 @@ export default function AppointmentListClient({
               <Button
                 disabled={loading}
                 onClick={() => {
-                  console.log('Toggle');
                   startStopConsultation();
                 }}
                 className={
                   isActive
                     ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-blue-600 hover:bg-blue-700'
+                    : 'bg-green-600 hover:bg-green-700'
                 }
               >
                 {loading ? (
