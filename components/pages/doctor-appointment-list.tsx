@@ -65,7 +65,7 @@ interface AppointmentListClientProps {
   userId?: any;
 }
 
-export default function AppointmentListClient({
+export default function DoctorAppointmentListClient({
   data = [],
   totalPages = 0,
   totalRecords = 0,
