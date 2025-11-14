@@ -86,7 +86,7 @@ export async function getAllQueueTokens({
             },
           },
         },
-        orderBy: { token_number: 'asc' },
+        orderBy: { token_number: 'desc' },
         skip: SKIP,
         take: LIMIT,
       }),
