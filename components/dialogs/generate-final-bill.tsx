@@ -50,7 +50,11 @@ export const GenerateFinalBills = ({
     try {
       setIsLoading(true);
       // alert("Please");
-      const res = await generateBill(values, appointment_id);
+      // console.log({ ...values, total_amount: total_bill.toString() });
+      const res = await generateBill(
+        { ...values, total_amount: total_bill.toString() },
+        appointment_id,
+      );
 
       if (res.success) {
         toast.success('Patient bill generated successfully!');
