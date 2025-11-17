@@ -7,7 +7,6 @@ import { InvoiceType } from '@/lib/types/pharmacy';
 import { Check, FileText, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { PDFDownloadLink } from '@react-pdf/renderer';
-import InvoicePDF from '@/components/pdf/SampleInvoicePDF';
 import PurchaseInvoiceDocument from '@/components/pdf/PurchaseInvoiceDocument';
 
 type InvoiceActionsProps = {
