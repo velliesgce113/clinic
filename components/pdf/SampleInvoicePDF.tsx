@@ -25,7 +25,7 @@ const styles = StyleSheet.create({
   hospitalName: { fontSize: 18, fontWeight: 'bold' },
   section: { marginBottom: 15 },
   table: {
-    display: 'table',
+    // display: 'table',
     width: 'auto',
     borderStyle: 'solid',
     borderWidth: 1,

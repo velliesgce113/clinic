@@ -126,7 +126,7 @@ export const CreateInvoiceForm = () => {
             )}
           />
 
-          <FormField
+          {/* <FormField
             control={form.control}
             name="notes"
             render={({ field }) => (
@@ -138,7 +138,7 @@ export const CreateInvoiceForm = () => {
                 <FormMessage />
               </FormItem>
             )}
-          />
+          /> */}
         </div>
 
         <div className="flex justify-end gap-4">
