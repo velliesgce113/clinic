@@ -11,19 +11,21 @@ export async function deleteDataById(id: string, type: DeleteType) {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== 'ADMIN') {
+    const allowedRoles = ['ADMIN', 'DOCTOR'];
+
+    if (!allowedRoles.includes(session.role)) {
       throw new Error('Unauthorized');
     }
 
     switch (type) {
       case 'doctor':
-        await db.doctor.delete({ where: { id } });
+        await db.user.delete({ where: { id: Number(id) } });
         break;
       case 'staff':
-        await db.staff.delete({ where: { id } });
+        await db.user.delete({ where: { id: Number(id) } });
         break;
       case 'patient':
-        await db.patient.delete({ where: { id } });
+        await db.patient.delete({ where: { id: Number(id) } });
         break;
       case 'auditLog':
         await db.auditLog.delete({ where: { id: Number(id) } });
@@ -61,8 +63,7 @@ export async function deleteDataById(id: string, type: DeleteType) {
     }
 
     if (type === 'patient' || type === 'staff' || type === 'doctor') {
-      const client = await clerkClient();
-      await client.users.deleteUser(id);
+      await db.user.delete({ where: { id: Number(id) } });
     }
 
     return { success: true, message: 'Data deleted successfully' };
@@ -100,7 +101,7 @@ export const markRead = async (userId: string, id?: number) => {
       });
     } else {
       await db.notification.updateMany({
-        where: { user_id: userId },
+        where: { user_id: Number(userId) },
         data: { isRead: true },
       });
     }
@@ -140,7 +141,7 @@ export const checkAndAddNewUser = async () => {
 
       await db.user.create({
         data: {
-          id: user?.id!,
+          id: Number(user?.id!),
           email: user?.emailAddresses[0].emailAddress!,
           name: user?.firstName + ' ' + user?.lastName,
           role: role.toUpperCase() as Role,

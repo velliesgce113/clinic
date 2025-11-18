@@ -1,14 +1,14 @@
-"use client";
+'use client';
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Plus, Trash2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
-import * as z from "zod";
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Plus, Trash2 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useFieldArray, useForm } from 'react-hook-form';
+import * as z from 'zod';
 
-import { createNewDiagnosis } from "@/app/actions/medical";
-import { Button } from "@/components/ui/button";
+import { createNewDiagnosis } from '@/app/actions/medical';
+import { Button } from '@/components/ui/button';
 import {
   Form,
   FormControl,
@@ -16,45 +16,46 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { MedicalRecords } from "@prisma/client";
-import { toast } from "sonner";
+} from '@/components/ui/form';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { TextareaLong } from '@/components/ui/textareaLong';
+import { MedicalRecords } from '@prisma/client';
+import { toast } from 'sonner';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "../ui/select";
+} from '../ui/select';
 
 const diagnosisSchema = z.object({
-  patientId: z.number().min(1, "Patient is required"),
-  doctorId: z.number().min(1, "Doctor is required"),
-  medicalId: z.string().min(1, "Medical ID is required"),
-  diagnosis: z.string().min(1, "Diagnosis is required"),
-  symptoms: z.string().min(1, "Symptoms is required"),
+  patientId: z.number().min(1, 'Patient is required'),
+  doctorId: z.number().min(1, 'Doctor is required'),
+  medicalId: z.string().min(1, 'Medical ID is required'),
+  diagnosis: z.string().min(1, 'Diagnosis is required'),
+  symptoms: z.string().min(1, 'Symptoms is required'),
   follow_up_plan: z.string().optional(),
   notes: z.string().optional(),
   name: z.string().optional(),
   drugs: z
     .array(
       z.object({
-        drugId: z.string().min(1, "Drug is required"),
+        drugId: z.string().min(1, 'Drug is required'),
         // drugName: z.string(),
         // maxQuantity: z.number().min(1, "Max quantity must be at least 1"),
-        quantity: z.number().min(1, "Quantity must be at least 1"),
+        quantity: z.number().min(1, 'Quantity must be at least 1'),
         instructions: z.string().optional(),
         frequency: z.string().optional(),
         duration: z.number().optional(),
-      })
+      }),
     )
     .refine(
       (drugs) => drugs.length === 0 || drugs.every((drug) => !!drug.drugId),
       {
-        message: "At least one drug must have valid details.",
-      }
+        message: 'At least one drug must have valid details.',
+      },
     ),
 });
 
@@ -86,7 +87,7 @@ export function DiagnosisForm({
     resolver: zodResolver(diagnosisSchema),
     defaultValues: {
       patientId: data?.patient_id,
-      name: data?.patient?.first_name + " " + data?.patient?.last_name,
+      name: data?.patient?.first_name + ' ' + data?.patient?.last_name,
       medicalId: String(data?.id),
       doctorId: doctorId,
       symptoms: undefined,
@@ -99,7 +100,7 @@ export function DiagnosisForm({
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
-    name: "drugs",
+    name: 'drugs',
   });
 
   const onSubmit = async (data: DiagnosisFormData) => {
@@ -108,7 +109,7 @@ export function DiagnosisForm({
       const result = await createNewDiagnosis(data);
 
       if (result.diagnosis) {
-        toast.success("Diagnosis created successfully");
+        toast.success('Diagnosis created successfully');
         router.back();
       } else {
         toast.error(result.message);
@@ -156,32 +157,35 @@ export function DiagnosisForm({
             )}
           />
         </div>
-        <FormField
-          control={form.control}
-          name="symptoms"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Symptoms</FormLabel>
-              <FormControl>
-                <Textarea {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
-        <FormField
-          control={form.control}
-          name="diagnosis"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Diagnosis</FormLabel>
-              <FormControl>
-                <Textarea {...field} />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        <div className="grid grid-cols-2 gap-6">
+          <FormField
+            control={form.control}
+            name="symptoms"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Symptoms</FormLabel>
+                <FormControl>
+                  <TextareaLong {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+          <FormField
+            control={form.control}
+            name="diagnosis"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Diagnosis</FormLabel>
+                <FormControl>
+                  <TextareaLong {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
+
         <div className="grid grid-cols-2 gap-6">
           <FormField
             control={form.control}
@@ -210,8 +214,6 @@ export function DiagnosisForm({
             )}
           />
         </div>
-
-   
 
         <div className="flex justify-end gap-4">
           <Button type="button" variant="outline" onClick={() => router.back()}>

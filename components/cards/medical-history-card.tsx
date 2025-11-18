@@ -54,7 +54,7 @@ export const MedicalHistoryCard = ({ index, el }: MedicalPros) => {
         <div className="space-y-6">
           <div className="flex gap-x-6 justify-between">
             <div>
-              <span className="text-sm text-gray-500">Appointment ID</span>
+              <span className="text-sm text-gray-500">ID</span>
 
               <p className="text-3xl font-semibold"># {el?.id}</p>
             </div>

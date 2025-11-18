@@ -103,6 +103,14 @@ export async function appointmentAction(
           status: 'COMPLETED',
         },
       });
+      const encounter: any = await db.queueToken.findFirst({
+        where: { appointment_id: appointment.id },
+        select: { doctor_id: true },
+      });
+
+      console.log({ encounter });
+      let doctorId = encounter?.doctor_id;
+      await updateConsultationCurrentToken(doctorId, null);
     }
 
     return {
@@ -238,19 +246,6 @@ export async function startDoctorConsultation(doctorId: number) {
     const todayEnd = endOfDay(new Date());
 
     return await db.$transaction(async (tx) => {
-      // ⚠️ 0) CHECK AUTO-CONSULTATION STATUS
-      // const auto = await tx.autoConsultation.findUnique({
-      //   where: { doctor_id: doctorId },
-      //   select: { is_active: true },
-      // });
-
-      // if (!auto || !auto.is_active) {
-      //   return {
-      //     success: false,
-      //     message: 'Auto Consultation is not active for this doctor.',
-      //   };
-      // }
-
       // 🧠  Check if doctor already has an ongoing or scheduled consultation
       const existingActive = await tx.appointment.findFirst({
         where: {
@@ -319,6 +314,9 @@ export async function startDoctorConsultation(doctorId: number) {
           doctor_id: doctorId,
         },
       });
+
+      // console.log(updatedToken);
+      await updateConsultationCurrentToken(doctorId, nextToken.id);
 
       return {
         success: true,
@@ -466,6 +464,35 @@ export async function stopConsultation(doctorId: string) {
   }
 }
 
+export async function updateConsultationCurrentToken(
+  doctorId: number,
+  token: any,
+) {
+  try {
+    const updated = await db.autoConsultation.update({
+      where: { doctor_id: Number(doctorId) },
+      data: { current_token: token },
+    });
+
+    return {
+      success: true,
+      message: 'Consultation token updated successfully.',
+      data: updated,
+    };
+  } catch (error: any) {
+    // Handle not found case gracefully
+    if (error.code === 'P2025') {
+      return {
+        success: false,
+        message: 'Consultation token updated error.',
+      };
+    }
+
+    console.error('❌ Error in Consultation token updated:', error);
+    return { success: false, message: error.message };
+  }
+}
+
 export async function getAvailableDoctorForConsultation() {
   try {
     const start = startOfDay(new Date());
@@ -473,7 +500,10 @@ export async function getAvailableDoctorForConsultation() {
 
     // 1️⃣ Get all active auto-consultation doctors
     const activeDoctors = await db.autoConsultation.findMany({
-      where: { is_active: true },
+      where: {
+        is_active: true,
+        current_token: null,
+      },
       select: {
         doctor_id: true,
         doctor: {

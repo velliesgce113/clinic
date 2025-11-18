@@ -145,6 +145,7 @@ model User {
   Rating           Rating[]
   Prescription     Prescription[]
   AutoConsultation AutoConsultation?
+  ReferralLetter   ReferralLetter[]
 }
 
 model Patient {
@@ -184,8 +185,9 @@ model Patient {
   prescriptions Prescription[]
   queueTokens   QueueToken[]
 
-  created_at DateTime @default(now())
-  updated_at DateTime @updatedAt
+  created_at     DateTime         @default(now())
+  updated_at     DateTime         @updatedAt
+  ReferralLetter ReferralLetter[]
 }
 
 model WorkingDays {
@@ -219,6 +221,7 @@ model Appointment {
   created_at       DateTime          @default(now())
   updated_at       DateTime          @updatedAt
   Prescription     Prescription[]
+  ReferralLetter   ReferralLetter[]
 }
 
 model QueueToken {
@@ -567,3 +570,32 @@ model AutoConsultation {
 
   doctor User @relation(fields: [doctor_id], references: [id])
 }
+
+model ReferralLetter {
+  id             Int @id @default(autoincrement())
+  appointment_id Int
+  patient_id     Int
+
+  /// From Doctor (doctor who is issuing referral)
+  from_doctor_id Int
+  fromDoctor     User @relation(fields: [from_doctor_id], references: [id])
+
+  diagnosis_ids Int[]
+  vitals_ids    Int[]
+
+  notes                String?
+  detailed_description String?
+
+  /// To Doctor / Hospital (external, not in DB)
+  to_doctor_name   String
+  speciality       String?
+  hospital_name    String?
+  hospital_address String?
+  hospital_phone   String?
+
+  created_at DateTime @default(now())
+
+  appointment Appointment @relation(fields: [appointment_id], references: [id])
+  patient     Patient     @relation(fields: [patient_id], references: [id])
+}
+

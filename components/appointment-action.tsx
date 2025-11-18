@@ -93,7 +93,7 @@ export const AppointmentAction = ({
   };
 
   const checkAndMaintainConsultation = async (doctorId: any) => {
-    console.log(5);
+    // console.log(5);
     // let doctorId: any = data?.doctor_id;
     // console.log(6);
     const checkConsultationStatus = await getConsultationStatus(doctorId);
@@ -152,7 +152,7 @@ export const AppointmentAction = ({
               className="bg-blue-200 text-black"
               onClick={() => setSelected('ARRIVED')}
             >
-              Arrived 11
+              Arrived
             </Button>
             <Button
               variant="outline"

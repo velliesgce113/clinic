@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
   companyName: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#0a84ff',
+    color: '#0aff70ff',
   },
   companyDetails: { fontSize: 10, marginTop: 2 },
 
@@ -137,7 +137,7 @@ export default function PurchaseInvoiceDocument({ data }) {
         </View>
 
         {/* TITLE */}
-        <Text style={styles.title}>Purchase Invoice</Text>
+        <Text style={styles.title}>Invoice</Text>
 
         {/* PROVIDER DETAILS */}
         <Text style={styles.sectionTitle}>Provider Details</Text>
