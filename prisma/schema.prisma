@@ -599,3 +599,24 @@ model ReferralLetter {
   patient     Patient     @relation(fields: [patient_id], references: [id])
 }
 
+model MedicalCertificate {
+  id           Int      @id @default(autoincrement())
+  appointment_id Int?
+  patient_id     Int
+  doctor_id      Int
+
+  sickness         String
+  description      String?
+  rest_from        DateTime?
+  rest_to          DateTime?
+  fitness_date     DateTime?
+  notes            String?
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  // Relations
+  appointment Appointment? @relation(fields: [appointment_id], references: [id])
+  patient     Patient      @relation(fields: [patient_id], references: [id])
+  doctor      User         @relation(fields: [doctor_id], references: [id])
+}

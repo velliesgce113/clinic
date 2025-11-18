@@ -5,6 +5,7 @@ import { PatientDetailCard } from '@/components/cards/patient-detail-card';
 import { BloodChartContainer } from '@/components/charts/blood-chart-container';
 import { DiagnosisContainer } from '@/components/diagnosis-container';
 import { ReferDoctorForm } from '@/components/forms/refer-doctor';
+import { MedicalCertificateForm } from '@/components/forms/medical-certificate';
 import { DrugContainer } from '@/components/drug-container';
 import { MedLabTest } from '@/components/labtest/med-test';
 import { MedicalHistoryContainer } from '@/components/medical-history-container';
@@ -86,7 +87,8 @@ const Page = async (props: ParamsProps) => {
             doctor_id={data?.doctor_id!}
           />
         )}
-        {cat === 'refer' && <ReferDoctorForm prefill={prefill} />}
+        {cat === 'refer' && <ReferDoctorForm />}
+        {cat === 'medical-certificate' && <MedicalCertificateForm />}
 
         {cat === 'medical-history' && (
           <MedicalHistoryContainer id={id} patientId={data?.patient_id!} />

@@ -10,9 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
-import { useParams, useSearchParams } from 'next/navigation';
-import { TextareaLong } from '@/components/ui/textareaLong';
-import { PDFDownloadLink } from '@react-pdf/renderer';
+import { useParams } from 'next/navigation';
 import {
   Form,
   FormControl,
@@ -50,7 +48,6 @@ type ReferForm = z.infer<typeof referSchema>;
 
 export const ReferDoctorForm = () => {
   const params = useParams();
-  const query = useSearchParams();
   const appointmentId = Number(params?.id);
 
   const [loading, setLoading] = useState(false);
