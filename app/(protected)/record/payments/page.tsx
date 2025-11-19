@@ -64,7 +64,7 @@ const Page = async (props: SearchParamsProps) => {
               <TableRow key={el.id}>
                 <TableCell>{el?.id}</TableCell>
                 <TableCell>
-                  {format(el?.created_at, "yyyy-MM-dd h:m a")}0
+                  {format(el?.created_at, "yyyy-MM-dd h:m a")}
                 </TableCell>
                 <TableCell>
                   {el?.payment?.patient?.first_name +
