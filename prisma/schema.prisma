@@ -55,12 +55,15 @@ enum QueueStatus {
 enum PaymentMethod {
   CASH
   CARD
+  GPAY
+  INSURANCE
 }
 
 enum PaymentStatus {
   PAID
   UNPAID
   PART
+  INSURANCE
 }
 
 enum LeaveType {

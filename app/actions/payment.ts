@@ -46,7 +46,12 @@ export const createPaymentAndDetails = async (data: any) => {
       where: { id: Number(payment_id) },
       data: {
         amount_paid: newAmountPaid,
-        status: newAmountPaid >= parseFloat(total_amount) ? 'PAID' : 'PART',
+        status:
+          payment_method === 'INSURANCE'
+            ? payment_method
+            : newAmountPaid >= parseFloat(total_amount)
+            ? 'PAID'
+            : 'PART',
         updated_at: new Date(),
       },
       include: {

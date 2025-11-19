@@ -2,7 +2,7 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { z } from 'zod';
 import { Button } from '../ui/button';
 import { Form } from '../ui/form';
@@ -15,6 +15,7 @@ import { createPaymentAndDetails } from '@/app/actions/payment';
 const TYPES = [
   { label: 'Cash', value: 'CASH' },
   { label: 'GPay', value: 'GPAY' },
+  { label: 'Insurance', value: 'INSURANCE' },
 ];
 
 export default function PaymentForm({
@@ -36,12 +37,19 @@ export default function PaymentForm({
       appointment_id: data?.appointment_id?.toString() || '',
       total_amount: data?.total_amount?.toString() || '',
       discount: data?.discount?.toString() || '0',
-      // amount_paid: 0,
       amount_paid: '',
       payment_method: data?.payment_method || 'CASH',
       remarks: data?.remarks || '',
     },
   });
+
+  const paymentMethod = form.watch('payment_method');
+
+  useEffect(() => {
+    if (paymentMethod === 'INSURANCE') {
+      form.setValue('amount_paid', '0');
+    }
+  }, [paymentMethod, form]);
 
   const onSubmit = async (values: z.infer<typeof PaymentFormSchema>) => {
     try {
@@ -49,12 +57,15 @@ export default function PaymentForm({
       const amountPaid = Number(values.amount_paid);
 
       // 🧠 Manual validation
-      if (amountPaid <= 0) {
+      if (paymentMethod != 'INSURANCE' && amountPaid <= 0) {
         toast.error('Amount paid must be greater than 0');
         return;
       }
 
-      if (amountPaid + Number(data?.amount_paid) > totalAmount) {
+      if (
+        paymentMethod != 'INSURANCE' &&
+        amountPaid + Number(data?.amount_paid) > totalAmount
+      ) {
         toast.error('Amount paid cannot exceed total amount');
         return;
       }
@@ -77,6 +88,7 @@ export default function PaymentForm({
       setIsLoading(false);
     }
   };
+
   return (
     <div>
       <Form {...form}>
@@ -131,6 +143,7 @@ export default function PaymentForm({
                 name="amount_paid"
                 placeholder="500"
                 label="Amount Paid"
+                disabled={paymentMethod === 'INSURANCE'}
               />
 
               <CustomInput

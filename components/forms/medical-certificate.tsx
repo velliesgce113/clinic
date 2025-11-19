@@ -163,7 +163,7 @@ export const MedicalCertificateForm = () => {
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-8 mt-5 2xl:mt-10"
+            className="space-y-2 mt-5 2xl:mt-10"
           >
             <div className="flex items-center gap-2">
               <CustomInput
@@ -182,8 +182,6 @@ export const MedicalCertificateForm = () => {
                 label="Age"
                 disabled
               />
-            </div>
-            <div className="flex items-center gap-2">
               <CustomInput
                 type="input"
                 control={form.control}
@@ -192,6 +190,8 @@ export const MedicalCertificateForm = () => {
                 label="Gender"
                 disabled
               />
+            </div>
+            <div className="flex items-center gap-2">
               <CustomInput
                 type="input"
                 control={form.control}
@@ -200,25 +200,6 @@ export const MedicalCertificateForm = () => {
                 label="Doctor Name"
                 disabled
               />
-            </div>
-            <div className="flex items-center gap-2">
-              <CustomInput
-                type="textarea"
-                control={form.control}
-                name="sickness"
-                label="Sickness"
-                placeholder="Enter sickness here ..."
-              />
-              <CustomInput
-                type="textarea"
-                control={form.control}
-                name="description"
-                label="Doctor's description"
-                placeholder="Enter description here ..."
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
               <CustomInput
                 type="input"
                 control={form.control}
@@ -240,6 +221,23 @@ export const MedicalCertificateForm = () => {
                 min={new Date().toISOString().split('T')[0]} //Maximum today select
               />
             </div>
+            <div className="flex items-center gap-2">
+              <CustomInput
+                type="textarea"
+                control={form.control}
+                name="sickness"
+                label="Sickness"
+                placeholder="Enter sickness here ..."
+              />
+              <CustomInput
+                type="textarea"
+                control={form.control}
+                name="description"
+                label="Doctor's description"
+                placeholder="Enter description here ..."
+              />
+            </div>
+
             <Button
               disabled={loading}
               type="submit"

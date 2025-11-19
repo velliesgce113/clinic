@@ -234,10 +234,10 @@ export const ReferDoctorForm = () => {
   const selectedVitalsIds = form.watch('vitals') || [];
   return (
     <Form {...form}>
-      <h1 className="text-xl font-semibold">Referal</h1>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+      <h2 className="text-xl font-bold  border-b ">Referal</h2>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2">
         {/* PATIENT + DOCTOR INFO */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
           {/* Patient */}
           <div className="bg-white p-3 border rounded">
             <h3 className="font-semibold">Patient</h3>

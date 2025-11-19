@@ -265,7 +265,7 @@ export const Sidebar = (userRole: any) => {
   ];
 
   return (
-    <Card className="h-full p-4 flex flex-col justify-between gap-4 overflow-y-scroll">
+    <Card className="h-full p-4 flex flex-col justify-between gap-4 overflow-y-scroll bg-gray-100">
       <div>
         <LogoLink />
         <div className="mt-4 text-sm">
@@ -294,7 +294,7 @@ export const Sidebar = (userRole: any) => {
                     <Link
                       href={item.href}
                       key={item.name}
-                      className={`flex items-center justify-center lg:justify-start gap-4 py-2 md:px-2 rounded-md transition-colors ${
+                      className={`flex items-center justify-center lg:justify-start gap-4 py-2 md:px-2 rounded-md transition-colors  ${
                         isActive
                           ? 'bg-blue-500 text-white'
                           : 'text-muted-foreground hover:bg-blue-600/10'
@@ -311,7 +311,7 @@ export const Sidebar = (userRole: any) => {
           ))}
         </div>
       </div>
-      <LogoutButton />
+      {/* <LogoutButton /> */}
     </Card>
   );
 };

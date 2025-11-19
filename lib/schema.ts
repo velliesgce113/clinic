@@ -318,34 +318,107 @@ export const PaymentFormSchema1 = z.object({
   remarks: z.string().optional(),
 });
 
+// export const PaymentFormSchema = z
+//   .object({
+//     payment_id: z.string().min(1, 'Patient ID is required'),
+//     patient_id: z.string().min(1, 'Patient ID is required'),
+//     appointment_id: z.string().min(1, 'Appointment ID is required'),
+//     total_amount: z
+//       .string()
+//       .min(1, 'Total amount is required')
+//       .transform((val) => parseFloat(val)),
+//     discount: z
+//       .string()
+//       .optional()
+//       .refine((val) => Number(val ?? 0) >= 0, {
+//         message: 'Discount must not be negative',
+//       }),
+//     amount_paid: z
+//       .string()
+//       .min(1, 'Amount paid is required')
+//       .refine((val) => Number(val) > 0, {
+//         message: 'Amount paid must be greater than 0',
+//       }),
+//     payment_method: z.enum(['CASH', 'GPAY', 'INSURANCE']),
+//     remarks: z.string().optional(),
+//   })
+//   .refine((data) => Number(data.amount_paid) <= Number(data.total_amount), {
+//     message: 'Amount paid cannot exceed total amount',
+//     path: ['amount_paid'],
+//   });
+
 export const PaymentFormSchema = z
   .object({
-    payment_id: z.string().min(1, 'Patient ID is required'),
+    payment_id: z.string().min(1, 'Payment ID is required'),
     patient_id: z.string().min(1, 'Patient ID is required'),
     appointment_id: z.string().min(1, 'Appointment ID is required'),
+
     total_amount: z
       .string()
       .min(1, 'Total amount is required')
       .transform((val) => parseFloat(val)),
+
     discount: z
       .string()
       .optional()
       .refine((val) => Number(val ?? 0) >= 0, {
         message: 'Discount must not be negative',
       }),
+
+    // optional here — we validate conditionally
+    // amount_paid: z.string().optional(),
     amount_paid: z
       .string()
-      .min(1, 'Amount paid is required')
-      .refine((val) => Number(val) > 0, {
-        message: 'Amount paid must be greater than 0',
-      }),
-    payment_method: z.enum(['CASH', 'GPAY']),
+      .optional()
+      .refine(
+        (val) => {
+          if (!val) return true; // allow empty because optional
+          return /^[0-9]+(\.[0-9]{1,2})?$/.test(val); // only numbers, optional decimals
+        },
+        {
+          message: 'Amount paid must be a valid number',
+        },
+      ),
+
+    payment_method: z.enum(['CASH', 'GPAY', 'INSURANCE']),
     remarks: z.string().optional(),
   })
-  .refine((data) => Number(data.amount_paid) <= Number(data.total_amount), {
-    message: 'Amount paid cannot exceed total amount',
-    path: ['amount_paid'],
+  .superRefine((data, ctx) => {
+    // 👉 CASE 1: When not insurance → amount_paid is required & must be > 0
+    if (data.payment_method !== 'INSURANCE') {
+      if (!data.amount_paid || Number(data.amount_paid) <= 0) {
+        ctx.addIssue({
+          path: ['amount_paid'],
+          code: z.ZodIssueCode.custom,
+          message: 'Amount paid is required and must be greater than 0',
+        });
+      }
+    }
+
+    // 👉 CASE 2: Insurance → amount_paid must be empty or zero
+    if (data.payment_method === 'INSURANCE') {
+      if (data.amount_paid && Number(data.amount_paid) > 0) {
+        ctx.addIssue({
+          path: ['amount_paid'],
+          code: z.ZodIssueCode.custom,
+          message: 'Amount paid must be empty for insurance payments',
+        });
+      }
+    }
+
+    // 👉 Additional rule: amount_paid should not exceed total amount
+    if (
+      data.amount_paid &&
+      Number(data.amount_paid) > Number(data.total_amount)
+    ) {
+      ctx.addIssue({
+        path: ['amount_paid'],
+        code: z.ZodIssueCode.custom,
+        message: 'Amount paid cannot exceed total amount',
+      });
+    }
   });
+
 
 export const MedicalCertificateFormSchema = z.object({
   patient_name: z.string().min(1, 'Patient name is required'),
