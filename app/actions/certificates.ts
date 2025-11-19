@@ -52,9 +52,38 @@ export async function createNewReferralLetter(data: any) {
       },
     });
 
-    return { success: true, data:referral };
+    return { success: true, data: referral };
   } catch (error: any) {
     console.log(error);
     return { success: false, message: error.message };
+  }
+}
+
+export async function createMedicalCertificate(data: any) {
+  try {
+    const session = await isAuthenticatedUser();
+
+    if (session.role !== 'DOCTOR') {
+      throw new Error(
+        'Unauthorized: Only Doctor can create medical certificate',
+      );
+    }
+
+    const certificate = await db.medicalCertificate.create({
+      data: {
+        appointment_id: data.appointment_id || null,
+        patient_id: data.patient_id,
+        doctor_id: data.doctor_id,
+        sickness: data.sickness,
+        description: data.description,
+        rest_from: data.rest_from,
+        rest_to: data.rest_to,
+      },
+    });
+
+    return { success: true, msg: 'Medical certificate created', certificate };
+  } catch (error: any) {
+    console.log('Certificate create error:', error);
+    return { success: false, msg: 'Failed to create certificate' };
   }
 }

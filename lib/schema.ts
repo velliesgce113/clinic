@@ -23,7 +23,7 @@ export const PatientFormSchema = z.object({
     .string()
     .regex(
       /^(\+91\d{10}|\+60\d{9,10})$/,
-       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
+      'Enter a valid phone number with country code (EX: +60 for Malaysia)',
     ),
   email: z.string().email('Invalid email address.'),
   address: z
@@ -133,7 +133,7 @@ export const StaffSchema = z.object({
     .string()
     .regex(
       /^(\+91\d{10}|\+60\d{9,10})$/,
-       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
+      'Enter a valid phone number with country code (EX: +60 for Malaysia)',
     ),
   email: z.string().email('Invalid email address.'),
   address: z
@@ -194,13 +194,9 @@ export const VitalSignsSchema = z.object({
     })
     .min(1, { message: 'Diastolic blood pressure must be greater than 0' }),
 
-  respiratory_rate: z.coerce
-    .number()
-    .optional(),
+  respiratory_rate: z.coerce.number().optional(),
 
-  oxygen_saturation: z.coerce
-    .number()
-    .optional(),
+  oxygen_saturation: z.coerce.number().optional(),
 
   weight: z.coerce
     .number({
@@ -350,3 +346,28 @@ export const PaymentFormSchema = z
     message: 'Amount paid cannot exceed total amount',
     path: ['amount_paid'],
   });
+
+export const MedicalCertificateFormSchema = z.object({
+  patient_name: z.string().min(1, 'Patient name is required'),
+
+  age: z
+    .string()
+    .min(1, 'Age is required')
+    .refine((val) => !isNaN(Number(val)), 'Age must be a number'),
+
+  gender: z.string().min(1, 'Gender is required'),
+
+  doctor_name: z.string().min(1, 'Doctor name is required'),
+
+  specialization: z.string().min(0, 'Specialization is required'),
+
+  sickness: z.string().min(1, 'Sickness is required'),
+
+  description: z.string().min(1, 'Description is required'),
+
+  rest_from: z.string().min(1, 'Rest from date is required'),
+
+  rest_to: z.string().min(1, 'Rest to date is required'),
+
+  issued_date: z.string().min(1, 'Issued date is required'),
+});

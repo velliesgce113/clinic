@@ -24,7 +24,7 @@ import {
   getDiagnosisByAppointment,
   getVitalsByAppointment,
   createNewReferralLetter,
-} from '@/app/actions/refer-doctor';
+} from '@/app/actions/certificates';
 
 /**
  * Schema — diagnosis & vitals are arrays of IDs (numbers)

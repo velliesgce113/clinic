@@ -3,120 +3,90 @@ import React from 'react';
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 
 const styles = StyleSheet.create({
-  page: { padding: 30, fontSize: 11, fontFamily: 'Helvetica' },
-  title: {
-    fontSize: 16,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    marginBottom: 12,
-    textDecoration: 'underline',
+  page: {
+    padding: 35,
+    fontSize: 13,
+    fontFamily: 'Helvetica',
+    lineHeight: 1.5,
   },
-  section: { marginTop: 8, marginBottom: 6 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 3 },
-  longText: { marginTop: 6, textAlign: 'justify', lineHeight: 1.4 },
-  footer: { marginTop: 20 },
-  signature: { marginTop: 40, textAlign: 'left' },
-  pageNumber: {
-    position: 'absolute',
-    bottom: 20,
-    right: 30,
-    fontSize: 10,
-    color: 'grey',
+  container: {
+    border: '1px solid #ccc',
+    padding: 18,
+    backgroundColor: '#f9f9f9',
+  },
+  title: {
+    textAlign: 'center',
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 15,
+    textTransform: 'uppercase',
+  },
+  paragraph: {
+    fontSize: 13,
+    marginBottom: 10,
+  },
+  bold: {
+    fontWeight: 'bold',
+  },
+  signatureContainer: {
+    marginTop: 35,
+    textAlign: 'right',
+  },
+  signature: {
+    fontWeight: 'bold',
   },
 });
 
-export default function MedicalCertificatePDF({ payload }: { payload: any }) {
-  const p = payload || {};
-
-  const patient = p.patient || {};
-  const cert = p.certificate || {};
-  const doc = p.doctor || {};
-  const generatedAt = p.generatedAt || new Date().toISOString();
-
-  const fullName = patient.name || '';
-  const dob = patient.dob ? new Date(patient.dob).toLocaleDateString() : '';
+export default function MedicalCertificatePDF({ data }: { data: any }) {
+  const patient_name = data.patient_name || '_________';
+  const age = data.age || '__';
+  const gender = data.gender || '___';
+  const sickness = data.sickness || '_________________________________';
+  const description = data.description || '_________________________________';
+  const rest_from = data.rest_from || '____';
+  const rest_to = data.rest_to || '____';
+  const issued_date = data.issued_date || '__________';
+  const doctor_name = data.doctor_name || 'Doctor Signature';
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        <Text style={styles.title}>MEDICAL CERTIFICATE</Text>
+        <View style={styles.container}>
+          {/* Title */}
+          <Text style={styles.title}>Medical Certificate</Text>
 
-        <View style={styles.section}>
-          <Text style={{ fontWeight: 'bold' }}>Patient Details</Text>
-          <View style={styles.row}>
-            <Text>
-              Patient: {fullName} {patient.id ? ` (ID: ${patient.id})` : ''}
-            </Text>
-            <Text>Gender: {patient.gender || '-'}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text>DOB: {dob || '-'}</Text>
-            <Text>Phone: {patient.phone || '-'}</Text>
-          </View>
-          {patient.address && <Text>Address: {patient.address}</Text>}
-        </View>
-
-        <View style={styles.section}>
-          <Text style={{ fontWeight: 'bold' }}>Clinical Details</Text>
-          <Text style={styles.longText}>
-            <Text style={{ fontWeight: 'bold' }}>Sickness: </Text>
-            {cert.sickness || '-'}
+          {/* Paragraphs exactly like your HTML */}
+          <Text style={styles.paragraph}>
+            This is to certify that{' '}
+            <Text style={styles.bold}>{patient_name}</Text> aged{' '}
+            <Text style={styles.bold}>{age}</Text> years, gender{' '}
+            <Text style={styles.bold}>{gender}</Text> was examined by me.
           </Text>
-          {cert.description && (
-            <Text style={styles.longText}>
-              <Text style={{ fontWeight: 'bold' }}>Description: </Text>
-              {cert.description}
-            </Text>
-          )}
-          <View style={styles.row}>
-            <Text>
-              Rest from:{' '}
-              {cert.restFrom
-                ? new Date(cert.restFrom).toLocaleDateString()
-                : '-'}
-            </Text>
-            <Text>
-              Rest to:{' '}
-              {cert.restTo ? new Date(cert.restTo).toLocaleDateString() : '-'}
-            </Text>
-          </View>
-          <Text style={styles.longText}>
-            Fit to resume from:{' '}
-            {cert.fitnessDate
-              ? new Date(cert.fitnessDate).toLocaleDateString()
-              : '-'}
+
+          <Text style={styles.paragraph}>
+            The patient is suffering from:{' '}
+            <Text style={styles.bold}>{sickness}</Text>
           </Text>
-          {cert.notes && (
-            <Text style={styles.longText}>
-              <Text style={{ fontWeight: 'bold' }}>Notes: </Text>
-              {cert.notes}
-            </Text>
-          )}
-        </View>
 
-        <View style={styles.section}>
-          <Text style={{ fontWeight: 'bold' }}>Referring Doctor</Text>
-          <Text>Name: {doc.name || '-'}</Text>
-          <Text>Department: {doc.department || '-'}</Text>
-          <Text>Specialization: {doc.specialization || '-'}</Text>
-          <Text>Phone: {doc.phone || '-'}</Text>
-        </View>
+          <Text style={styles.paragraph}>
+            I advised the patient: <Text style={styles.bold}>{description}</Text>
+          </Text>
 
-        <View style={styles.footer}>
-          <Text>Generated: {new Date(generatedAt).toLocaleString()}</Text>
-          <View style={styles.signature}>
-            <Text>______________________________</Text>
-            <Text>Signature</Text>
+          <Text style={styles.paragraph}>
+            The patient is advised rest from{' '}
+            <Text style={styles.bold}>{rest_from}</Text> to{' '}
+            <Text style={styles.bold}>{rest_to}</Text>.
+          </Text>
+
+          <Text style={styles.paragraph}>
+            Issued on: <Text style={styles.bold}>{issued_date}</Text>
+          </Text>
+
+          {/* Signature */}
+          <View style={styles.signatureContainer}>
+            <Text style={styles.signature}>{doctor_name}</Text>
           </View>
         </View>
-
-        <Text
-          style={styles.pageNumber}
-          render={({ pageNumber, totalPages }) =>
-            `Page ${pageNumber} of ${totalPages}`
-          }
-          fixed
-        />
       </Page>
     </Document>
   );

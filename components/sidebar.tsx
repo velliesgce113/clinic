@@ -18,6 +18,8 @@ import {
   UsersRound,
   Airplay,
   Stethoscope,
+  BookOpen,
+  FileText
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -168,6 +170,18 @@ export const Sidebar = (userRole: any) => {
           href: '/record/billing',
           access: ['admin', 'doctor', 'account', 'reception', 'nurse'],
           icon: Receipt,
+        },
+        {
+          name: 'Medical Cerificates',
+          href: '/record/medical-certificates',
+          access: ['admin', 'doctor'],
+          icon: BookOpen,
+        },
+        {
+          name: 'Referal Letters',
+          href: '/record/referal-letters',
+          access: ['admin', 'doctor'],
+          icon: FileText,
         },
         {
           name: 'Payments Received',

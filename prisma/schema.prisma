@@ -139,13 +139,14 @@ model User {
   doctorAppointments Appointment[]  @relation("DoctorAppointments") // <-- Added this
   primaryPatients    Patient[]      @relation("PrimaryPhysician") // ✅ renamed properly
 
-  WorkingDays      WorkingDays[]
-  QueueToken       QueueToken[]
-  Diagnosis        Diagnosis[]
-  Rating           Rating[]
-  Prescription     Prescription[]
-  AutoConsultation AutoConsultation?
-  ReferralLetter   ReferralLetter[]
+  WorkingDays        WorkingDays[]
+  QueueToken         QueueToken[]
+  Diagnosis          Diagnosis[]
+  Rating             Rating[]
+  Prescription       Prescription[]
+  AutoConsultation   AutoConsultation?
+  ReferralLetter     ReferralLetter[]
+  MedicalCertificate MedicalCertificate[]
 }
 
 model Patient {
@@ -185,9 +186,10 @@ model Patient {
   prescriptions Prescription[]
   queueTokens   QueueToken[]
 
-  created_at     DateTime         @default(now())
-  updated_at     DateTime         @updatedAt
-  ReferralLetter ReferralLetter[]
+  created_at         DateTime             @default(now())
+  updated_at         DateTime             @updatedAt
+  ReferralLetter     ReferralLetter[]
+  MedicalCertificate MedicalCertificate[]
 }
 
 model WorkingDays {
@@ -204,24 +206,25 @@ model WorkingDays {
 }
 
 model Appointment {
-  id               Int               @id @default(autoincrement())
-  patient_id       Int
-  doctor_id        Int?
-  appointment_date DateTime
-  time             String
-  status           AppointmentStatus @default(PENDING)
-  type             String
-  note             String?
-  patient          Patient           @relation(fields: [patient_id], references: [id], onDelete: Cascade)
-  doctor           User?             @relation("DoctorAppointments", fields: [doctor_id], references: [id])
-  queueTokens      QueueToken[]
-  bills            Payment[]
-  medical          MedicalRecords[]
-  reason           String?
-  created_at       DateTime          @default(now())
-  updated_at       DateTime          @updatedAt
-  Prescription     Prescription[]
-  ReferralLetter   ReferralLetter[]
+  id                 Int                  @id @default(autoincrement())
+  patient_id         Int
+  doctor_id          Int?
+  appointment_date   DateTime
+  time               String
+  status             AppointmentStatus    @default(PENDING)
+  type               String
+  note               String?
+  patient            Patient              @relation(fields: [patient_id], references: [id], onDelete: Cascade)
+  doctor             User?                @relation("DoctorAppointments", fields: [doctor_id], references: [id])
+  queueTokens        QueueToken[]
+  bills              Payment[]
+  medical            MedicalRecords[]
+  reason             String?
+  created_at         DateTime             @default(now())
+  updated_at         DateTime             @updatedAt
+  Prescription       Prescription[]
+  ReferralLetter     ReferralLetter[]
+  MedicalCertificate MedicalCertificate[]
 }
 
 model QueueToken {
@@ -600,17 +603,15 @@ model ReferralLetter {
 }
 
 model MedicalCertificate {
-  id           Int      @id @default(autoincrement())
+  id             Int  @id @default(autoincrement())
   appointment_id Int?
   patient_id     Int
   doctor_id      Int
 
-  sickness         String
-  description      String?
-  rest_from        DateTime?
-  rest_to          DateTime?
-  fitness_date     DateTime?
-  notes            String?
+  sickness    String
+  description String?
+  rest_from   DateTime?
+  rest_to     DateTime?
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt

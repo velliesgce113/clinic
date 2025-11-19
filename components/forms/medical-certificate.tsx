@@ -1,29 +1,47 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import React, { useState, useEffect } from 'react';
+import { Form } from '@/components/ui/form';
+import { Button } from '@/components/ui/button';
+import { SubmitHandler, useForm } from 'react-hook-form';
+import { useRouter } from 'next/navigation';
 import {
-  Form,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormControl,
-} from '@/components/ui/form';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+  getAppointmentDetails,
+  createMedicalCertificate,
+} from '@/app/actions/certificates';
+import { useParams } from 'next/navigation';
+import { toast } from 'sonner';
+import { format } from 'date-fns';
+import { CustomInput } from '../custom-inputs';
+import { pdf } from '@react-pdf/renderer';
+import MedicalCertificatePDF from '@/components/pdf/MedicalCertificatePDF';
+import { MedicalCertificateFormSchema } from '@/lib/schema';
+import { zodResolver } from '@hookform/resolvers/zod';
 
-// export default function MedicalCertificate() {
-  export const MedicalCertificateForm = () => {
-  const form = useForm({
+import { z } from 'zod';
+
+export type PatientFormType = z.infer<typeof MedicalCertificateFormSchema>;
+
+export const MedicalCertificateForm = () => {
+  const [loading, setLoading] = useState(false);
+  const params = useParams();
+  const appointmentId = Number(params?.id);
+  const [patientId, setPatientId] = useState('');
+  const [doctorId, setDoctorId] = useState('');
+  const router = useRouter();
+  const form = useForm<z.infer<typeof MedicalCertificateFormSchema>>({
+    resolver: zodResolver(MedicalCertificateFormSchema),
     defaultValues: {
       patient_name: '',
       age: '',
       gender: '',
       doctor_name: '',
-      diagnosis: '',
-      advice: '',
+      sickness: '',
+      specialization: '',
+      description: '',
       rest_from: '',
       rest_to: '',
-      issued_date: '',
+      issued_date: format(new Date(), 'dd-MMM-yyyy'),
     },
   });
 
@@ -34,155 +52,211 @@ import { Textarea } from '@/components/ui/textarea';
   const age = watch('age');
   const gender = watch('gender');
   const doctor_name = watch('doctor_name');
-  const diagnosis = watch('diagnosis');
-  const advice = watch('advice');
+  const sickness = watch('sickness');
+  const description = watch('description');
   const rest_from = watch('rest_from');
   const rest_to = watch('rest_to');
   const issued_date = watch('issued_date');
 
+  useEffect(() => {
+    if (!appointmentId) return;
+
+    const loadData = async () => {
+      try {
+        setLoading(true);
+
+        const appointment: any = await getAppointmentDetails(appointmentId);
+
+        const patient: any = appointment?.patient;
+        const doctor = appointment?.doctor;
+        setPatientId(patient?.id);
+        setDoctorId(doctor?.id);
+        form.setValue(
+          'patient_name',
+          patient?.first_name + ' ' + patient?.last_name,
+        );
+        if (patient?.date_of_birth) {
+          const age = calculateAge(patient.date_of_birth);
+          form.setValue('age', age.toString());
+        }
+        form.setValue('gender', patient?.gender);
+        form.setValue('doctor_name', doctor?.name);
+        form.setValue('specialization', doctor?.details?.specialization);
+      } catch (err) {
+        console.error(err);
+        toast.error('Failed to load appointment data');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    loadData();
+  }, [appointmentId]);
+
+  const calculateAge = (dob: any) => {
+    const birthDate = new Date(dob);
+    const today = new Date();
+
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
+
+    if (
+      monthDiff < 0 ||
+      (monthDiff === 0 && today.getDate() < birthDate.getDate())
+    ) {
+      age--;
+    }
+
+    return age;
+  };
+
+  const downloadPdfBlob = async (data: any) => {
+    try {
+      const blob = await pdf(<MedicalCertificatePDF data={data} />).toBlob();
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `medical-certificate_${
+        data.patient_name || 'patient'
+      }_${Date.now()}.pdf`;
+      link.click();
+      URL.revokeObjectURL(link.href);
+    } catch (err) {
+      console.error('PDF generation failed', err);
+      toast.error('Failed to generate PDF');
+    }
+  };
+
+  const onSubmit: SubmitHandler<
+    z.infer<typeof MedicalCertificateFormSchema>
+  > = async (values) => {
+    setLoading(true);
+
+    const res = await createMedicalCertificate({
+      ...values,
+      appointment_id: appointmentId,
+      patient_id: patientId,
+      doctor_id: doctorId,
+      rest_from: new Date(rest_from),
+      rest_to: new Date(rest_to),
+    });
+
+    await downloadPdfBlob(values);
+    setLoading(false);
+
+    if (res?.success) {
+      toast.success(res.msg);
+      form.reset();
+      router.refresh();
+    } else {
+      toast.error('Failed to save medical certificate');
+    }
+  };
+
   return (
     <div className="grid grid-cols-1 gap-8">
       {/* ------------------- LEFT: FORM ------------------- */}
-      <div className="border rounded p-5 bg-white shadow-sm">
+      <div className="">
         <h2 className="text-xl font-bold mb-4 border-b pb-2">
           Medical Certificate Form
         </h2>
 
         <Form {...form}>
-          <form className="space-y-4">
-            {/* Patient Name */}
-            <FormField
-              control={form.control}
-              name="patient_name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Patient Name</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Enter patient name" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-8 mt-5 2xl:mt-10"
+          >
+            <div className="flex items-center gap-2">
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="patient_name"
+                placeholder="John"
+                label="Patient Name"
+                disabled
+              />
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="age"
+                placeholder="24"
+                label="Age"
+                disabled
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="gender"
+                placeholder="male"
+                label="Gender"
+                disabled
+              />
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="doctor_name"
+                placeholder="Dr.Vellies"
+                label="Doctor Name"
+                disabled
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <CustomInput
+                type="textarea"
+                control={form.control}
+                name="sickness"
+                label="Sickness"
+                placeholder="Enter sickness here ..."
+              />
+              <CustomInput
+                type="textarea"
+                control={form.control}
+                name="description"
+                label="Doctor's description"
+                placeholder="Enter description here ..."
+              />
+            </div>
 
-            {/* Age */}
-            <FormField
-              control={form.control}
-              name="age"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Age</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Age" type="number" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
+            <div className="flex items-center gap-2">
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="rest_from"
+                placeholder="01-05-2000"
+                label="Rest From (Date)"
+                inputType="date"
+                min={new Date().toISOString().split('T')[0]} //Maximum today select
+              />
 
-            {/* Gender */}
-            <FormField
-              control={form.control}
-              name="gender"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Gender</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Male / Female" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {/* Doctor Name */}
-            <FormField
-              control={form.control}
-              name="doctor_name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Doctor Name</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Dr. John Doe" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {/* Diagnosis */}
-            <FormField
-              control={form.control}
-              name="diagnosis"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Diagnosis</FormLabel>
-                  <FormControl>
-                    <Textarea {...field} placeholder="Enter diagnosis" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {/* Advice */}
-            <FormField
-              control={form.control}
-              name="advice"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Doctor's Advice</FormLabel>
-                  <FormControl>
-                    <Textarea {...field} placeholder="Enter advice" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {/* Rest From */}
-            <FormField
-              control={form.control}
-              name="rest_from"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rest From (Date)</FormLabel>
-                  <FormControl>
-                    <Input {...field} type="date" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {/* Rest To */}
-            <FormField
-              control={form.control}
-              name="rest_to"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Rest To (Date)</FormLabel>
-                  <FormControl>
-                    <Input {...field} type="date" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
-
-            {/* Issued Date */}
-            <FormField
-              control={form.control}
-              name="issued_date"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Issued Date</FormLabel>
-                  <FormControl>
-                    <Input {...field} type="date" />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
+              {/* Rest To */}
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="rest_to"
+                placeholder="01-05-2000"
+                label="Rest To (Date)"
+                inputType="date"
+                min={new Date().toISOString().split('T')[0]} //Maximum today select
+              />
+            </div>
+            <Button
+              disabled={loading}
+              type="submit"
+              className="w-full md:w-fit px-6"
+            >
+              Generate & Download{' '}
+              {/* {type === 'create' ? 'Submit' : 'Update'} */}
+            </Button>
           </form>
         </Form>
       </div>
 
       {/* ------------------- RIGHT: LIVE PREVIEW ------------------- */}
+
       <div className="border rounded p-6 bg-gray-50 shadow-sm">
         <h2 className="text-2xl font-bold text-center mb-4 uppercase">
-          Medical Certificate
+          Medical Certificate - Preview
         </h2>
 
         <div className="space-y-3 text-[15px] leading-relaxed">
@@ -197,14 +271,14 @@ import { Textarea } from '@/components/ui/textarea';
           <p>
             The patient is suffering from:{' '}
             <span className="font-semibold">
-              {diagnosis || '_________________________________'}
+              {sickness || '_________________________________'}
             </span>
           </p>
 
           <p>
             I advised the patient:{' '}
             <span className="font-semibold">
-              {advice || '_________________________________'}
+              {description || '_________________________________'}
             </span>
           </p>
 
@@ -226,4 +300,4 @@ import { Textarea } from '@/components/ui/textarea';
       </div>
     </div>
   );
-}
+};
