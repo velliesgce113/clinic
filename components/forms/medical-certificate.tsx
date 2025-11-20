@@ -18,6 +18,7 @@ import MedicalCertificatePDF from '@/components/pdf/MedicalCertificatePDF';
 import { MedicalCertificateFormSchema } from '@/lib/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { sendMedicalCertificateFormEmail } from '@/lib/mailer';
+import { PDFViewer } from '@react-pdf/renderer';
 import Image from 'next/image';
 import { z } from 'zod';
 
@@ -29,6 +30,14 @@ export const MedicalCertificateForm = () => {
   const appointmentId = Number(params?.id);
   const [patientId, setPatientId] = useState('');
   const [doctorId, setDoctorId] = useState('');
+  const [showPreview, setShowPreview] = useState(false);
+  const [previewData, setPreviewData] = useState<any>(null);
+  const [doctorDetails, setDoctorDetails] = useState<any>({
+    name: '',
+    specialization: '',
+    phone: '',
+    department: '',
+  });
   const router = useRouter();
   const form = useForm<z.infer<typeof MedicalCertificateFormSchema>>({
     resolver: zodResolver(MedicalCertificateFormSchema),
@@ -47,19 +56,6 @@ export const MedicalCertificateForm = () => {
     },
   });
 
-  const { watch } = form;
-
-  // Watching values for live preview
-  const patient_name = watch('patient_name');
-  const age = watch('age');
-  const gender = watch('gender');
-  const doctor_name = watch('doctor_name');
-  const sickness = watch('sickness');
-  const description = watch('description');
-  const rest_from = watch('rest_from');
-  const rest_to = watch('rest_to');
-  const issued_date = watch('issued_date');
-
   useEffect(() => {
     if (!appointmentId) return;
 
@@ -71,6 +67,7 @@ export const MedicalCertificateForm = () => {
 
         const patient: any = appointment?.patient;
         const doctor = appointment?.doctor;
+        setDoctorDetails(doctor);
         setPatientId(patient?.id);
         setDoctorId(doctor?.id);
         form.setValue(
@@ -134,6 +131,7 @@ export const MedicalCertificateForm = () => {
         pdfBase64: base64,
         data,
       };
+      router.push(`/record/appointments/${appointmentId}?cat=charts`);
       // await sendMedicalCertificateFormEmail(mailData);
     } catch (err) {
       console.error('PDF generation failed', err);
@@ -146,29 +144,61 @@ export const MedicalCertificateForm = () => {
   > = async (values) => {
     setLoading(true);
 
+    const totalRestDays =
+      values.rest_from && values.rest_to
+        ? Math.ceil(
+            (new Date(values.rest_to).getTime() -
+              new Date(values.rest_from).getTime()) /
+              (1000 * 60 * 60 * 24),
+          ) + 1
+        : 0;
+    const icNo = String(patientId).padStart(10, '0');
     const res = await createMedicalCertificate({
       ...values,
       appointment_id: appointmentId,
       patient_id: patientId,
       doctor_id: doctorId,
-      rest_from: new Date(rest_from),
-      rest_to: new Date(rest_to),
+      rest_from: new Date(values.rest_from),
+      rest_to: new Date(values.rest_to),
     });
 
-    await downloadPdfBlob(values);
+    await downloadPdfBlob({ ...values, doctorDetails, icNo, totalRestDays });
     setLoading(false);
 
     if (res?.success) {
       toast.success(res.msg);
-      // form.reset();
-      // router.refresh();
+      form.reset();
+      router.refresh();
     } else {
       toast.error('Failed to save medical certificate');
     }
   };
-  let doctor_signature_url = '/4.png';
+
+  const handlePreview: SubmitHandler<
+    z.infer<typeof MedicalCertificateFormSchema>
+  > = async (values) => {
+    const totalRestDays =
+      values.rest_from && values.rest_to
+        ? Math.ceil(
+            (new Date(values.rest_to).getTime() -
+              new Date(values.rest_from).getTime()) /
+              (1000 * 60 * 60 * 24),
+          ) + 1
+        : 0;
+    const icNo = String(patientId).padStart(10, '0');
+    const pdfData = {
+      ...values,
+      doctorDetails,
+      icNo,
+      totalRestDays,
+    };
+
+    setPreviewData(pdfData);
+    setShowPreview(true);
+  };
+
   return (
-    <div className="grid grid-cols-1 gap-8">
+    <div className="grid grid-cols-1 gap-8 ">
       {/* ------------------- LEFT: FORM ------------------- */}
       <div className="">
         <h2 className="text-xl font-bold mb-4 border-b pb-2">
@@ -197,14 +227,7 @@ export const MedicalCertificateForm = () => {
                 label="Patient Email"
                 disabled
               />
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="age"
-                placeholder="24"
-                label="Age"
-                disabled
-              />
+
               <CustomInput
                 type="input"
                 control={form.control}
@@ -220,7 +243,7 @@ export const MedicalCertificateForm = () => {
                 control={form.control}
                 name="doctor_name"
                 placeholder="Dr.Vellies"
-                label="Doctor Name"
+                label="Doctor Name (Dr.)"
                 disabled
               />
               <CustomInput
@@ -261,99 +284,28 @@ export const MedicalCertificateForm = () => {
               />
             </div>
 
-            <Button
-              disabled={loading}
-              type="submit"
-              className="w-full md:w-fit px-6"
-            >
-              Generate & Download{' '}
-              {/* {type === 'create' ? 'Submit' : 'Update'} */}
-            </Button>
+            <div className="flex justify-end pt-4 gap-3">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={form.handleSubmit(handlePreview)}
+              >
+                Preview
+              </Button>
+
+              <Button type="submit">Generate & Download </Button>
+            </div>
           </form>
         </Form>
       </div>
 
-      {/* ------------------- RIGHT: LIVE PREVIEW ------------------- */}
-
-      <div className="border rounded p-6 bg-gray-50 shadow-sm">
-        {/* <h2 className="text-2xl font-bold text-center mb-4 uppercase">
-          Medical Certificate - Preview
-        </h2> */}
-        <div className="mb-10">
-          <Image
-            src={'/certificate_header.png'}
-            width={220}
-            height={60}
-            alt="Doctor Signature"
-            className="w-full h-full "
-          />
+      {showPreview && (
+        <div className="mt-10 border p-4 shadow max-w-[800px]">
+          <PDFViewer width="100%" height="900">
+            <MedicalCertificatePDF data={previewData} />
+          </PDFViewer>
         </div>
-        <h2 className="text-2xl font-bold text-center mb-4 uppercase">
-          Medical Certificate
-        </h2>
-        <div className="space-y-3 text-[15px] leading-relaxed">
-          <p>
-            This is to certify that{' '}
-            <span className="font-semibold">{patient_name || '_________'}</span>{' '}
-            aged <span className="font-semibold">{age || '__'}</span> years,
-            gender <span className="font-semibold">{gender || '___'}</span> was
-            examined by me.
-          </p>
-
-          <p>
-            The patient is suffering from:{' '}
-            <span className="font-semibold">
-              {sickness || '_________________________________'}
-            </span>
-          </p>
-
-          <p>
-            I advised the patient:{' '}
-            <span className="font-semibold">
-              {description || '_________________________________'}
-            </span>
-          </p>
-
-          <p>
-            The patient is advised rest from{' '}
-            <span className="font-semibold">{rest_from || '____'}</span> to{' '}
-            <span className="font-semibold">{rest_to || '____'}</span>.
-          </p>
-
-          <p className="mt-5">
-            Issued on:{' '}
-            <span className="font-semibold">{issued_date || '__________'}</span>
-          </p>
-
-          {/* <Image
-            src={doctor_signature_url}
-            width={100}
-            height={100}
-            alt="Doctor"
-            className="w-full h-full object-cover"
-          /> */}
-          <div className="mt-10 font-semibold flex justify-end">
-            <div className="flex flex-col items-end">
-              {/* Signature Image */}
-              <div className="w-[100px] h-[60px]">
-                <Image
-                  src={doctor_signature_url}
-                  width={220}
-                  height={60}
-                  alt="Doctor Signature"
-                  className="w-full h-full "
-                />
-              </div>
-
-              {/* Doctor Name */}
-              <span className="mt-2 text-right block w-full">
-                {/* Doctor Signature */}
-                Dr. {doctor_name || 'Doctor Signature'}
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
+      )}
     </div>
   );
 };

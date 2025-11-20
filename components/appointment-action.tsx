@@ -61,16 +61,16 @@ export const AppointmentAction = ({
             // Extract doctor ID
             const doctorId = availableDoctor.data.doctor_id;
 
-// console.log({ doctorId });
+            // console.log({ doctorId });
             // Call your function with valid doctor ID
             await checkAndMaintainConsultation(doctorId);
           } else {
             console.warn('No valid doctor found to maintain consultation.');
             //  console.log(14);
-             setIsLoading(false);
-             router.refresh();
-             onSuccess?.();
-             toast.error(res.msg);
+            setIsLoading(false);
+            router.refresh();
+            onSuccess?.();
+            toast.error(res.msg);
           }
         } else {
           // console.log(11);
@@ -116,7 +116,7 @@ export const AppointmentAction = ({
     // 3️⃣ Show result
     if (res?.success) {
       // console.log(17);
-      toast.success("Added next consultation.");
+      toast.success('Added next consultation.');
       router.refresh();
       onSuccess?.();
       // console.log(18);
@@ -137,7 +137,11 @@ export const AppointmentAction = ({
             <Button
               variant="outline"
               disabled={
-                status === 'PENDING' || isLoading || status === 'COMPLETED'
+                status === 'PENDING' ||
+                isLoading ||
+                status === 'COMPLETED' ||
+                status === 'BILLING' ||
+                status === 'SCHEDULED'
               }
               className="bg-yellow-200 text-black"
               onClick={() => setSelected('PENDING')}
@@ -147,14 +151,18 @@ export const AppointmentAction = ({
             <Button
               variant="outline"
               disabled={
-                status === 'ARRIVED' || isLoading || status === 'COMPLETED'
+                status === 'ARRIVED' ||
+                isLoading ||
+                status === 'COMPLETED' ||
+                status === 'BILLING' ||
+                status === 'SCHEDULED'
               }
               className="bg-blue-200 text-black"
               onClick={() => setSelected('ARRIVED')}
             >
               Arrived
             </Button>
-            <Button
+            {/* <Button
               variant="outline"
               disabled={
                 status === 'COMPLETED' || isLoading || status === 'COMPLETED'
@@ -163,11 +171,15 @@ export const AppointmentAction = ({
               onClick={() => setSelected('COMPLETED')}
             >
               Completed
-            </Button>
+            </Button> */}
             <Button
               variant="outline"
               disabled={
-                status === 'CANCELLED' || isLoading || status === 'COMPLETED'
+                status === 'CANCELLED' ||
+                isLoading ||
+                status === 'COMPLETED' ||
+                status === 'BILLING' ||
+                status === 'SCHEDULED'
               }
               className="bg-red-200 text-black"
               onClick={() => setSelected('CANCELLED')}
@@ -182,9 +194,7 @@ export const AppointmentAction = ({
           <>
             <Button
               variant="outline"
-              disabled={
-                status === 'BILLING' || isLoading || status === 'BILLING'
-              }
+              disabled={status === 'BILLING' || isLoading}
               className="bg-emerald-200 text-black"
               onClick={() => setSelected('BILLING')}
             >
@@ -226,7 +236,7 @@ export const AppointmentAction = ({
             >
               Arrived
             </Button>
-            <Button
+            {/* <Button
               variant="outline"
               disabled={
                 status === 'COMPLETED' || isLoading || status === 'COMPLETED'
@@ -235,7 +245,7 @@ export const AppointmentAction = ({
               onClick={() => setSelected('COMPLETED')}
             >
               Completed
-            </Button>
+            </Button> */}
             <Button
               variant="outline"
               disabled={

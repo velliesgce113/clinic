@@ -9,8 +9,21 @@ import {
 } from '@react-pdf/renderer';
 
 const styles = StyleSheet.create({
-  page: { padding: 30, fontSize: 11, fontFamily: 'Helvetica' },
-
+  // page: { padding: 30, fontSize: 11, fontFamily: 'Helvetica' },
+  // page: {
+  //   padding: 35,
+  //   fontSize: 11,
+  //   fontFamily: 'Helvetica',
+  //   lineHeight: 1,
+  // },
+  page: {
+    paddingTop: 35,
+    paddingLeft: 35,
+    paddingRight: 35,
+    paddingBottom: 70, // ← ADDED
+    fontSize: 11,
+    fontFamily: 'Helvetica',
+  },
   title: {
     fontSize: 16,
     fontWeight: 'bold',
@@ -197,10 +210,9 @@ export default function ReferralLetterPDF({ data }: { data: any }) {
         <View style={styles.footer}>
           <Text style={{ fontWeight: 'bold' }}>Referring Doctor Details:</Text>
 
-          <Text>Name: {fromDoc.name}</Text>
-          <Text>Department: {fromDoc.details?.department}</Text>
-          <Text>Specialization: {fromDoc.details?.specialization}</Text>
-          <Text>Phone: {fromDoc.phone}</Text>
+          <Text>Dr.{fromDoc.name}</Text>
+          <Text>{fromDoc.details?.specialization}</Text>
+          <Text>{fromDoc.phone}</Text>
 
           <View style={styles.signature}>
             <Text>______________________________</Text>
@@ -208,6 +220,13 @@ export default function ReferralLetterPDF({ data }: { data: any }) {
           </View>
         </View>
         {/* PAGE NUMBER */}
+        <Text
+          style={styles.pageNumber}
+          render={({ pageNumber, totalPages }) =>
+            `Page ${pageNumber} of ${totalPages}`
+          }
+          fixed
+        />
         <Text
           style={styles.pageNumber}
           render={({ pageNumber, totalPages }) =>
