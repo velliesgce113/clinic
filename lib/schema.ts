@@ -430,6 +430,8 @@ export const MedicalCertificateFormSchema = z.object({
 
   gender: z.string().min(1, 'Gender is required'),
 
+  email: z.string().email('Invalid email address.'),
+
   doctor_name: z.string().min(1, 'Doctor name is required'),
 
   specialization: z.string().min(0, 'Specialization is required'),

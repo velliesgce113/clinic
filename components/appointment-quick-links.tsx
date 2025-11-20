@@ -189,14 +189,18 @@ export const AppointmentQuickLinks = ({
             </div>
 
             <div className="mt-4">
-              <ViewAppointment
-                id={selectedPatient}
-                userRole={userRole}
-                userId={staffId}
-                onSuccess={() => {
-                  closeAppointmentModal();
-                }}
-              />
+              {selectedPatient ? (
+                <ViewAppointment
+                  id={selectedPatient}
+                  userRole={userRole}
+                  userId={staffId}
+                  onSuccess={() => {
+                    closeAppointmentModal();
+                  }}
+                />
+              ) : (
+                'Loading...'
+              )}
             </div>
           </SheetContent>
         </Sheet>

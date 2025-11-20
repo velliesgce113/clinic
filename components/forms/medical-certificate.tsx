@@ -36,6 +36,7 @@ export const MedicalCertificateForm = () => {
       patient_name: '',
       age: '',
       gender: '',
+      email: '',
       doctor_name: '',
       sickness: '',
       specialization: '',
@@ -81,6 +82,7 @@ export const MedicalCertificateForm = () => {
           form.setValue('age', age.toString());
         }
         form.setValue('gender', patient?.gender);
+        form.setValue('email', patient?.email);
         form.setValue('doctor_name', doctor?.name);
         form.setValue('specialization', doctor?.details?.specialization);
       } catch (err) {
@@ -128,7 +130,6 @@ export const MedicalCertificateForm = () => {
       }_${Date.now()}.pdf`;
       link.click();
       URL.revokeObjectURL(link.href);
-      data.email = 'geto.cloud@gmail.com';
       let mailData = {
         pdfBase64: base64,
         data,
@@ -186,6 +187,14 @@ export const MedicalCertificateForm = () => {
                 name="patient_name"
                 placeholder="John"
                 label="Patient Name"
+                disabled
+              />
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="email"
+                placeholder="vellies@gamil.com"
+                label="Patient Email"
                 disabled
               />
               <CustomInput
