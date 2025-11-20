@@ -18,7 +18,7 @@ import MedicalCertificatePDF from '@/components/pdf/MedicalCertificatePDF';
 import { MedicalCertificateFormSchema } from '@/lib/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { sendMedicalCertificateFormEmail } from '@/lib/mailer';
-
+import Image from 'next/image';
 import { z } from 'zod';
 
 export type PatientFormType = z.infer<typeof MedicalCertificateFormSchema>;
@@ -134,7 +134,7 @@ export const MedicalCertificateForm = () => {
         pdfBase64: base64,
         data,
       };
-      await sendMedicalCertificateFormEmail(mailData);
+      // await sendMedicalCertificateFormEmail(mailData);
     } catch (err) {
       console.error('PDF generation failed', err);
       toast.error('Failed to generate PDF');
@@ -166,7 +166,7 @@ export const MedicalCertificateForm = () => {
       toast.error('Failed to save medical certificate');
     }
   };
-
+  let doctor_signature_url = '/4.png';
   return (
     <div className="grid grid-cols-1 gap-8">
       {/* ------------------- LEFT: FORM ------------------- */}
@@ -276,10 +276,21 @@ export const MedicalCertificateForm = () => {
       {/* ------------------- RIGHT: LIVE PREVIEW ------------------- */}
 
       <div className="border rounded p-6 bg-gray-50 shadow-sm">
-        <h2 className="text-2xl font-bold text-center mb-4 uppercase">
+        {/* <h2 className="text-2xl font-bold text-center mb-4 uppercase">
           Medical Certificate - Preview
+        </h2> */}
+        <div className="mb-10">
+          <Image
+            src={'/certificate_header.png'}
+            width={220}
+            height={60}
+            alt="Doctor Signature"
+            className="w-full h-full "
+          />
+        </div>
+        <h2 className="text-2xl font-bold text-center mb-4 uppercase">
+          Medical Certificate
         </h2>
-
         <div className="space-y-3 text-[15px] leading-relaxed">
           <p>
             This is to certify that{' '}
@@ -314,9 +325,33 @@ export const MedicalCertificateForm = () => {
             <span className="font-semibold">{issued_date || '__________'}</span>
           </p>
 
-          <p className="text-right mt-10 font-semibold">
-            {doctor_name || 'Doctor Signature'}
-          </p>
+          {/* <Image
+            src={doctor_signature_url}
+            width={100}
+            height={100}
+            alt="Doctor"
+            className="w-full h-full object-cover"
+          /> */}
+          <div className="mt-10 font-semibold flex justify-end">
+            <div className="flex flex-col items-end">
+              {/* Signature Image */}
+              <div className="w-[100px] h-[60px]">
+                <Image
+                  src={doctor_signature_url}
+                  width={220}
+                  height={60}
+                  alt="Doctor Signature"
+                  className="w-full h-full "
+                />
+              </div>
+
+              {/* Doctor Name */}
+              <span className="mt-2 text-right block w-full">
+                {/* Doctor Signature */}
+                Dr. {doctor_name || 'Doctor Signature'}
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>

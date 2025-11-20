@@ -1,5 +1,12 @@
 import React from 'react';
-import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
+import {
+  Document,
+  Page,
+  Text,
+  View,
+  StyleSheet,
+  Image,
+} from '@react-pdf/renderer';
 
 const styles = StyleSheet.create({
   page: { padding: 30, fontSize: 11, fontFamily: 'Helvetica' },
@@ -8,7 +15,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: 'bold',
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: 28,
+    marginTop: 10,
     textDecoration: 'underline',
   },
 
@@ -35,10 +43,16 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: 'grey',
   },
+  header: {
+    width: '100%',
+    marginBottom: 20,
+  },
+  headerImage: {
+    width: '100%',
+  },
 });
 
 export default function ReferralLetterPDF({ data }: { data: any }) {
-
   console.log({ data });
   const p = data;
 
@@ -57,6 +71,9 @@ export default function ReferralLetterPDF({ data }: { data: any }) {
   return (
     <Document>
       <Page size="A4" style={styles.page}>
+        <View style={styles.header}>
+          <Image src="/certificate_header.png" style={styles.headerImage} />
+        </View>
         {/* TITLE */}
         <Text style={styles.title}>REFERRAL LETTER</Text>
 
@@ -113,7 +130,6 @@ export default function ReferralLetterPDF({ data }: { data: any }) {
               Diagnosis: {diagnosis.diagnosis}
             </Text>
             <Text style={styles.longText}>Symptoms: {diagnosis.symptoms}</Text>
-          
           </View>
         )}
 
