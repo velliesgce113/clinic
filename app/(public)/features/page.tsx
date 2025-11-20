@@ -78,7 +78,7 @@ const Features = () => {
         <div className="text-center mb-16 animate-fade-in">
           <h1 className="text-4xl font-bold mb-4">Features</h1>
           <p className="text-xl text-gray-600">
-            Discover the powerful features that make Clinic HMS the leading
+            Discover the powerful features that make IHIS the leading
             choice for healthcare providers
           </p>
         </div>

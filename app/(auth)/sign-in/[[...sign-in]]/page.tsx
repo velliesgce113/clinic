@@ -89,7 +89,10 @@ export default function LoginForm() {
           className="mb-3"
         />
         <h1 className="text-2xl md:text-3xl font-bold text-gray-800 text-center">
-          Clinic Management System
+          IHIS 
+        </h1>
+        <h1 className="text-2xl md:text-3xl font-bold text-gray-800 text-center">
+         Clinic Management System
         </h1>
         <p className="text-gray-500 text-sm mt-1">Sign in to continue</p>
       </div>

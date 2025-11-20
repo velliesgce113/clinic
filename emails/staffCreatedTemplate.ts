@@ -3,7 +3,7 @@ export const staffCreatedTemplate = `
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <title>Welcome to Clinic HMS</title>
+    <title>Welcome to IHIS</title>
     <style>
       body {
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -62,7 +62,7 @@ export const staffCreatedTemplate = `
 
   <body>
     <div class="container">
-      <h2>Welcome to Clinic HMS</h2>
+      <h2>Welcome to IHIS</h2>
 
       <p>Hi <strong>{{fullName}}</strong>,</p>
 
@@ -87,7 +87,7 @@ export const staffCreatedTemplate = `
         For your security, please change your password after your first login.
       </p>
 
-      <p>Warm regards,<br /><strong>The Clinic HMS Admin Team</strong></p>
+      <p>Warm regards,<br /><strong>The IHIS Admin Team</strong></p>
 
       <div class="footer">
         <p>

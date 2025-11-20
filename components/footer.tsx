@@ -5,7 +5,7 @@ export const Footer = () => {
     <footer className="px-6 py-12 bg-gray-900 text-gray-300">
       <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
         <div>
-          <h3 className="text-white font-bold mb-4">Clinic HMS</h3>
+          <h3 className="text-white font-bold mb-4">IHIS</h3>
           <p className="text-sm">
             Enterprise hospital management solution trusted by leading
             healthcare providers.

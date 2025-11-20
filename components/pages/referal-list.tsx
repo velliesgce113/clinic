@@ -98,7 +98,7 @@ export default function ReferralListClient({
 
       <Table columns={columns} data={data} renderRow={renderRow} />
 
-      {totalPages > 1 && (
+      {totalPages > 0 && (
         <Pagination
           totalPages={totalPages}
           currentPage={currentPage}

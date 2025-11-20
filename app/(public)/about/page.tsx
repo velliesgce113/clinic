@@ -6,7 +6,7 @@ const About = () => {
     <div className="min-h-screen bg-background">
       <div className="max-w-6xl mx-auto px-6 py-16">
         <div className="text-center mb-16 animate-fade-in">
-          <h1 className="text-4xl font-bold mb-4">About Clinic HMS</h1>
+          <h1 className="text-4xl font-bold mb-4">About IHIS</h1>
           <p className="text-xl text-gray-600">
             Leading the future of healthcare management
           </p>

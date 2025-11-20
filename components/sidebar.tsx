@@ -65,7 +65,7 @@ export const LogoLink = () => (
         />
       </div>
       <span className="hidden lg:flex text-base 2xl:text-xl font-bold">
-        CMS
+        IHIS
       </span>
     </Link>
   </div>

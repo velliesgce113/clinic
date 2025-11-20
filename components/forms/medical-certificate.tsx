@@ -17,6 +17,7 @@ import { pdf } from '@react-pdf/renderer';
 import MedicalCertificatePDF from '@/components/pdf/MedicalCertificatePDF';
 import { MedicalCertificateFormSchema } from '@/lib/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { sendMedicalCertificateFormEmail } from '@/lib/mailer';
 
 import { z } from 'zod';
 
@@ -113,6 +114,13 @@ export const MedicalCertificateForm = () => {
   const downloadPdfBlob = async (data: any) => {
     try {
       const blob = await pdf(<MedicalCertificatePDF data={data} />).toBlob();
+      const base64 = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result as string);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
       link.download = `medical-certificate_${
@@ -120,6 +128,12 @@ export const MedicalCertificateForm = () => {
       }_${Date.now()}.pdf`;
       link.click();
       URL.revokeObjectURL(link.href);
+      data.email = 'geto.cloud@gmail.com';
+      let mailData = {
+        pdfBase64: base64,
+        data,
+      };
+      await sendMedicalCertificateFormEmail(mailData);
     } catch (err) {
       console.error('PDF generation failed', err);
       toast.error('Failed to generate PDF');
@@ -145,8 +159,8 @@ export const MedicalCertificateForm = () => {
 
     if (res?.success) {
       toast.success(res.msg);
-      form.reset();
-      router.refresh();
+      // form.reset();
+      // router.refresh();
     } else {
       toast.error('Failed to save medical certificate');
     }

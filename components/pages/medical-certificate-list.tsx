@@ -49,18 +49,18 @@ export default function MedicalCertificateListClient({
     console.log({ item });
     return (
       <tr key={item.id} className="border-b border-gray-200 even:bg-slate-50">
-        <td className="">
+        <td className="py-3">
           {item.patient?.first_name} {item.patient?.last_name}
         </td>
-        <td className="hidden md:table-cell ">{item.doctor?.name}</td>
-        <td className="hidden lg:table-cell  max-w-[20px] truncate">
+        <td className="hidden md:table-cell py-3">{item.doctor?.name}</td>
+        <td className="hidden lg:table-cell  max-w-[20px] truncate py-3">
           {item.sickness}
         </td>{' '}
-        <td className="hidden lg:table-cell ">
+        <td className="hidden lg:table-cell py-3">
           {format(new Date(item.rest_from), 'dd MMM yyyy') || ''} -{' '}
           {format(new Date(item.rest_to), 'dd MMM yyyy')}
         </td>{' '}
-        <td className="hidden lg:table-cell">
+        <td className="hidden lg:table-cell py-3">
           {format(new Date(item.created_at), 'dd MMM yyyy')}
         </td>
       </tr>
@@ -93,7 +93,7 @@ export default function MedicalCertificateListClient({
 
       <Table columns={columns} data={data} renderRow={renderRow} />
 
-      {totalPages > 1 && (
+      {totalPages > 0 && (
         <Pagination
           totalPages={totalPages}
           currentPage={currentPage}
