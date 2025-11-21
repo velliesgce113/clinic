@@ -15,10 +15,10 @@ import { STATUS } from '@/utils/settings';
 import { UserStatus } from '@prisma/client';
 
 const TYPES = [
-  { label: 'Nurse', value: 'NURSE' },
+  // { label: 'Nurse', value: 'NURSE' },
   { label: 'Laboratory', value: 'LABORATORY' },
   { label: 'Pharmacy', value: 'PHARMACY' },
-  { label: 'Account', value: 'ACCOUNT' },
+  // { label: 'Account', value: 'ACCOUNT' },
   { label: 'Reception', value: 'RECEPTION' },
 ];
 

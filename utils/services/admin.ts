@@ -1,25 +1,36 @@
-import db from "@/lib/db";
-import { Prisma } from "@prisma/client";
-import { daysOfWeek } from "..";
-import { processAppointments } from "./patient";
-import { isAuthenticatedUser } from "../is-authenticated";
+import db from '@/lib/db';
+import { Prisma } from '@prisma/client';
+import { daysOfWeek } from '..';
+import { processAppointments } from './patient';
+import { isAuthenticatedUser } from '../is-authenticated';
 
 export async function getAdminDashboardStatistics() {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "ADMIN") {
-      throw new Error("Unauthorized");
+    if (session.role !== 'ADMIN') {
+      throw new Error('Unauthorized');
     }
 
     const today = new Date().getDay();
 
     const todayDay = daysOfWeek[today];
 
-    const [totalPatient, totalDoctors, appointments, doctors] =
+    const [totalPatient, totalDoctors, totalStaffs, appointments] =
       await Promise.all([
         db.patient.count(),
-        db.user.count(),
+        db.user.count({
+          where: {
+            role: 'DOCTOR', // or whatever your enum value is
+          },
+        }),
+        db.user.count({
+          where: {
+            role: {
+              notIn: ['DOCTOR', 'ADMIN'],
+            },
+          },
+        }),
         db.appointment.findMany({
           include: {
             patient: {
@@ -44,41 +55,24 @@ export async function getAdminDashboardStatistics() {
           },
           orderBy: { appointment_date: 'desc' },
         }),
-        db.user.findMany({
-          where: {
-            role: 'DOCTOR',
-            WorkingDays: { some: { day: todayDay } },
-          },
-          select: {
-            id: true,
-            name: true,
-            details: true,
-            img: true,
-            WorkingDays: true,
-            colorCode: true,
-          },
-          take: 5,
-        }),
       ]);
 
     const { appointmentCounts, monthlyData } = await processAppointments(
-      appointments
+      appointments,
     );
 
-    const last5Records = appointments?.slice(0, 5);
 
     return {
       totalPatient,
       appointmentCounts,
-      last5Records,
       totalAppointments: appointments?.length,
-      availableDoctors: doctors,
       totalDoctors,
+      totalStaffs,
       monthlyData,
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -87,13 +81,13 @@ export async function getServices() {
     await isAuthenticatedUser();
 
     const data = await db.services.findMany({
-      orderBy: { name: "asc" },
+      orderBy: { name: 'asc' },
     });
 
     if (!data) {
       return {
         success: false,
-        message: "Data not found",
+        message: 'Data not found',
         status: 404,
         data: [],
       };
@@ -105,7 +99,7 @@ export async function getServices() {
     };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
 
@@ -128,15 +122,15 @@ export async function getUsers({
 
     const SKIP = (PAGE_NUMBER - 1) * LIMIT;
 
-    const where :any= {
+    const where: any = {
       ...(search && {
         OR: [
-          { email: { contains: search, mode: "insensitive" } },
-          { name: { contains: search, mode: "insensitive" } },
-          { id: { contains: search, mode: "insensitive" } },
+          { email: { contains: search, mode: 'insensitive' } },
+          { name: { contains: search, mode: 'insensitive' } },
+          { id: { contains: search, mode: 'insensitive' } },
         ],
       }),
-      ...(role && role !== "ALL" && { role: role }),
+      ...(role && role !== 'ALL' && { role: role }),
     };
 
     const [data, totalRecord] = await Promise.all([
@@ -145,7 +139,7 @@ export async function getUsers({
         skip: SKIP,
         take: LIMIT,
 
-        orderBy: { id: "desc" },
+        orderBy: { id: 'desc' },
       }),
       db.user.count({
         where: where,
@@ -156,7 +150,7 @@ export async function getUsers({
       return {
         success: false,
         data: [],
-        message: "Data not found",
+        message: 'Data not found',
         status: 404,
       };
     }
@@ -165,6 +159,6 @@ export async function getUsers({
     return { data, totalRecord, totalPages, currentPage: PAGE_NUMBER };
   } catch (error) {
     console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }

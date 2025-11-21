@@ -51,12 +51,12 @@ export const RecentAppointments = ({ data }: RecentAppointmentProps) => {
         <ProfileImage
           className="hidden md:flex"
           url={item?.patient?.img!}
-          name={item?.patient?.first_name + " " + item?.patient?.last_name}
+          name={item?.patient?.first_name + ' ' + item?.patient?.last_name}
           bgColor={item?.patient?.colorCode!}
         />
         <div>
           <h3 className="text-sm md:text-base md:font-medium uppercase">
-            {item?.patient?.first_name + " " + item?.patient?.last_name}
+            {item?.patient?.first_name + ' ' + item?.patient?.last_name}
           </h3>
           <span className="text-xs capitalize">
             {item?.patient?.gender.toLowerCase()}
@@ -90,13 +90,14 @@ export const RecentAppointments = ({ data }: RecentAppointmentProps) => {
       </td>
       <td>
         <div className="flex items-center gap-x-2">
-          <ViewAppointment id={item?.id} />
+          {/* <ViewAppointment id={item?.id} /> */}
 
           <Link
             href={`/record/appointments/${item.id}`}
-            className="hover:underline text-xs md:text-sm"
+            // className="hover:underline text-xs md:text-sm"
+            className="hover:underline text-xs md:text-sm w-fit px-2 py-1 rounded-full capitalize text-xs lg:text-sm bg-blue-200"
           >
-            See All
+            View
           </Link>
         </div>
       </td>

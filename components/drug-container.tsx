@@ -163,17 +163,19 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
       {!data || data.length === 0 ? (
         <div className="flex flex-col items-center justify-center mt-20">
           <NoDataFound note="No Drug found for this appointment" />
-          <Button
-            size="lg"
-            className="text-white text-sm md:text-base mt-4"
-            onClick={() => openPrescriptionModal('create')}
-          >
-            <Plus size={22} className="text-white" />
-            Add Drug
-            <span className="ml-2 text-xs md:text-sm font-medium text-gray-300">
-              (New)
-            </span>
-          </Button>
+          { doctor_id === userId && (
+            <Button
+              size="lg"
+              className="text-white text-sm md:text-base mt-4"
+              onClick={() => openPrescriptionModal('create')}
+            >
+              <Plus size={22} className="text-white" />
+              Add Drug
+              <span className="ml-2 text-xs md:text-sm font-medium text-gray-300">
+                (New)
+              </span>
+            </Button>
+          )}
         </div>
       ) : (
         <>
@@ -186,9 +188,7 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
           </div>
           <div className="mt-4">
             <Table columns={columns} data={data} renderRow={renderRow} />
-
           </div>
-
         </>
       )}
 
@@ -202,9 +202,7 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
           <div className="flex justify-between mb-4 items-center">
             <SheetHeader>
               <SheetTitle>
-                {type === 'create'
-                  ? 'Add New Drug'
-                  : 'Edit Drug'}
+                {type === 'create' ? 'Add New Drug' : 'Edit Drug'}
               </SheetTitle>
             </SheetHeader>
             <div

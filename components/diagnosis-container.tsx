@@ -1,10 +1,8 @@
 import { auth } from '@/lib/auth';
 import { Plus } from "lucide-react";
 import Link from "next/link";
-
 import db from "@/lib/db";
 import { Diagnosis, MedicalRecords } from "@prisma/client";
-
 import { MedicalHistoryCard } from "./cards/medical-history-card";
 import { NoDataFound } from "./no-data-found";
 import { Button } from "./ui/button";
@@ -68,7 +66,7 @@ export const DiagnosisContainer = async ({
       {diagnosis?.length === 0 || !diagnosis ? (
         <div className="flex flex-col items-center justify-center mt-20">
           <NoDataFound note="No Diagnosis found for this appointment" />
-          {/* {data?.id && doctor_id === userId && ( */}
+          {data?.id && doctor_id === userId && (
           <Link href={`/diagnosis/${data?.id}`}>
             <Button size="lg" className="text-white text-sm md:text-base mt-4">
               <Plus size={22} className="text-white" />
@@ -78,16 +76,8 @@ export const DiagnosisContainer = async ({
               </span>
             </Button>
           </Link>
-          {/* <Link href={`/drug/${data?.id}`}>
-            <Button size="lg" className="text-white text-sm md:text-base mt-4">
-              <Plus size={22} className="text-white" />
-              Add Drug
-              <span className="ml-2 text-xs md:text-sm font-medium text-gray-300">
-                (New)
-              </span>
-            </Button>
-          </Link> */}
-          {/* )} */}
+       
+          )}
         </div>
       ) : (
         <section className="space-y-6">

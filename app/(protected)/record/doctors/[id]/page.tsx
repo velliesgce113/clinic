@@ -18,11 +18,12 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
   const params = await props.params;
   const { data, totalAppointment } = await getDoctorById(params.id);
 
+console.log({data});
   if (!data) return null;
 
   return (
     <Card className="h-full rounded-xl py-6 px-3 2xl:p-6 flex flex-col lg:flex-row gap-6">
-      <div className="w-full lg:w-[70%]">
+      <div className="w-full">
         {/* TOP*/}
         <div className="flex flex-col lg:flex-row gap-4">
           {/* DOCTOR INFO */}
@@ -38,9 +39,6 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
               <div className="flex items-center gap-4">
                 <h1 className="text-xl font-semibold uppercase">{data.name}</h1>
               </div>
-              <p className="text-sm text-gray-500">
-                {data?.address || 'No address information'}
-              </p>
               <div className="mt-4 flex items-center justify-between gap-2 flex-wrap text-xs font-medium">
                 <div className="w-full flex text-base">
                   <span>License #: </span>
@@ -53,10 +51,6 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
                   <span className="capitalize">
                     {data?.details?.specialization}
                   </span>
-                </div>
-                <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
-                  <BsPersonWorkspace className="text-lg" />
-                  <span>{data?.type}</span>
                 </div>
                 <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
                   <MdEmail className="text-lg" />
@@ -110,11 +104,11 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
         </div>
         {/* RECENT APPOINTMENTS */}
         <div className="bg-background rounded-xl p-4 mt-8">
-          <RecentAppointments data={data?.appointments as any} />
+          <RecentAppointments data={data?.doctorAppointments as any} />
         </div>
       </div>
       {/* RIGHT SIDE */}
-      <div className="w-full lg:w-[30%] flex flex-col gap-4">
+      {/* <div className="w-full lg:w-[30%] flex flex-col gap-4">
         <Card className="p-4 rounded-md">
           <h1 className="text-xl font-semibold">Quick Links</h1>
           <div className="mt-4 flex gap-4 flex-wrap text-xs text-gray-500">
@@ -133,7 +127,7 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
           </div>
         </Card>
         <RatingContainer id={params?.id} />
-      </div>
+      </div> */}
     </Card>
   );
 };

@@ -3,14 +3,13 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-
+import { useEffect, useState } from 'react';
 import { addNewVitalSigns } from "@/app/actions/appointment";
 import { VitalSignsSchema } from "@/lib/schema";
-
+import { auth } from '@/lib/auth';
 import { CustomInput } from "../custom-inputs";
 import { Button } from "../ui/button";
 import { CardDescription, CardHeader } from "../ui/card";
@@ -36,6 +35,7 @@ export const AddVitalSigns = ({
 }: DataProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
+  const [userId, setUserId] = useState<string | null>(null);
 
   const form = useForm<z.infer<typeof VitalSignsSchema>>({
     resolver: zodResolver(VitalSignsSchema),
@@ -52,6 +52,14 @@ export const AddVitalSigns = ({
       oxygen_saturation: 0,
     },
   });
+    useEffect(() => {
+      const fetchAll = async () => {
+        const session = await auth();
+        setUserId(session?.userId || null);
+      };
+
+      fetchAll();
+    }, [appointment_id]);
 
   const handleOnSubmit = async (values: z.infer<typeof VitalSignsSchema>) => {
     try {
@@ -82,6 +90,7 @@ export const AddVitalSigns = ({
     <>
       <Dialog>
         <DialogTrigger asChild>
+           { doctor_id === userId && (
           <Button
             size="sm"
             variant="outline"
@@ -89,6 +98,7 @@ export const AddVitalSigns = ({
           >
             <Plus size={22} className="text-gray-500" /> Add Vital Signs
           </Button>
+           )}
         </DialogTrigger>
         <DialogContent>
           <CardHeader className="px-0">

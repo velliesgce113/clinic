@@ -19,7 +19,7 @@ import {
   Airplay,
   Stethoscope,
   BookOpen,
-  FileText
+  FileText,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -55,11 +55,11 @@ const SidebarIcon = ({ Icon }: { Icon: LucideIcon }) => {
 export const LogoLink = () => (
   <div className="flex items-center justify-center lg:justify-start gap-2">
     <Link href="/" className="flex items-center gap-2">
-      <div className="p-1.5 rounded-md text-white">
+      <div className="rounded-md text-white">
         <Image
           src={'/logo.png'}
-          width={30}
-          height={30}
+          width={35}
+          height={35}
           alt="Doctor"
           className="w-full h-full object-cover"
         />
@@ -105,6 +105,7 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Doctors',
           href: '/record/doctors',
+          activePaths: ['/record/doctors'],
           access: ['admin', 'nurse'],
           icon: User,
         },
@@ -266,7 +267,7 @@ export const Sidebar = (userRole: any) => {
   ];
 
   return (
-    <Card className="h-full p-4 flex flex-col justify-between gap-4 overflow-y-scroll bg-gray-100">
+    <Card className="h-full px-4 py-2 flex flex-col justify-between gap-4 overflow-y-scroll bg-gray-100">
       <div>
         <LogoLink />
         <div className="mt-4 text-sm">
