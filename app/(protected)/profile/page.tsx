@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { z } from 'zod';
-
+import { Loader } from '@/components/loader';
 import { getProfile, updateProfile, updatePassword } from '@/app/actions/auth';
 import { CustomInput } from '@/components/custom-inputs';
 import { Button } from '@/components/ui/button';
@@ -14,13 +14,39 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Form } from '@/components/ui/form';
 import { ProfileSchema } from '@/lib/schema';
-
+import { logout } from '@/lib/auth';
+import { useRouter } from 'next/navigation';
 // ✅ Password Schema
-const PasswordSchema = z.object({
-  currentPassword: z.string().min(6, 'Current password required'),
-  newPassword: z.string().min(6, 'New password must be at least 6 chars'),
-  confirmPassword: z.string().min(6, 'Please confirm password'),
-});
+// const PasswordSchema = z.object({
+//   currentPassword: z.string().min(6, 'Current password required'),
+//   newPassword: z.string().min(6, 'New password must be at least 6 chars'),
+//   confirmPassword: z.string().min(6, 'Please confirm password'),
+// });
+
+const PasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(1, 'Password is required')
+      .min(8, 'Password must have than 8 characters')
+      .regex(
+        /^(?=.*\d)(?=.*[!@#$%^&*])(?=.*[a-z])(?=.*[A-Z]).{8,}$/,
+        'Password must contain at least 8 characters that includes at least 1 uppercase, 1 lowercase, 1 number and 1 special character.',
+      ),
+    newPassword: z
+      .string()
+      .min(1, 'Password is required')
+      .min(8, 'Password must have than 8 characters')
+      .regex(
+        /^(?=.*\d)(?=.*[!@#$%^&*])(?=.*[a-z])(?=.*[A-Z]).{8,}$/,
+        'Password must contain at least 8 characters that includes at least 1 uppercase, 1 lowercase, 1 number and 1 special character.',
+      ),
+    confirmPassword: z.string().min(1, 'Confirm password is required'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Passwords don't match",
+    path: ['confirmPassword'],
+  });
 
 export default function ProfilePage() {
   const [loading, setLoading] = useState(true);
@@ -29,6 +55,7 @@ export default function ProfilePage() {
     newPassword: false,
     confirmPassword: false,
   });
+  const router = useRouter();
 
   // ✅ Profile form
   const form = useForm<z.infer<typeof ProfileSchema>>({
@@ -95,7 +122,9 @@ export default function ProfilePage() {
       });
 
       if (res.status === 200) {
-        toast.success(res.message);
+        toast.success('Password updated successfully. Please login again.');
+        await logout();
+        router.push('/sign-in');
         passwordForm.reset();
       } else {
         toast.error(res.message);
@@ -106,8 +135,8 @@ export default function ProfilePage() {
   };
   if (loading)
     return (
-      <div className="flex items-center justify-center min-h-[60vh] text-gray-500">
-        Loading profile...
+      <div className="w-full h-screen flex items-center justify-center bg-background">
+        <Loader size={40} />
       </div>
     );
 
@@ -118,7 +147,6 @@ export default function ProfilePage() {
       {/* Profile Header */}
       <div className="flex items-center gap-6 border-b pb-4">
         <Avatar className="h-14 w-14">
-        
           <AvatarFallback>
             {profile.name?.[0]?.toUpperCase() || 'U'}
           </AvatarFallback>
@@ -194,40 +222,59 @@ export default function ProfilePage() {
                 { label: 'Current Password', name: 'currentPassword' },
                 { label: 'New Password', name: 'newPassword' },
                 { label: 'Confirm Password', name: 'confirmPassword' },
-              ].map((field) => (
-                <div key={field.name}>
-                  <label className="text-sm text-gray-600">{field.label}</label>
-                  <div className="relative">
-                    <input
-                      type={
-                        showPassword[field.name as keyof typeof showPassword]
-                          ? 'text'
-                          : 'password'
-                      }
-                      {...passwordForm.register(
-                        field.name as keyof z.infer<typeof PasswordSchema>,
-                      )}
-                      className="w-full border rounded-md px-3 py-2 pr-10"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setShowPassword((prev) => ({
-                          ...prev,
-                          [field.name]: !prev[field.name as keyof typeof prev],
-                        }))
-                      }
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
-                    >
-                      {showPassword[field.name as keyof typeof showPassword] ? (
-                        <EyeOff className="h-5 w-5" />
-                      ) : (
-                        <Eye className="h-5 w-5" />
-                      )}
-                    </button>
+              ].map((field) => {
+                const errorMsg =
+                  passwordForm.formState.errors[
+                    field.name as keyof z.infer<typeof PasswordSchema>
+                  ]?.message;
+
+                return (
+                  <div key={field.name}>
+                    <label className="text-sm text-gray-600">
+                      {field.label}
+                    </label>
+
+                    <div className="relative">
+                      <input
+                        type={
+                          showPassword[field.name as keyof typeof showPassword]
+                            ? 'text'
+                            : 'password'
+                        }
+                        {...passwordForm.register(
+                          field.name as keyof z.infer<typeof PasswordSchema>,
+                        )}
+                        className="w-full border rounded-md px-3 py-2 pr-10"
+                      />
+
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowPassword((prev) => ({
+                            ...prev,
+                            [field.name]:
+                              !prev[field.name as keyof typeof prev],
+                          }))
+                        }
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                      >
+                        {showPassword[
+                          field.name as keyof typeof showPassword
+                        ] ? (
+                          <EyeOff className="h-5 w-5" />
+                        ) : (
+                          <Eye className="h-5 w-5" />
+                        )}
+                      </button>
+                    </div>
+
+                    {/* Error area BELOW input so icon doesn't shift */}
+                    {errorMsg && (
+                      <p className="text-red-400 text-sm mt-1">{errorMsg}</p>
+                    )}
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               <Button type="submit" variant="secondary" className="md:w-[25%]">
                 Update Password

@@ -88,11 +88,7 @@ export default function ReferralListClient({
         <div className="flex w-full md:w-fit justify-between md:justify-end gap-2">
           <SearchInput />
 
-          {isAdmin && (
-            <Button onClick={() => openForm('create')}>
-              <Plus size={16} className="mr-1" /> New Referral
-            </Button>
-          )}
+         
         </div>
       </div>
 

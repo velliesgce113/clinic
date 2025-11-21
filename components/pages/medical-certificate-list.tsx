@@ -46,7 +46,6 @@ export default function MedicalCertificateListClient({
 
   const renderRow = (item: any) => {
 
-    console.log({ item });
     return (
       <tr key={item.id} className="border-b border-gray-200 even:bg-slate-50">
         <td className="py-3">
@@ -83,11 +82,11 @@ export default function MedicalCertificateListClient({
         <div className="flex w-full md:w-fit justify-between md:justify-end gap-2">
           <SearchInput />
 
-          {isAdmin && (
+          {/* {isAdmin && (
             <Button onClick={() => openForm('create')}>
               <Plus size={16} className="mr-1" /> New Certificate
             </Button>
-          )}
+          )} */}
         </div>
       </div>
 

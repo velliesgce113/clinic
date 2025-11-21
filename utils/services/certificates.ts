@@ -12,8 +12,8 @@ export async function getMedicalCertificates({
 }) {
   try {
     const session = await isAuthenticatedUser();
-
-
+    
+    console.log({search});
     // ADMIN → see ALL
     // DOCTOR → see only their certificates
     let baseFilter: any = {};
@@ -34,8 +34,6 @@ export async function getMedicalCertificates({
       ? {
           OR: [
             { sickness: { contains: search, mode: 'insensitive' } },
-            { description: { contains: search, mode: 'insensitive' } },
-            { notes: { contains: search, mode: 'insensitive' } },
             {
               patient: {
                 OR: [
