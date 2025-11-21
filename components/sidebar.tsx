@@ -143,6 +143,7 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Prescriptions',
           href: '/pharmacy/prescriptions',
+          activePaths: ['/pharmacy/prescriptions'],
           access: ['admin', 'pharmacy'],
           icon: ClipboardPlus,
         },
@@ -155,7 +156,7 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Medical Records',
           href: '/record/medical-records',
-          activePaths: ['record/appointments'],
+          activePaths: ['record/appointments', '/record/medical-records'],
           access: ['admin', 'doctor', 'nurse', 'laboratory', 'pharmacy'],
           icon: SquareActivity,
         },

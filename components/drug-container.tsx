@@ -203,8 +203,8 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
             <SheetHeader>
               <SheetTitle>
                 {type === 'create'
-                  ? 'Add New Drug Prescription'
-                  : 'Edit Prescription'}
+                  ? 'Add New Drug'
+                  : 'Edit Drug'}
               </SheetTitle>
             </SheetHeader>
             <div
@@ -220,7 +220,6 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
             <DrugForm
               data={{
                 id: Number(id),
-                // patient: Number(patientId),
                 doctorId: userId,
                 appointment: appointmentData,
               }}

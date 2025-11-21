@@ -287,8 +287,8 @@ export function DrugForm({
             {loading
               ? 'Saving...'
               : isEditing
-              ? 'Update Prescription'
-              : 'Submit Prescription'}
+              ? 'Update Drug'
+              : 'Submit Drug'}
           </Button>
         </div>
       </form>

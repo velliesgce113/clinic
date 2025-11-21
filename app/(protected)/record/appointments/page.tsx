@@ -18,6 +18,8 @@ export default async function AppointmentListPage(props: SearchParamsProps) {
 
   const page = (searchParams?.p || '1') as string;
   const searchQuery = (searchParams?.q || '') as string;
+  const searchAppopintmentDate = (searchParams?.appointment_date ||
+    '') as string;
   const id = (searchParams?.id || undefined) as string;
   let queryId = undefined;
 
@@ -42,6 +44,7 @@ export default async function AppointmentListPage(props: SearchParamsProps) {
       search: searchQuery,
       id: queryId!,
       role: userRole,
+      appointment_date: searchAppopintmentDate,
     });
 
   return (

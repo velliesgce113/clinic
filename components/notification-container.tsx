@@ -67,22 +67,22 @@ export const NotificationContainer = ({ data }: { data: Notification[] }) => {
           </div>
           <div className="flex gap-2">
             <Button
-              variant={filter === "all" ? "default" : "outline"}
-              onClick={() => setFilter("all")}
+              variant={filter === 'all' ? 'default' : 'outline'}
+              onClick={() => setFilter('all')}
               className="text-xs md:text-sm"
             >
               All
             </Button>
             <Button
-              variant={filter === "unread" ? "default" : "outline"}
-              onClick={() => setFilter("unread")}
+              variant={filter === 'unread' ? 'default' : 'outline'}
+              onClick={() => setFilter('unread')}
               className="text-xs md:text-sm"
             >
               Unread
             </Button>
             <Button
-              variant={filter === "read" ? "default" : "outline"}
-              onClick={() => setFilter("read")}
+              variant={filter === 'read' ? 'default' : 'outline'}
+              onClick={() => setFilter('read')}
               className="text-xs md:text-sm"
             >
               Read
@@ -101,11 +101,18 @@ export const NotificationContainer = ({ data }: { data: Notification[] }) => {
               </TableRow>
             </TableHeader>
             <TableBody>
+              {filteredNotifications?.length < 1 && (
+                <tr className="">
+                  <td className="text-gray-400 text-base py-4 pl-2">
+                    No Data found
+                  </td>
+                </tr>
+              )}
               {filteredNotifications?.map((notification) => (
                 <TableRow
                   key={notification.id}
                   className={`${
-                    !notification.isRead ? "bg-blue-50/50 dark:bg-gray-900" : ""
+                    !notification.isRead ? 'bg-blue-50/50 dark:bg-gray-900' : ''
                   } cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-900`}
                   onClick={() => handleNotificationClick(notification)}
                 >
@@ -122,11 +129,11 @@ export const NotificationContainer = ({ data }: { data: Notification[] }) => {
                     <span
                       className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
                         notification?.isRead
-                          ? "bg-gray-100 text-gray-800"
-                          : "bg-blue-100 text-blue-800"
+                          ? 'bg-gray-100 text-gray-800'
+                          : 'bg-blue-100 text-blue-800'
                       }`}
                     >
-                      {notification?.isRead ? "Read" : "Unread"}
+                      {notification?.isRead ? 'Read' : 'Unread'}
                     </span>
                   </TableCell>
                 </TableRow>
@@ -149,9 +156,9 @@ export const NotificationContainer = ({ data }: { data: Notification[] }) => {
                   {selectedNotification
                     ? format(
                         selectedNotification?.created_at,
-                        "yyyy-MM-dd HH:mm:ss"
+                        'yyyy-MM-dd HH:mm:ss',
                       )
-                    : "N/A"}
+                    : 'N/A'}
                 </p>
                 {/* <div className="text-sm">
                   Status:{" "}

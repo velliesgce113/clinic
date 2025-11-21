@@ -201,6 +201,18 @@ export default function AppointmentListClient({
             total appointments
           </span>
         </div>
+        <input
+          type="date"
+          className="border border-gray-300 rounded-md p-2 text-sm"
+          value={searchParams.get('appointment_date') || ''}
+          onChange={(e) => {
+            router.push(
+              pathname +
+                '?' +
+                createQueryString('appointment_date', e.target.value),
+            );
+          }}
+        />
         <select
           className="w-64 border border-gray-300 rounded-md p-2 text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
           onChange={(e) => {

@@ -287,10 +287,10 @@ export async function issueDrugs(data: {
       });
 
       if (payment) {
-        await tx.payment.update({
-          where: { id: payment?.id! },
-          data: { total_amount: payment?.total_amount + totalCost },
-        });
+        // await tx.payment.update({
+        //   where: { id: payment?.id! },
+        //   data: { total_amount: payment?.total_amount + totalCost },
+        // });
       } else {
         payment = await tx.payment.create({
           data: {

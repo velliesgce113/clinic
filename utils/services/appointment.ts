@@ -8,9 +8,102 @@ interface AllAppointmentProps {
   search: string;
   id?: string;
   role?: string;
+  appointment_date: string;
 }
 
-export const buildQuery = (id?: string, search?: string, role?: string) => {
+// export const buildQueryOld = (
+//   id?: string,
+//   search?: string,
+//   role?: string,
+//   appointment_date?: string,
+// ) => {
+//   const STATUS_ENUMS = [
+//     'PENDING',
+//     'ARRIVED',
+//     'SCHEDULED',
+//     'CANCELLED',
+//     'COMPLETED',
+//     'BILLING',
+//   ];
+
+//   // detect if search matches a valid status
+//   const searchUpper = search?.toUpperCase();
+//   const isStatusSearch = searchUpper
+//     ? STATUS_ENUMS.includes(searchUpper)
+//     : false;
+
+//   const searchConditions: Prisma.AppointmentWhereInput = search
+//     ? {
+//         OR: [
+//           {
+//             patient: {
+//               first_name: { contains: search, mode: 'insensitive' },
+//             },
+//           },
+//           {
+//             patient: {
+//               last_name: { contains: search, mode: 'insensitive' },
+//             },
+//           },
+//           {
+//             doctor: {
+//               name: { contains: search, mode: 'insensitive' },
+//             },
+//           },
+//           ...(isStatusSearch
+//             ? [
+//                 {
+//                   status: searchUpper as any, // direct match if enum
+//                 },
+//               ]
+//             : []),
+//         ],
+//       }
+//     : {};
+
+//   // ID filtering conditions if ID exists
+//   const idConditions: Prisma.AppointmentWhereInput = id
+//     ? {
+//         OR: [
+//           // { patient_id: Number(id) },
+//           { doctor_id: Number(id) },
+//         ],
+//       }
+//     : {};
+
+//   // Role-based filtering
+//   const roleConditions: Prisma.AppointmentWhereInput =
+//     role === 'doctor'
+//       ? {
+//           status: {
+//             in: ['SCHEDULED'], // or ["SCHEDULED", "ARRIVED"] if you want both
+//           },
+//         }
+//       : {};
+
+//   // Combine all filters
+//   const combinedQuery: Prisma.AppointmentWhereInput =
+//     id || search || role
+//       ? {
+//           AND: [
+//             ...(Object.keys(searchConditions).length > 0
+//               ? [searchConditions]
+//               : []),
+//             ...(Object.keys(idConditions).length > 0 ? [idConditions] : []),
+//             ...(Object.keys(roleConditions).length > 0 ? [roleConditions] : []),
+//           ],
+//         }
+//       : {};
+
+//   return combinedQuery;
+// };
+
+export const buildQuery = (
+  id?: string,
+  search?: string,
+  role?: string,
+  appointment_date?: string,
+) => {
   const STATUS_ENUMS = [
     'PENDING',
     'ARRIVED',
@@ -20,12 +113,21 @@ export const buildQuery = (id?: string, search?: string, role?: string) => {
     'BILLING',
   ];
 
-  // detect if search matches a valid status
   const searchUpper = search?.toUpperCase();
-  const isStatusSearch = searchUpper
-    ? STATUS_ENUMS.includes(searchUpper)
-    : false;
+  const isStatusSearch = searchUpper && STATUS_ENUMS.includes(searchUpper);
 
+  // -----------------------------
+  // 📌 1. Appointment Date Filter (TOP PRIORITY)
+  // -----------------------------
+  const dateCondition: Prisma.AppointmentWhereInput = appointment_date
+    ? {
+        appointment_date: new Date(appointment_date),
+      }
+    : {};
+
+  // -----------------------------
+  // 📌 2. Search Conditions
+  // -----------------------------
   const searchConditions: Prisma.AppointmentWhereInput = search
     ? {
         OR: [
@@ -44,49 +146,43 @@ export const buildQuery = (id?: string, search?: string, role?: string) => {
               name: { contains: search, mode: 'insensitive' },
             },
           },
-          ...(isStatusSearch
-            ? [
-                {
-                  status: searchUpper as any, // direct match if enum
-                },
-              ]
-            : []),
+          ...(isStatusSearch ? [{ status: searchUpper as any }] : []),
         ],
       }
     : {};
 
-  // ID filtering conditions if ID exists
+  // -----------------------------
+  // 📌 3. ID Filter
+  // -----------------------------
   const idConditions: Prisma.AppointmentWhereInput = id
     ? {
-        OR: [
-          // { patient_id: Number(id) }, 
-          { doctor_id: Number(id) }],
+        OR: [{ doctor_id: Number(id) }],
       }
     : {};
 
-  // Role-based filtering
+  // -----------------------------
+  // 📌 4. Role Filter
+  // -----------------------------
   const roleConditions: Prisma.AppointmentWhereInput =
     role === 'doctor'
       ? {
           status: {
-            in: ['SCHEDULED'], // or ["SCHEDULED", "ARRIVED"] if you want both
+            in: ['SCHEDULED'],
           },
         }
       : {};
 
-  // Combine all filters
-  const combinedQuery: Prisma.AppointmentWhereInput =
-    id || search || role
-      ? {
-          AND: [
-            ...(Object.keys(searchConditions).length > 0
-              ? [searchConditions]
-              : []),
-            ...(Object.keys(idConditions).length > 0 ? [idConditions] : []),
-            ...(Object.keys(roleConditions).length > 0 ? [roleConditions] : []),
-          ],
-        }
-      : {};
+  // -----------------------------
+  // 📌 5. COMBINE ALL CONDITIONS
+  // -----------------------------
+  const combinedQuery: Prisma.AppointmentWhereInput = {
+    AND: [
+      ...(appointment_date ? [dateCondition] : []),
+      ...(Object.keys(searchConditions).length ? [searchConditions] : []),
+      ...(Object.keys(idConditions).length ? [idConditions] : []),
+      ...(Object.keys(roleConditions).length ? [roleConditions] : []),
+    ],
+  };
 
   return combinedQuery;
 };
@@ -244,6 +340,7 @@ export async function getPatientAppointments({
   search,
   id,
   role,
+  appointment_date,
 }: AllAppointmentProps) {
   try {
     await isAuthenticatedUser();
@@ -255,7 +352,7 @@ export async function getPatientAppointments({
 
     const [data, totalRecord] = await Promise.all([
       db.appointment.findMany({
-        where: buildQuery(id, search, role),
+        where: buildQuery(id, search, role, appointment_date),
         skip: SKIP,
         take: LIMIT,
         select: {
@@ -292,7 +389,7 @@ export async function getPatientAppointments({
         orderBy: { id: 'desc' },
       }),
       db.appointment.count({
-        where: buildQuery(id, search, role),
+        where: buildQuery(id, search, role, appointment_date),
       }),
     ]);
 

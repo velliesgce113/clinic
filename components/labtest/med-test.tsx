@@ -14,6 +14,7 @@ import {
   TableRow,
 } from '../ui/table';
 import { LabRequestForm } from './lab-request-form';
+import { ViewLabTest } from './view-labtest';
 
 export const MedLabTest = async ({
   id,
@@ -91,6 +92,7 @@ export const MedLabTest = async ({
                         : format(test?.created_at, 'yyyy-MM-dd')}
                     </TableCell>
                     <TableCell>
+                       <ViewLabTest data={test as any} />
                       <span
                         className={`px-2 py-1 rounded-full text-sm ${
                           test.status === 'COMPLETED'

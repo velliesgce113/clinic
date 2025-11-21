@@ -62,7 +62,7 @@ export const LabResultForm = ({
     resolver: zodResolver(LabResultSchema),
     defaultValues: {
       testId: id.toString() || '',
-      testDate: '',
+      testDate: new Date().toISOString().slice(0, 10),
       result: '',
       status: 'PENDING',
       notes: '',
@@ -94,7 +94,9 @@ export const LabResultForm = ({
     data &&
       form.reset({
         testId: id.toString(),
-        testDate: new Date(data.test_date).toISOString().slice(0, 10),
+        testDate: data.test_date
+          ? new Date(data.test_date).toISOString().slice(0, 10)
+          : new Date().toISOString().slice(0, 10),
         result: data.result || '',
         status: (data.status || 'PENDING') as STATUS,
         notes: data.resultNote || '',
