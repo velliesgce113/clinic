@@ -50,7 +50,7 @@ export const PharmacyDashboard = ({
         </div>
       </Card>
 
-      <Card className="p-6">
+      {/* <Card className="p-6">
         <div className="flex items-center gap-4">
           <AlertCircle className="w-8 h-8 text-success" />
           <div>
@@ -58,7 +58,7 @@ export const PharmacyDashboard = ({
             <h3 className="text-2xl font-bold">{totalIssuedDrugs || 0}</h3>
           </div>
         </div>
-      </Card>
+      </Card> */}
 
       {expiringSoonDrugs > 0 && (
         <div className="col-span-full">

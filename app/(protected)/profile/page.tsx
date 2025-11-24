@@ -179,7 +179,7 @@ export default function ProfilePage() {
                   type="input"
                   control={form.control}
                   name="phone"
-                  placeholder="+91 9876543210"
+                  placeholder="+60 9876543210"
                   label="Phone Number"
                 />
               </div>

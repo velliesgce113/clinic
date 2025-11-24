@@ -8,6 +8,7 @@ import { Pagination } from '@/components/pagination';
 import SearchInput from '@/components/search-input';
 import { DATA_LIMIT } from '@/utils/settings';
 import { format } from 'date-fns';
+import { Card } from '@/components/ui/card';
 
 const columns = [
   { header: 'Patient', key: 'patient' },
@@ -73,7 +74,7 @@ export default function ReferralListClient({
   };
 
   return (
-    <div className="bg-white rounded-lg p-6 space-y-4">
+    <Card className="bg-white rounded-lg p-6 space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">Referral Letters</h2>
       </div>
@@ -102,6 +103,6 @@ export default function ReferralListClient({
           limit={DATA_LIMIT}
         />
       )}
-    </div>
+    </Card>
   );
 }

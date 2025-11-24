@@ -144,7 +144,7 @@ const MedicalRecordsPage = async (props: SearchParamsProps) => {
   };
 
   return (
-    <div className="rounded-xl p-2 md:p-4 2xl:p-6">
+    <Card className="rounded-xl p-2 md:p-4 2xl:p-6">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">Medical Records</h2>
       </div>
@@ -173,7 +173,7 @@ const MedicalRecordsPage = async (props: SearchParamsProps) => {
           />
         )}
       </div>
-    </div>
+    </Card>
   );
 };
 

@@ -170,8 +170,10 @@ export const ProfileSchema = z.object({
   name: z.string().min(2, 'Name is required'),
   phone: z
     .string()
-    .min(10, 'Contact must be 10-digits')
-    .max(10, 'Contact must be 10-digits'),
+    .regex(
+      /^(\+91\d{10}|\+60\d{9,10})$/,
+      'Enter a valid phone number with country code (EX: +60 for Malaysia)',
+    ),
   email: z.string().email('Invalid email'),
   role: z.string().min(1, 'Role is required'),
   img: z.string().optional(),

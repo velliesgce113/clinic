@@ -56,12 +56,12 @@ export const DrugStock = async ({
               View all
             </Button>
           </Link>
-          <Link href="/pharmacy/drugs/add">
+          {/* <Link href="/pharmacy/drugs/add">
             <Button className="ml-4">
               <Plus className="w-4 h-4 mr-2" />
               Add Drug
             </Button>
-          </Link>
+          </Link> */}
         </div>
       </div>
 
@@ -75,7 +75,7 @@ export const DrugStock = async ({
               <TableHead>Quantity</TableHead>
               <TableHead>Price</TableHead>
               <TableHead>Expiry Date</TableHead>
-              <TableHead>Actions</TableHead>
+              {/* <TableHead>Actions</TableHead> */}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -87,7 +87,7 @@ export const DrugStock = async ({
                 <TableCell>{drug?.quantity}</TableCell>
                 <TableCell>${drug?.pricePerUnit.toFixed(2)}</TableCell>
                 <TableCell>{format(drug?.expiryDate, "yyy-MM-dd")}</TableCell>
-                <TableCell>
+                {/* <TableCell>
                   <Button
                     variant="ghost"
                     size="sm"
@@ -95,7 +95,7 @@ export const DrugStock = async ({
                   >
                     Edit
                   </Button>
-                </TableCell>
+                </TableCell> */}
               </TableRow>
             ))}
           </TableBody>

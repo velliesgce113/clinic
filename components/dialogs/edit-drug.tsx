@@ -94,7 +94,7 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
           <div className="grid grid-cols-2 gap-6">
             <div className="space-y-2">
               <Label htmlFor="name">Drug Name</Label>
-              <Input id="name" {...register("name")} />
+              <Input id="name" {...register('name')} />
               {errors.name && (
                 <p className="text-sm text-destructive">
                   {errors.name.message}
@@ -105,8 +105,9 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
             <div className="space-y-2">
               <Label htmlFor="category">Category</Label>
               <Select
+                defaultValue={data.category}
                 onValueChange={(value) =>
-                  setValue("category", value as DrugCategory)
+                  setValue('category', value as DrugCategory)
                 }
               >
                 <SelectTrigger>
@@ -129,7 +130,7 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
 
             <div className="space-y-2">
               <Label htmlFor="batchNumber">Batch Number</Label>
-              <Input id="batchNumber" {...register("batchNumber")} />
+              <Input id="batchNumber" {...register('batchNumber')} />
               {errors.batchNumber && (
                 <p className="text-sm text-destructive">
                   {errors.batchNumber.message}
@@ -139,7 +140,7 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
 
             <div className="space-y-2">
               <Label htmlFor="manufacturer">Manufacturer</Label>
-              <Input id="manufacturer" {...register("manufacturer")} />
+              <Input id="manufacturer" {...register('manufacturer')} />
               {errors.manufacturer && (
                 <p className="text-sm text-destructive">
                   {errors.manufacturer.message}
@@ -150,10 +151,10 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
             <div className="space-y-2">
               <Label htmlFor="quantity">Quantity</Label>
               <Input
-                readOnly
+                disabled
                 type="number"
                 id="quantity"
-                {...register("quantity", { valueAsNumber: true })}
+                {...register('quantity', { valueAsNumber: true })}
               />
               {errors.quantity && (
                 <p className="text-sm text-destructive">
@@ -168,7 +169,7 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
                 type="number"
                 step="0.01"
                 id="pricePerUnit"
-                {...register("pricePerUnit", { valueAsNumber: true })}
+                {...register('pricePerUnit', { valueAsNumber: true })}
               />
               {errors.pricePerUnit && (
                 <p className="text-sm text-destructive">
@@ -179,7 +180,7 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
 
             <div className="space-y-2">
               <Label htmlFor="expiryDate">Expiry Date</Label>
-              <Input type="date" id="expiryDate" {...register("expiryDate")} />
+              <Input type="date" id="expiryDate" {...register('expiryDate')} />
               {errors.expiryDate && (
                 <p className="text-sm text-destructive">
                   {errors.expiryDate.message}
@@ -189,7 +190,7 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
 
             <div className="col-span-2 space-y-2">
               <Label htmlFor="description">Description</Label>
-              <Textarea id="description" {...register("description")} />
+              <Textarea id="description" {...register('description')} />
               {errors.description && (
                 <p className="text-sm text-destructive">
                   {errors.description.message}

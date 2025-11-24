@@ -215,7 +215,7 @@ export default function BillingListClient({
   };
 
   return (
-    <div className="bg-white rounded-lg p-6 space-y-4">
+    <Card className="bg-white rounded-lg p-6 space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">Billings</h2>
       </div>
@@ -273,6 +273,6 @@ export default function BillingListClient({
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+    </Card>
   );
 }

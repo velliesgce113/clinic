@@ -14,11 +14,10 @@ import AppointmentForm from '@/components/forms/appointment-form';
 import { Table } from '@/components/tables/table';
 import { Pagination } from '@/components/pagination';
 import { DATA_LIMIT } from '@/utils/settings';
-import { format } from 'date-fns';
-import { ProfileImage } from '@/components/profile-image';
 import { calculateAge } from '@/utils';
 import { ViewAction } from '@/components/action-options';
 import SearchInput from '@/components/search-input';
+import { Card } from '@/components/ui/card';
 
 const columns = [
   {
@@ -152,7 +151,7 @@ export default function PatientListClient({
   };
 
   return (
-    <div className="bg-white rounded-lg p-6 space-y-4">
+    <Card className="bg-white rounded-lg p-6 space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">Patients</h2>
       </div>
@@ -249,6 +248,6 @@ export default function PatientListClient({
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+    </Card>
   );
 }

@@ -23,6 +23,7 @@ import { startDoctorConsultation } from '@/app/actions/appointment';
 import { toast } from 'sonner';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { APPOINTMENT_STATUS } from '@/utils';
+import { Card } from '@/components/ui/card';
 
 const columns = [
   {
@@ -188,7 +189,7 @@ export default function AppointmentListClient({
   };
 
   return (
-    <div className="bg-white rounded-lg p-6 space-y-4">
+    <Card className="bg-white rounded-lg p-6 space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">Appointments</h2>
       </div>
@@ -284,6 +285,6 @@ export default function AppointmentListClient({
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+    </Card>
   );
 }

@@ -21,6 +21,7 @@ import { formatDate, formatPhoneNumber } from '@/utils';
 import { UserStatus } from '@/components/status';
 import { formatDateTime } from '@/utils';
 import ActionDialog from '@/components/dialogs/action-dialog';
+import { Card } from '@/components/ui/card';
 
 const columns = [
   {
@@ -153,7 +154,7 @@ export default function StaffListClient({
   };
 
   return (
-    <div className="bg-white rounded-lg p-6 space-y-4">
+    <Card className="bg-white rounded-lg p-6 space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">Tokens</h2>
       </div>
@@ -195,7 +196,7 @@ export default function StaffListClient({
       <div className="mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
 
-        {totalPages>0 && (
+        {totalPages > 0 && (
           <Pagination
             totalPages={totalPages}
             currentPage={currentPage}
@@ -235,6 +236,6 @@ export default function StaffListClient({
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+    </Card>
   );
 }

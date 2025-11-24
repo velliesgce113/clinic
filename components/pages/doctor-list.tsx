@@ -21,6 +21,7 @@ import { ENCOUNTER_STATUS } from '@/utils';
 import { formatDate, formatPhoneNumber } from '@/utils';
 import { UserStatus } from '@/components/status';
 import { formatDateTime } from '@/utils';
+import { Card } from '@/components/ui/card';
 
 const columns = [
   {
@@ -169,7 +170,7 @@ export default function DoctorListClient({
   };
 
   return (
-    <div className="bg-white rounded-lg p-6 space-y-4">
+    <Card className="bg-white rounded-lg p-6 space-y-4">
       <div className="flex justify-between items-center">
         <h2 className="text-xl font-semibold">Tokens</h2>
       </div>
@@ -251,6 +252,6 @@ export default function DoctorListClient({
           </div>
         </SheetContent>
       </Sheet>
-    </div>
+    </Card>
   );
 }

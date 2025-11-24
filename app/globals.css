@@ -79,13 +79,13 @@ body {
   @apply border-b border-gray-200 dark:border-gray-800 even:bg-blue-50  dark:even:bg-transparent text-sm hover:bg-slate-50 dark:hover:bg-gray-900;
 }
 /* For webkit browsers (Chrome, Edge, Safari) */
-::-webkit-scrollbar {
+/* ::-webkit-scrollbar {
   display: none;
-}
+} */
 
 /* For Firefox */
 html {
-  scrollbar-width: none; /* Hides scrollbar */
+  /* scrollbar-width: none; Hides scrollbar */
 }
 
 /* Ensures scrolling is still functional */

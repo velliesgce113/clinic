@@ -26,14 +26,16 @@ export const createStaff = async (data: any) => {
     const password = await generateStrongPassword();
     const hashedPassword = await passwordBcrypt(password);
 
+    let userData = validatedData;
+    delete userData.password;
     let user = await db.user.create({
       data: {
-        name: validatedData.name,
-        role: validatedData.role,
-        phone: validatedData.phone,
-        email: validatedData.email,
+        name: userData.name,
+        role: userData.role,
+        phone: userData.phone,
+        email: userData.email,
         password: hashedPassword,
-        details: validatedData,
+        details: userData,
         colorCode: generateRandomColor(),
       },
     });
@@ -48,7 +50,7 @@ export const createStaff = async (data: any) => {
     const token = await generateVerificationToken(validatedData?.email);
     validatedData.token = token;
     validatedData.password = password;
-    
+
     // 2️⃣ Send welcome email
     await staffCreatedEmail(validatedData);
 

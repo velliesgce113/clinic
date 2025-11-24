@@ -18,7 +18,6 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
   const params = await props.params;
   const { data, totalAppointment } = await getDoctorById(params.id);
 
-console.log({data});
   if (!data) return null;
 
   return (
