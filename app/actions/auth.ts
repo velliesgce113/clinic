@@ -44,7 +44,7 @@ export const login = async (data: any) => {
         role: user.role,
       },
       process.env.JWT_SECRET!,
-      { expiresIn: '7d' },
+      { expiresIn: '1d' },
     );
 
     // 5️⃣ Set cookie

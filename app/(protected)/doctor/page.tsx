@@ -220,9 +220,9 @@ const DoctorDashboard = async () => {
           </div>
         </div>
 
-        <div className="bg-background rounded-xl p-0 mt-8">
+        {/* <div className="bg-background rounded-xl p-0 mt-8">
           <RecentAppointments data={last5Records as any} />
-        </div>
+        </div> */}
       </div>
     </div>
   );

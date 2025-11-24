@@ -16,12 +16,6 @@ import { Form } from '@/components/ui/form';
 import { ProfileSchema } from '@/lib/schema';
 import { logout } from '@/lib/auth';
 import { useRouter } from 'next/navigation';
-// ✅ Password Schema
-// const PasswordSchema = z.object({
-//   currentPassword: z.string().min(6, 'Current password required'),
-//   newPassword: z.string().min(6, 'New password must be at least 6 chars'),
-//   confirmPassword: z.string().min(6, 'Please confirm password'),
-// });
 
 const PasswordSchema = z
   .object({

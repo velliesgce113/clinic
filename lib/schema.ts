@@ -3,7 +3,14 @@ import { DrugCategory } from './types/pharmacy';
 
 export const LoginSchema = z.object({
   email: z.string().email('Enter a valid email'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  password: z
+    .string()
+    .min(1, 'Password is required')
+    .min(8, 'Password must have than 8 characters')
+    .regex(
+      /^(?=.*\d)(?=.*[!@#$%^&*])(?=.*[a-z])(?=.*[A-Z]).{8,}$/,
+      'Password must contain at least 8 characters that includes at least 1 uppercase, 1 lowercase, 1 number and 1 special character.',
+    ),
 });
 
 export const PatientFormSchema = z.object({
@@ -418,7 +425,6 @@ export const PaymentFormSchema = z
       });
     }
   });
-
 
 export const MedicalCertificateFormSchema = z.object({
   patient_name: z.string().min(1, 'Patient name is required'),

@@ -144,7 +144,10 @@ const MedicalRecordsPage = async (props: SearchParamsProps) => {
   };
 
   return (
-    <Card className="rounded-xl p-2 md:p-4 2xl:p-6">
+    <div className="rounded-xl p-2 md:p-4 2xl:p-6">
+      <div className="flex justify-between items-center">
+        <h2 className="text-xl font-semibold">Medical Records</h2>
+      </div>
       <div className="flex items-center justify-between">
         <div className="hidden lg:flex items-center gap-1">
           <BriefcaseBusiness size={20} className="text-gray-500" />
@@ -156,14 +159,6 @@ const MedicalRecordsPage = async (props: SearchParamsProps) => {
 
         <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
           <SearchInput />
-          <Button
-            size="sm"
-            variant="outline"
-            className="flex items-center gap-2"
-          >
-            <ListFilter size={20} />
-            Filter
-          </Button>
         </div>
       </div>
 
@@ -178,7 +173,7 @@ const MedicalRecordsPage = async (props: SearchParamsProps) => {
           />
         )}
       </div>
-    </Card>
+    </div>
   );
 };
 

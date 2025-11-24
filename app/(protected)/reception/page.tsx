@@ -119,15 +119,15 @@ const ReceptionPage = async (props: SearchParamsProps) => {
     <div className="">
       <Card className="rounded-xl flex flex-col xl:flex-row gap-6 cursor-pointer">
         {/* LEFT */}
-        <div className="w-full xl:w-[69%]">
+        <div className="w-full ">
           <div className="rounded-xl p-4 mb-8">
             <div className="flex items-center justify-between mb-4">
-              <h1 className="text-lg font-semibold">Statistics</h1>
-              <div className="space-x-2">
+              <h1 className="text-lg font-semibold">Dashboard</h1>
+              {/* <div className="space-x-2">
                 <Button variant="outline">
                   {format(new Date(), 'dd-MMM-yyyy')}
                 </Button>
-              </div>
+              </div> */}
             </div>
             <div className="w-full flex flex-wrap gap-5">
               {cardData?.map((i, id) => (
@@ -146,12 +146,12 @@ const ReceptionPage = async (props: SearchParamsProps) => {
           </div>
         </div>
 
-        <div className="w-[30%] h-[300px] m-2  mb-8">
+        {/* <div className="w-[30%] h-[300px] m-2  mb-8">
           <ReceptionStatSummary
             data={receptionStats}
             total={receptionStats.total}
           />
-        </div>
+        </div> */}
       </Card>
 
       <Card className="mt-4 md:w-[50%]">
