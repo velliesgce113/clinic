@@ -11,6 +11,8 @@ import { UserStatus } from '@prisma/client';
 import { auth } from '@/lib/auth';
 import { passwordBcrypt } from '@/lib/bcrypt';
 import { compare } from 'bcryptjs';
+import { createAuditLog } from '@/app/actions/audit-logs';
+
 
 export const login = async (data: any) => {
   try {
@@ -24,7 +26,7 @@ export const login = async (data: any) => {
 
     // 2️⃣ Check user existence
     const user = await db.user.findUnique({ where: { email } });
-    
+
     if (!user) {
       return { success: false, error: true, msg: 'User not found.' };
     }
@@ -200,6 +202,15 @@ export async function updatePassword(formData: {
       data: { password: hashedPassword },
     });
 
+  let aa=  await createAuditLog({
+      userId: userId, //Who is adding log
+      recordId: userId, //whom to add log
+      action: 'UPDATE',
+      model: 'USER',
+      details: 'Password updated.',
+    });
+    
+    console.log({aa});
     return { status: 200, message: 'Password updated successfully' };
   } catch (error) {
     console.error('Error updating password:', error);

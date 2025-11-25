@@ -34,10 +34,10 @@ const columns = [
     key: "details",
     className: "hidden xl:table-cell",
   },
-  {
-    header: "Actions",
-    key: "action1",
-  },
+  // {
+  //   header: "Actions",
+  //   key: "action1",
+  // },
 ];
 
 const AuditLogPage = async (props: {
@@ -71,7 +71,7 @@ const AuditLogPage = async (props: {
       <td className="hidden xl:table-cell w-[50%]">
         <p className="line-clamp-1">{item?.details!}</p>
       </td>
-      <td>
+      {/* <td>
         <div className="flex items-center gap-2">
           <Link href={`/list/teachers/${item?.id}`}>
             <button className="w-7 h-7 flex items-center justify-center rounded-full bg-lamaSky">
@@ -87,7 +87,7 @@ const AuditLogPage = async (props: {
             />
           )}
         </div>
-      </td>
+      </td> */}
     </tr>
   );
 
@@ -98,13 +98,13 @@ const AuditLogPage = async (props: {
           <BriefcaseBusiness size={20} className="text-gray-500" />
           <p className="text-2xl font-semibold">{totalRecord}</p>
           <span className="text-gray-600 text-sm xl:text-base">
-            total appointments
+            total logs
           </span>
         </div>
 
-        <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
+        {/* <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
           <SearchInput />
-        </div>
+        </div> */}
       </div>
 
       <div className="mt-6">

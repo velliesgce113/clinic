@@ -250,12 +250,12 @@ export const Sidebar = (userRole: any) => {
           access: ACCESS_LEVELS_ALL,
           icon: Bell,
         },
-        // {
-        //   name: 'Audit Logs',
-        //   href: '/admin/audit-logs',
-        //   access: ['admin'],
-        //   icon: Logs,
-        // },
+        {
+          name: 'Audit Logs',
+          href: '/admin/audit-logs',
+          access: ['admin'],
+          icon: Logs,
+        },
         {
           name: 'Settings',
           href: '/admin/system-settings',

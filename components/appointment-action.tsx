@@ -61,7 +61,7 @@ export const AppointmentAction = ({
             setIsLoading(false);
             router.refresh();
             onSuccess?.();
-            toast.error(res.msg);
+            toast.success(res.msg);
           }
         } else {
           toast.success(res.msg);
