@@ -1,6 +1,13 @@
 import db from '@/lib/db';
 
-import { startOfYear, endOfMonth, getMonth, format } from 'date-fns';
+import {
+  startOfYear,
+  endOfMonth,
+  getMonth,
+  format,
+  startOfDay,
+  endOfDay,
+} from 'date-fns';
 import { daysOfWeek } from '..';
 import path from 'path';
 
@@ -44,6 +51,17 @@ const initializeMonthlyData = () => {
 
 export const processAppointments = async (appointments: Appointment[]) => {
   const monthlyData = initializeMonthlyData();
+    const todayCounts: Record<AppointmentStatus, number> = {
+      PENDING: 0,
+      SCHEDULED: 0,
+      COMPLETED: 0,
+      CANCELLED: 0,
+      ARRIVED: 0,
+      BILLING: 0,
+    };
+
+  const todayStart = startOfDay(new Date());
+  const todayEnd = endOfDay(new Date());
 
   const appointmentCounts = appointments.reduce<
     Record<AppointmentStatus, number>
@@ -71,6 +89,13 @@ export const processAppointments = async (appointments: Appointment[]) => {
         acc[status] = (acc[status] || 0) + 1;
       }
 
+      // ----- Today's Counts -----
+      if (appointmentDate >= todayStart && appointmentDate <= todayEnd) {
+        if (isValidStatus(status)) {
+          todayCounts[status] = (todayCounts[status] || 0) + 1;
+        }
+      }
+
       return acc;
     },
     {
@@ -83,7 +108,7 @@ export const processAppointments = async (appointments: Appointment[]) => {
     },
   );
 
-  return { appointmentCounts, monthlyData };
+  return { appointmentCounts, monthlyData, todayCounts };
 };
 
 export async function getPatientFullDataById(id: string) {
