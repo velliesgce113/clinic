@@ -13,7 +13,6 @@ import { passwordBcrypt } from '@/lib/bcrypt';
 import { compare } from 'bcryptjs';
 import { createAuditLog } from '@/app/actions/audit-logs';
 
-
 export const login = async (data: any) => {
   try {
     // 1️⃣ Validate input
@@ -29,6 +28,10 @@ export const login = async (data: any) => {
 
     if (!user) {
       return { success: false, error: true, msg: 'User not found.' };
+    }
+
+    if (user.status === 'PENDING') {
+      return { success: false, error: true, msg: 'Please verify your email.' };
     }
 
     // 3️⃣ Compare password
@@ -202,15 +205,15 @@ export async function updatePassword(formData: {
       data: { password: hashedPassword },
     });
 
-  let aa=  await createAuditLog({
+    let aa = await createAuditLog({
       userId: userId, //Who is adding log
       recordId: userId, //whom to add log
       action: 'UPDATE',
       model: 'USER',
       details: 'Password updated.',
     });
-    
-    console.log({aa});
+
+    console.log({ aa });
     return { status: 200, message: 'Password updated successfully' };
   } catch (error) {
     console.error('Error updating password:', error);

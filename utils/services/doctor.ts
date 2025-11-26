@@ -295,7 +295,7 @@ export async function getDoctorDashboardStatistics() {
       }),
       db.appointment.count({
         where: {
-          status: { in: ['SCHEDULED', 'BILLING'] },
+          status: { in: ['SCHEDULED'] },
           created_at: { gte: start, lte: end },
         },
       }),

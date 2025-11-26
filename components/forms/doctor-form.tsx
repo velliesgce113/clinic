@@ -128,14 +128,14 @@ export default function DoctorForm({
           onSubmit={form.handleSubmit(onSubmit)}
           className="space-y-8 mt-5 2xl:mt-10"
         >
-          <CustomInput
+          {/* <CustomInput
             type="radio"
             selectList={TYPES}
             control={form.control}
             name="type"
             label="Type"
             placeholder=""
-          />
+          /> */}
 
           <CustomInput
             type="input"

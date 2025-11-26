@@ -109,10 +109,10 @@ export const STATUS = [
     label: UserStatus.ACTIVE,
     value: UserStatus.ACTIVE,
   },
-  {
-    label: UserStatus.SUSPENDED,
-    value: UserStatus.SUSPENDED,
-  },
+  // {
+  //   label: UserStatus.SUSPENDED,
+  //   value: UserStatus.SUSPENDED,
+  // },
   {
     label: UserStatus.INACTIVE,
     value: UserStatus.INACTIVE,

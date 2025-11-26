@@ -255,14 +255,6 @@ export default function DoctorAppointmentListClient({
         <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
           {userRole === 'doctor' && (
             <>
-              {/* <Button
-                className="bg-blue-600"
-                onClick={() => {
-                  startConsultation();
-                }}
-              >
-                <Plus size={16} className="mr-1" /> Start Consultation
-              </Button> */}
               <Button
                 disabled={loading}
                 onClick={() => {

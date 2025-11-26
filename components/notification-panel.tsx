@@ -18,7 +18,8 @@ export const NotificationPanel = async () => {
 
   return (
     <Popover>
-      <PopoverTrigger asChild>
+      {/* <PopoverTrigger asChild> */}
+      <Link href="/notifications">
         <button className="relative p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-900 transition-colors">
           <Bell className="h-5 w-5" />
           {data?.length > 0 && (
@@ -27,8 +28,10 @@ export const NotificationPanel = async () => {
             </span>
           )}
         </button>
-      </PopoverTrigger>
-      <PopoverContent className="w-80 p-2" align="end">
+      </Link>
+
+      {/* </PopoverTrigger> */}
+      {/* <PopoverContent className="w-80 p-2" align="end">
         <div className="flex flex-col">
           <div className="px-4 py-3 border-b border-border">
             <h3 className="font-semibold">Notifications</h3>
@@ -72,7 +75,7 @@ export const NotificationPanel = async () => {
             </div>
           )}
         </div>
-      </PopoverContent>
+      </PopoverContent> */}
     </Popover>
   );
 };

@@ -6,13 +6,21 @@ import { redirect } from 'next/navigation';
 import { checkAndAddNewUser } from '../actions/general-actions';
 
 const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
-  const { userId } = await auth();
-  const userRole = await getRole();
+  // const { userId } = await auth();
+  // const userRole = await getRole();
 
-  if (userId && userRole) {
-    checkAndAddNewUser();
-    redirect(`/${userRole}`);
-  }
+  // if (userId && userRole) {
+  //   checkAndAddNewUser();
+  //   redirect(`/${userRole}`);
+  // }
+
+   const user = await auth(); // user can be null
+   const userRole = await getRole(); // safe, but depends on your logic
+
+   if (user && user.userId && userRole) {
+     await checkAndAddNewUser();
+     redirect(`/${userRole}`);
+   }
   
   return (
     <div className="w-full h-screen flex items-center justify-center bg-gray-300">

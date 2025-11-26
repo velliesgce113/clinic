@@ -20,6 +20,7 @@ import {
   Stethoscope,
   BookOpen,
   FileText,
+  ScrollText,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -112,14 +113,14 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Staffs',
           href: '/record/staffs',
-          access: ['admin', 'doctor'],
+          access: ['admin'],
           icon: UserRound,
         },
         {
           name: 'Patients',
           href: '/record/patients',
           activePaths: ['/record/patients', '/patient'],
-          access: STAFF_ONLY,
+          access: ['admin', 'reception'],
           icon: UsersRound,
         },
         {
@@ -186,6 +187,19 @@ export const Sidebar = (userRole: any) => {
           icon: FileText,
         },
         {
+          name: 'Staffs',
+          href: '/record/staffs',
+          access: ['doctor'],
+          icon: UserRound,
+        },
+        {
+          name: 'Patients',
+          href: '/record/patients',
+          activePaths: ['/record/patients', '/patient'],
+          access: ['doctor', 'nurse', 'laboratory', 'pharmacy', 'account'],
+          icon: UsersRound,
+        },
+        {
           name: 'Payments Received',
           href: '/record/payments',
           access: ['admin', 'account', 'reception', 'nurse'],
@@ -239,17 +253,6 @@ export const Sidebar = (userRole: any) => {
           access: ['admin', 'pharmacy', 'account'],
           icon: List,
         },
-      ],
-    },
-    {
-      label: 'System',
-      links: [
-        {
-          name: 'Notifications',
-          href: '/notifications',
-          access: ACCESS_LEVELS_ALL,
-          icon: Bell,
-        },
         {
           name: 'Audit Logs',
           href: '/admin/audit-logs',
@@ -264,6 +267,29 @@ export const Sidebar = (userRole: any) => {
         },
       ],
     },
+    // {
+    //   label: 'System',
+    //   links: [
+    //     {
+    //       name: 'Notifications',
+    //       href: '/notifications',
+    //       access: ACCESS_LEVELS_ALL,
+    //       icon: Bell,
+    //     },
+    //     {
+    //       name: 'Audit Logs',
+    //       href: '/admin/audit-logs',
+    //       access: ['admin'],
+    //       icon: Logs,
+    //     },
+    //     {
+    //       name: 'Settings',
+    //       href: '/admin/system-settings',
+    //       access: ['admin'],
+    //       icon: Settings,
+    //     },
+    //   ],
+    // },
   ];
 
   return (

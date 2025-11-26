@@ -9,6 +9,8 @@ import {
   ClipboardList,
   CheckCircle2,
   Hourglass,
+  BriefcaseMedical,
+  BriefcaseBusiness,
 } from 'lucide-react';
 import { StatCard } from '@/components/cards/stat-card';
 import { ReceptionStatSummary } from '@/components/charts/reception-stat-summary';
@@ -42,7 +44,13 @@ const ReceptionPage = async (props: SearchParamsProps) => {
     return null;
   }
 
-  const { totalDoctors, encounterCount, upcomingToken } = data;
+  const {
+    totalDoctors,
+    encounterCount,
+    upcomingToken,
+    appointmentCounts,
+    todayAppointmentCount,
+  } = data;
 
   const completed =
     encounterCount?.breakdown?.find((b) => b.status === 'COMPLETED')?.count ||
@@ -57,7 +65,7 @@ const ReceptionPage = async (props: SearchParamsProps) => {
 
   const total = encounterCount?.total || 0;
 
-  const cardData = [
+  const cardData1 = [
     {
       title: 'Doctors',
       value: totalDoctors,
@@ -106,14 +114,90 @@ const ReceptionPage = async (props: SearchParamsProps) => {
     },
   ];
 
-  const receptionStats = {
-    total: total,
-    breakdown: [
-      { status: 'COMPLETED', count: completed },
-      { status: 'IN_PROGRESS', count: inProgress },
-      { status: 'WAITING', count: waiting },
-    ],
-  };
+  console.log({ appointmentCounts, encounterCount });
+
+  // const waitingCount =
+  //   encounterCount?.breakdown?.find((item) => item.status === 'WAITING')
+  //     ?.count || 0;
+
+const inProgressAppointment =
+  (appointmentCounts?.BILLING ?? 0) + (appointmentCounts?.BILLING ?? 0);
+
+
+  const cardData = [
+    {
+      title: 'Doctors',
+      value: totalDoctors,
+      icon: User,
+      className: 'bg-rose-600/15',
+      iconClassName: 'bg-rose-600/25 text-rose-600',
+      note: 'Available doctors',
+      link: '#',
+    },
+    {
+      title: 'Appointments',
+      value: todayAppointmentCount,
+      icon: BriefcaseBusiness,
+      className: 'bg-indigo-600/15',
+      iconClassName: 'bg-indigo-600/25 text-indigo-600',
+      note: 'Total appointments',
+      link: '#',
+    },
+    {
+      title: 'Pending Appointments',
+      value: appointmentCounts?.PENDING,
+      icon: BriefcaseMedical,
+      className: 'bg-red-600/15',
+      iconClassName: 'bg-red-600/25 text-red-600',
+      note: 'Pending appointments',
+      link: '#',
+    },
+    {
+      title: 'Complected Appointments',
+      value: appointmentCounts?.COMPLETED,
+      icon: BriefcaseMedical,
+      className: 'bg-emerald-600/15',
+      iconClassName: 'bg-emerald-600/25 text-emerald-600',
+      note: 'Complected Appointments',
+      link: '#',
+    },
+    // {
+    //   title: 'In-progress Appointments',
+    //   value: inProgressAppointment,
+    //   icon: BriefcaseMedical,
+    //   className: 'bg-emerald-600/15',
+    //   iconClassName: 'bg-emerald-600/25 text-emerald-600',
+    //   note: 'Billing Appointments',
+    //   link: '#',
+    // },
+    {
+      title: 'Pending Encounters',
+      value: waiting,
+      icon: BriefcaseMedical,
+      className: 'bg-amber-600/15',
+      iconClassName: 'bg-amber-600/25 text-amber-600',
+      note: 'Pending Encounter',
+      link: '#',
+    },
+    {
+      title: 'Ongoing Encounters',
+      value: inProgress,
+      icon: BriefcaseMedical,
+      className: 'bg-amber-600/15',
+      iconClassName: 'bg-amber-600/25 text-amber-600',
+      note: 'Ongoing Encounter',
+      link: '#',
+    },
+  ];
+
+  // const receptionStats = {
+  //   total: total,
+  //   breakdown: [
+  //     { status: 'COMPLETED', count: completed },
+  //     { status: 'IN_PROGRESS', count: inProgress },
+  //     { status: 'WAITING', count: waiting },
+  //   ],
+  // };
 
   return (
     <div className="">
@@ -135,7 +219,7 @@ const ReceptionPage = async (props: SearchParamsProps) => {
                   key={id}
                   title={i.title}
                   value={i.value!}
-                  icon={i.icon}
+                  icon={i?.icon}
                   className={i.className}
                   note={i.note}
                   iconClassName={i.iconClassName}
@@ -158,9 +242,9 @@ const ReceptionPage = async (props: SearchParamsProps) => {
         <CardHeader>
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle>Upcoming Appointments</CardTitle>
+              <CardTitle>Upcoming Encounter</CardTitle>
               <CardDescription>
-                Appointments scheduled for today, {new Date().toDateString()}
+                {/* Appointments scheduled for today, {new Date().toDateString()} */}
               </CardDescription>
             </div>
           </div>
@@ -237,7 +321,9 @@ const ReceptionPage = async (props: SearchParamsProps) => {
                 </Card>
               </div>
             </div>
-          ) : <h2>No upcomming token.</h2>}
+          ) : (
+            <h2>No upcoming encounter.</h2>
+          )}
         </CardContent>
       </Card>
     </div>
