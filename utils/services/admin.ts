@@ -57,7 +57,7 @@ export async function getAdminDashboardStatistics() {
         }),
       ]);
 
-    const { appointmentCounts, monthlyData, todayCounts } =
+    const { appointmentCounts, monthlyData } =
       await processAppointments(appointments);
 
 
@@ -68,7 +68,6 @@ export async function getAdminDashboardStatistics() {
       totalDoctors,
       totalStaffs,
       monthlyData,
-      todayCounts,
     };
   } catch (error) {
     console.log(error);

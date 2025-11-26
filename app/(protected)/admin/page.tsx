@@ -28,27 +28,12 @@ const AdminPage = async () => {
     monthlyData,
     totalDoctors,
     totalStaffs,
-    todayCounts,
   } = data;
-
 
   let appointmentCount =
     (appointmentCounts?.ARRIVED ?? 0) +
     (appointmentCounts?.SCHEDULED ?? 0) +
     (appointmentCounts?.BILLING ?? 0);
-
-  let todayAppointmentCount: any =
-    (todayCounts?.ARRIVED ?? 0) +
-    (todayCounts?.SCHEDULED ?? 0) +
-    (todayCounts?.BILLING ?? 0);
-
-  let totalTodayAppointmentCount: any =
-    (todayCounts?.ARRIVED ?? 0) +
-    (todayCounts?.CANCELLED ?? 0) +
-    (todayCounts?.COMPLETED ?? 0) +
-    (todayCounts?.SCHEDULED ?? 0) +
-    (todayCounts?.PENDING ?? 0) +
-    (todayCounts?.BILLING ?? 0);
 
   const cardData = [
     {
@@ -116,44 +101,43 @@ const AdminPage = async () => {
     },
   ];
 
-  const todayCardData = [
-    {
-      title: 'Today Appointments',
-      value: totalTodayAppointmentCount,
-      icon: BriefcaseBusiness,
-      className: 'bg-yellow-600/15',
-      iconClassName: 'bg-yellow-600/25 text-yellow-600',
-      note: 'Today appointments',
-      link: '/manage-appointments',
-    },
-    {
-      title: 'Today Complected',
-      value: todayCounts?.COMPLETED,
-      icon: BriefcaseMedical,
-      className: 'bg-emerald-600/15',
-      iconClassName: 'bg-emerald-600/25 text-emerald-600',
-      note: 'Today consultation',
-      link: '/manage-appointments',
-    },
-    {
-      title: 'Today In-Progress',
-      value: todayAppointmentCount,
-      icon: BriefcaseMedical,
-      className: 'bg-lime-600/15',
-      iconClassName: 'bg-lime-600/25 text-lime-600',
-      note: 'Today consultation',
-      link: '/manage-appointments',
-    },
-    {
-      title: 'Today Cancelled',
-      value: todayCounts?.CANCELLED,
-      icon: BriefcaseMedical,
-      className: 'bg-red-600/15',
-      iconClassName: 'bg-red-600/25 text-red-600',
-      note: 'Today consultation',
-      link: '/manage-appointments',
-    },
-  ];
+  //   {
+  //     title: 'Today Appointments',
+  //     value: totalTodayAppointmentCount,
+  //     icon: BriefcaseBusiness,
+  //     className: 'bg-yellow-600/15',
+  //     iconClassName: 'bg-yellow-600/25 text-yellow-600',
+  //     note: 'Today appointments',
+  //     link: '/manage-appointments',
+  //   },
+  //   {
+  //     title: 'Today Complected',
+  //     value: todayCounts?.COMPLETED,
+  //     icon: BriefcaseMedical,
+  //     className: 'bg-emerald-600/15',
+  //     iconClassName: 'bg-emerald-600/25 text-emerald-600',
+  //     note: 'Today consultation',
+  //     link: '/manage-appointments',
+  //   },
+  //   {
+  //     title: 'Today In-Progress',
+  //     value: todayAppointmentCount,
+  //     icon: BriefcaseMedical,
+  //     className: 'bg-lime-600/15',
+  //     iconClassName: 'bg-lime-600/25 text-lime-600',
+  //     note: 'Today consultation',
+  //     link: '/manage-appointments',
+  //   },
+  //   {
+  //     title: 'Today Cancelled',
+  //     value: todayCounts?.CANCELLED,
+  //     icon: BriefcaseMedical,
+  //     className: 'bg-red-600/15',
+  //     iconClassName: 'bg-red-600/25 text-red-600',
+  //     note: 'Today consultation',
+  //     link: '/manage-appointments',
+  //   },
+  // ];
 
   return (
     <Card>
@@ -178,42 +162,13 @@ const AdminPage = async () => {
                 />
               ))}
             </div>
-            <hr />
-            <div className="w-full flex flex-wrap gap-5">
-              {todayCardData?.map((i, id) => (
-                <StatCardToday
-                  key={id}
-                  title={i.title}
-                  value={i.value!}
-                  icon={i.icon}
-                  className={i.className}
-                  note={i.note}
-                  iconClassName={i.iconClassName}
-                  link={i.link}
-                />
-              ))}
-            </div>
           </div>
 
           <hr />
           <div className="h-[500px]">
             <AppointmentChart data={monthlyData!} />
           </div>
-          {/* <div className="bg-background rounded-xl p-4 mt-8">
-            <RecentAppointments data={last5Records as any} />
-          </div> */}
         </div>
-
-        {/* RIGHT */}
-        {/* <div className="w-full xl:w-[30%] mt-4">
-          <div className="w-full h-[300px] mb-8">
-            <StatSummary data={appointmentCounts} total={totalAppointments!} />
-          </div>
-
-          <StaffChartContainer />
-
-          <AvailableDoctors data={availableDoctors as any} />
-        </div> */}
       </div>
     </Card>
   );

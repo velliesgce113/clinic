@@ -65,54 +65,7 @@ const ReceptionPage = async (props: SearchParamsProps) => {
 
   const total = encounterCount?.total || 0;
 
-  const cardData1 = [
-    {
-      title: 'Doctors',
-      value: totalDoctors,
-      icon: User,
-      className: 'bg-rose-600/15',
-      iconClassName: 'bg-rose-600/25 text-rose-600',
-      note: 'Available doctors',
-      link: '#',
-    },
-    // 👇 New Reception / Encounter Stats
-    {
-      title: 'Total Tokens',
-      value: total,
-      icon: ClipboardList,
-      className: 'bg-indigo-600/15',
-      iconClassName: 'bg-indigo-600/25 text-indigo-600',
-      note: 'Total tokens generated today',
-      link: '/record/encounters',
-    },
-    {
-      title: 'Completed',
-      value: completed,
-      icon: CheckCircle2,
-      className: 'bg-emerald-600/15',
-      iconClassName: 'bg-emerald-600/25 text-emerald-600',
-      note: 'Completed encounters',
-      link: '/record/encounters?q=COMPLETED',
-    },
-    {
-      title: 'In Progress',
-      value: inProgress,
-      icon: Clock,
-      className: 'bg-yellow-600/15',
-      iconClassName: 'bg-yellow-600/25 text-yellow-600',
-      note: 'Ongoing encounters',
-      link: '/record/encounters?q=IN_PROGRESS',
-    },
-    {
-      title: 'Waiting',
-      value: waiting,
-      icon: Hourglass,
-      className: 'bg-rose-600/15',
-      iconClassName: 'bg-rose-600/25 text-rose-600',
-      note: 'Patients waiting in queue',
-      link: '/record/encounters?q=WAITING',
-    },
-  ];
+ 
 
   console.log({ appointmentCounts, encounterCount });
 
@@ -125,15 +78,6 @@ const inProgressAppointment =
 
 
   const cardData = [
-    {
-      title: 'Doctors',
-      value: totalDoctors,
-      icon: User,
-      className: 'bg-rose-600/15',
-      iconClassName: 'bg-rose-600/25 text-rose-600',
-      note: 'Available doctors',
-      link: '#',
-    },
     {
       title: 'Appointments',
       value: todayAppointmentCount,
@@ -161,15 +105,6 @@ const inProgressAppointment =
       note: 'Complected Appointments',
       link: '#',
     },
-    // {
-    //   title: 'In-progress Appointments',
-    //   value: inProgressAppointment,
-    //   icon: BriefcaseMedical,
-    //   className: 'bg-emerald-600/15',
-    //   iconClassName: 'bg-emerald-600/25 text-emerald-600',
-    //   note: 'Billing Appointments',
-    //   link: '#',
-    // },
     {
       title: 'Pending Encounters',
       value: waiting,
@@ -183,21 +118,32 @@ const inProgressAppointment =
       title: 'Ongoing Encounters',
       value: inProgress,
       icon: BriefcaseMedical,
-      className: 'bg-amber-600/15',
-      iconClassName: 'bg-amber-600/25 text-amber-600',
+      className: 'bg-red-600/15',
+      iconClassName: 'bg-red-600/25 text-red-600',
       note: 'Ongoing Encounter',
+      link: '#',
+    },
+    {
+      title: 'Complected Encounters',
+      value: completed,
+      icon: BriefcaseMedical,
+      className: 'bg-emerald-600/15',
+      iconClassName: 'bg-emerald-600/25 text-emerald-600',
+      note: 'Ongoing Encounter',
+      link: '#',
+    },
+    {
+      title: 'Doctors',
+      value: totalDoctors,
+      icon: User,
+      className: 'bg-rose-600/15',
+      iconClassName: 'bg-rose-600/25 text-rose-600',
+      note: 'Available doctors',
       link: '#',
     },
   ];
 
-  // const receptionStats = {
-  //   total: total,
-  //   breakdown: [
-  //     { status: 'COMPLETED', count: completed },
-  //     { status: 'IN_PROGRESS', count: inProgress },
-  //     { status: 'WAITING', count: waiting },
-  //   ],
-  // };
+
 
   return (
     <div className="">
@@ -207,11 +153,7 @@ const inProgressAppointment =
           <div className="rounded-xl p-4 mb-8">
             <div className="flex items-center justify-between mb-4">
               <h1 className="text-lg font-semibold">Dashboard</h1>
-              {/* <div className="space-x-2">
-                <Button variant="outline">
-                  {format(new Date(), 'dd-MMM-yyyy')}
-                </Button>
-              </div> */}
+           
             </div>
             <div className="w-full flex flex-wrap gap-5">
               {cardData?.map((i, id) => (
@@ -230,12 +172,6 @@ const inProgressAppointment =
           </div>
         </div>
 
-        {/* <div className="w-[30%] h-[300px] m-2  mb-8">
-          <ReceptionStatSummary
-            data={receptionStats}
-            total={receptionStats.total}
-          />
-        </div> */}
       </Card>
 
       <Card className="mt-4 md:w-[50%]">
@@ -244,7 +180,6 @@ const inProgressAppointment =
             <div>
               <CardTitle>Upcoming Encounter</CardTitle>
               <CardDescription>
-                {/* Appointments scheduled for today, {new Date().toDateString()} */}
               </CardDescription>
             </div>
           </div>

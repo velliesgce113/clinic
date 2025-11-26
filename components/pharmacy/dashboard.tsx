@@ -4,6 +4,20 @@ import { Drug } from "@prisma/client";
 import { AlertCircle, Calendar, Package, TrendingDown } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../ui/button";
+import { StatCard } from '@/components/cards/stat-card';
+import {
+  User,
+  ListOrdered,
+  LucideIcon,
+  Clock,
+  CalendarDays,
+  Hash,
+  ClipboardList,
+  CheckCircle2,
+  Hourglass,
+  BriefcaseMedical,
+  BriefcaseBusiness,
+} from 'lucide-react';
 
 export const PharmacyDashboard = ({
   totalDrugs,
@@ -18,39 +32,64 @@ export const PharmacyDashboard = ({
   totalIssuedDrugs: number;
   expiringDrugList: Drug[];
 }) => {
+
+    const cardData = [
+      {
+        title: 'Total Drugs',
+        value: totalDrugs || 0,
+        icon: Package,
+        className: 'bg-indigo-600/15',
+        iconClassName: 'bg-indigo-600/25 text-indigo-600',
+        note: 'Total Drugs',
+        link: '#',
+      },
+      {
+        title: 'Low Stock',
+        value: totalLowStock || 0,
+        icon: TrendingDown,
+        className: 'bg-red-600/15',
+        iconClassName: 'bg-red-600/25 text-red-600',
+        note: 'Low Stock',
+        link: '#',
+      },
+      {
+        title: 'Expiring Soon',
+        value: expiringSoonDrugs || 0,
+        icon: Calendar,
+        className: 'bg-emerald-600/15',
+        iconClassName: 'bg-emerald-600/25 text-emerald-600',
+        note: 'Expiring Soon',
+        link: '#',
+      },
+    ];
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      <Card className="p-6">
-        <div className="flex items-center gap-4">
-          <Package className="w-8 h-8 text-primary" />
-          <div>
-            <p className="text-sm text-muted-foreground">Total Drugs</p>
-            <h3 className="text-2xl font-bold">{totalDrugs || 0}</h3>
+    <>
+      <Card className="flex flex-col xl:flex-row gap-6 cursor-pointer mb-2">
+        {/* LEFT */}
+        <div className="w-full ">
+          <div className="rounded-xl p-4 mb-8">
+            <div className="flex items-center justify-between mb-4">
+              <h1 className="text-lg font-semibold">Dashboard</h1>
+            </div>
+            <div className="w-full flex flex-wrap gap-5">
+              {cardData?.map((i, id) => (
+                <StatCard
+                  key={id}
+                  title={i.title}
+                  value={i.value!}
+                  icon={i?.icon}
+                  className={i.className}
+                  note={i.note}
+                  iconClassName={i.iconClassName}
+                  link={i.link}
+                />
+              ))}
+            </div>
           </div>
         </div>
       </Card>
-
-      <Card className="p-6">
-        <div className="flex items-center gap-4">
-          <TrendingDown className="w-8 h-8 text-destructive" />
-          <div>
-            <p className="text-sm text-muted-foreground">Low Stock</p>
-            <h3 className="text-2xl font-bold">{totalLowStock || 0}</h3>
-          </div>
-        </div>
-      </Card>
-
-      <Card className="p-6">
-        <div className="flex items-center gap-4">
-          <Calendar className="w-8 h-8 text-warning" />
-          <div>
-            <p className="text-sm text-muted-foreground">Expiring Soon</p>
-            <h3 className="text-2xl font-bold">{expiringSoonDrugs || 0}</h3>
-          </div>
-        </div>
-      </Card>
-
-      {/* <Card className="p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {/* <Card className="p-6">
         <div className="flex items-center gap-4">
           <AlertCircle className="w-8 h-8 text-success" />
           <div>
@@ -60,31 +99,32 @@ export const PharmacyDashboard = ({
         </div>
       </Card> */}
 
-      {expiringSoonDrugs > 0 && (
-        <div className="col-span-full">
-          <Alert variant="destructive">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle>Low Stock Alert</AlertTitle>
-            <AlertDescription className="flex gap-1">
-              The following drugs are running low on stock:
-              {expiringDrugList?.map((drug, id) => (
-                <ul key={drug.id} className="font-semibold">
-                  {drug.name} ({drug.quantity} units)
-                  {id < expiringDrugList.length - 1 && ", "}
-                </ul>
-              ))}
-              {expiringSoonDrugs > 5
-                ? ` and ${expiringSoonDrugs - 5} more`
-                : ""}
-            </AlertDescription>
-            <div className="mt-4">
-              <Button variant="ghost" className="hover:underline">
-                <Link href="/pharmacy/drugs/expire">View Details</Link>
-              </Button>
-            </div>
-          </Alert>
-        </div>
-      )}
-    </div>
+        {expiringSoonDrugs > 0 && (
+          <div className="col-span-full">
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Low Stock Alert</AlertTitle>
+              <AlertDescription className="flex gap-1">
+                The following drugs are running low on stock:
+                {expiringDrugList?.map((drug, id) => (
+                  <ul key={drug.id} className="font-semibold">
+                    {drug.name} ({drug.quantity} units)
+                    {id < expiringDrugList.length - 1 && ', '}
+                  </ul>
+                ))}
+                {expiringSoonDrugs > 5
+                  ? ` and ${expiringSoonDrugs - 5} more`
+                  : ''}
+              </AlertDescription>
+              <div className="mt-4">
+                <Button variant="ghost" className="hover:underline">
+                  <Link href="/pharmacy/drugs/expire">View Details</Link>
+                </Button>
+              </div>
+            </Alert>
+          </div>
+        )}
+      </div>
+    </>
   );
 };
