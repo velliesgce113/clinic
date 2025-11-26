@@ -70,10 +70,10 @@ export const DrugIssuanceTable = async ({
             {data?.map((el, index) => (
               <TableRow key={el.id}>
                 <TableCell>
-                  {format(el?.issuedAt, "yyyy-MM-dd h:m a")}0
+                  {format(el?.issuedAt, 'yyyy-MM-dd h:m a')}0
                 </TableCell>
                 <TableCell>
-                  {el?.patient?.first_name + " " + el?.patient?.last_name}
+                  {el?.patient?.first_name + ' ' + el?.patient?.last_name}
                 </TableCell>
                 <TableCell>{el?.prescriptionId}</TableCell>
                 <TableCell>{el?.drugs?.length} Items</TableCell>
@@ -87,6 +87,13 @@ export const DrugIssuanceTable = async ({
                 </TableCell>
               </TableRow>
             ))}
+            {data?.length < 1 && (
+              <tr className="">
+                <td className="text-gray-400 text-base py-4 pl-2">
+                  No Data found
+                </td>
+              </tr>
+            )}
           </TableBody>
         </Table>
       </div>

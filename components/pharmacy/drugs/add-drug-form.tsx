@@ -29,6 +29,7 @@ export type DrugFormData = {
   pricePerUnit: number;
   expiryDate: string;
   description: string;
+  low_stock_threshold:number;
 };
 
 export const AddDrugForm = () => {
@@ -64,7 +65,7 @@ export const AddDrugForm = () => {
       <div className="grid grid-cols-2 gap-6">
         <div className="space-y-2">
           <Label htmlFor="name">Drug Name</Label>
-          <Input id="name" {...register("name")} />
+          <Input id="name" {...register('name')} />
           {errors.name && (
             <p className="text-sm text-destructive">{errors.name.message}</p>
           )}
@@ -74,7 +75,7 @@ export const AddDrugForm = () => {
           <Label htmlFor="category">Category</Label>
           <Select
             onValueChange={(value) =>
-              setValue("category", value as DrugCategory)
+              setValue('category', value as DrugCategory)
             }
           >
             <SelectTrigger>
@@ -97,7 +98,7 @@ export const AddDrugForm = () => {
 
         <div className="space-y-2">
           <Label htmlFor="batchNumber">Batch Number</Label>
-          <Input id="batchNumber" {...register("batchNumber")} />
+          <Input id="batchNumber" {...register('batchNumber')} />
           {errors.batchNumber && (
             <p className="text-sm text-destructive">
               {errors.batchNumber.message}
@@ -107,7 +108,7 @@ export const AddDrugForm = () => {
 
         <div className="space-y-2">
           <Label htmlFor="manufacturer">Manufacturer</Label>
-          <Input id="manufacturer" {...register("manufacturer")} />
+          <Input id="manufacturer" {...register('manufacturer')} />
           {errors.manufacturer && (
             <p className="text-sm text-destructive">
               {errors.manufacturer.message}
@@ -120,7 +121,7 @@ export const AddDrugForm = () => {
           <Input
             type="number"
             id="quantity"
-            {...register("quantity", { valueAsNumber: true })}
+            {...register('quantity', { valueAsNumber: true })}
           />
           {errors.quantity && (
             <p className="text-sm text-destructive">
@@ -135,7 +136,7 @@ export const AddDrugForm = () => {
             type="number"
             step="0.01"
             id="pricePerUnit"
-            {...register("pricePerUnit", { valueAsNumber: true })}
+            {...register('pricePerUnit', { valueAsNumber: true })}
           />
           {errors.pricePerUnit && (
             <p className="text-sm text-destructive">
@@ -146,17 +147,30 @@ export const AddDrugForm = () => {
 
         <div className="space-y-2">
           <Label htmlFor="expiryDate">Expiry Date</Label>
-          <Input type="date" id="expiryDate" {...register("expiryDate")} />
+          <Input type="date" id="expiryDate" {...register('expiryDate')} />
           {errors.expiryDate && (
             <p className="text-sm text-destructive">
               {errors.expiryDate.message}
             </p>
           )}
         </div>
+        <div className="space-y-2">
+          <Label htmlFor="low_stock_threshold">Low Stock Threshold</Label>
+          <Input
+            type="number"
+            id="low_stock_threshold"
+            {...register('low_stock_threshold', { valueAsNumber: true })}
+          />
+          {errors.low_stock_threshold && (
+            <p className="text-sm text-destructive">
+              {errors.low_stock_threshold.message}
+            </p>
+          )}
+        </div>
 
         <div className="col-span-2 space-y-2">
           <Label htmlFor="description">Description</Label>
-          <Textarea id="description" {...register("description")} />
+          <Textarea id="description" {...register('description')} />
           {errors.description && (
             <p className="text-sm text-destructive">
               {errors.description.message}
@@ -169,7 +183,7 @@ export const AddDrugForm = () => {
         <Button
           type="button"
           variant="outline"
-          onClick={() => router.push("/pharmacy/drugs")}
+          onClick={() => router.push('/pharmacy/drugs')}
         >
           Cancel
         </Button>

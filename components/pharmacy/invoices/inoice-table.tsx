@@ -38,12 +38,19 @@ export const InvoiceTable = ({ data }: { data: InvoiceType[] }) => {
           </TableRow>
         </TableHeader>
         <TableBody>
+          {data?.length < 1 && (
+            <tr className="">
+              <td className="text-gray-400 text-base py-4 pl-2">
+                No Data found
+              </td>
+            </tr>
+          )}
           {data?.map((invoice) => (
             <TableRow key={invoice.id}>
               <TableCell>{invoice.id}</TableCell>
               <TableCell>{invoice.providerName}</TableCell>
               <TableCell>
-                {format(invoice.purchaseDate, "yyyy-MM-dd")}
+                {format(invoice.purchaseDate, 'yyyy-MM-dd')}
               </TableCell>
               <TableCell>{formatNumberToCurrency(invoice.totalCost)}</TableCell>
               <TableCell>

@@ -56,12 +56,6 @@ export const DrugStock = async ({
               View all
             </Button>
           </Link>
-          {/* <Link href="/pharmacy/drugs/add">
-            <Button className="ml-4">
-              <Plus className="w-4 h-4 mr-2" />
-              Add Drug
-            </Button>
-          </Link> */}
         </div>
       </div>
 
@@ -75,7 +69,6 @@ export const DrugStock = async ({
               <TableHead>Quantity</TableHead>
               <TableHead>Price</TableHead>
               <TableHead>Expiry Date</TableHead>
-              {/* <TableHead>Actions</TableHead> */}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -86,18 +79,17 @@ export const DrugStock = async ({
                 <TableCell>{drug?.batchNumber}</TableCell>
                 <TableCell>{drug?.quantity}</TableCell>
                 <TableCell>${drug?.pricePerUnit.toFixed(2)}</TableCell>
-                <TableCell>{format(drug?.expiryDate, "yyy-MM-dd")}</TableCell>
-                {/* <TableCell>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-blue-500 hover:underline"
-                  >
-                    Edit
-                  </Button>
-                </TableCell> */}
+                <TableCell>{format(drug?.expiryDate, 'yyy-MM-dd')}</TableCell>
+               
               </TableRow>
             ))}
+            {data?.length < 1 && (
+              <tr className="">
+                <td className="text-gray-400 text-base py-4 pl-2">
+                  No Data found
+                </td>
+              </tr>
+            )}
           </TableBody>
         </Table>
       </div>

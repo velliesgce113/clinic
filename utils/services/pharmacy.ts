@@ -1,6 +1,6 @@
-import db from "@/lib/db";
-import { DrugCategory, PrescriptionStatus, Prisma } from "@prisma/client";
-import { sub } from "date-fns";
+import db from '@/lib/db';
+import { DrugCategory, PrescriptionStatus, Prisma } from '@prisma/client';
+import { sub } from 'date-fns';
 
 export async function getDrugs({
   page,
@@ -22,12 +22,12 @@ export async function getDrugs({
     const where: Prisma.DrugWhereInput = {
       ...(search && {
         OR: [
-          { name: { contains: search, mode: "insensitive" } },
-          { manufacturer: { contains: search, mode: "insensitive" } },
+          { name: { contains: search, mode: 'insensitive' } },
+          { manufacturer: { contains: search, mode: 'insensitive' } },
         ],
       }),
       ...(category &&
-        category !== "ALL" && { category: category as DrugCategory }),
+        category !== 'ALL' && { category: category as DrugCategory }),
     };
 
     const [drugs, total] = await Promise.all([
@@ -35,7 +35,7 @@ export async function getDrugs({
         where,
         take: LIMIT,
         skip: SKIP,
-        orderBy: { name: "asc" },
+        orderBy: { name: 'asc' },
       }),
       db.drug.count({ where }),
     ]);
@@ -49,7 +49,7 @@ export async function getDrugs({
       currentPage: PAGE_NUMBER,
     };
   } catch (error) {
-    return { error: "Failed to fetch drugs" };
+    return { error: 'Failed to fetch drugs' };
   }
 }
 
@@ -60,7 +60,7 @@ export async function getDrug(id: string) {
     });
     return { drug };
   } catch (error) {
-    return { error: "Failed to fetch drug" };
+    return { error: 'Failed to fetch drug' };
   }
 }
 
@@ -88,7 +88,7 @@ export async function getInvoices({
             },
           },
         },
-        orderBy: { purchaseDate: "desc" },
+        orderBy: { purchaseDate: 'desc' },
       }),
       db.invoice.count(),
     ]);
@@ -102,7 +102,7 @@ export async function getInvoices({
     };
     return { invoices };
   } catch (error) {
-    return { error: "Failed to fetch invoices" };
+    return { error: 'Failed to fetch invoices' };
   }
 }
 
@@ -127,14 +127,14 @@ export async function getPrescriptions({
       ...(search && {
         OR: [
           {
-            patient: { first_name: { contains: search, mode: "insensitive" } },
+            patient: { first_name: { contains: search, mode: 'insensitive' } },
           },
-          { patient: { last_name: { contains: search, mode: "insensitive" } } },
-          { patientId: { contains: search, mode: "insensitive" } },
+          { patient: { last_name: { contains: search, mode: 'insensitive' } } },
+          { patientId: { contains: search, mode: 'insensitive' } },
         ],
       }),
       ...(category &&
-        category !== "ALL" && { status: category as PrescriptionStatus }),
+        category !== 'ALL' && { status: category as PrescriptionStatus }),
 
       drugs: { some: {} },
     };
@@ -167,7 +167,7 @@ export async function getPrescriptions({
           },
         },
         orderBy: {
-          createdAt: "desc",
+          createdAt: 'desc',
         },
       }),
       db.prescription.count({ where }),
@@ -182,7 +182,7 @@ export async function getPrescriptions({
       currentPage: PAGE_NUMBER,
     };
   } catch (error) {
-    return { error: "Failed to fetch prescriptions" };
+    return { error: 'Failed to fetch prescriptions' };
   }
 }
 export async function getIssuedDrugs({
@@ -206,10 +206,10 @@ export async function getIssuedDrugs({
       ...(search && {
         OR: [
           {
-            patient: { first_name: { contains: search, mode: "insensitive" } },
+            patient: { first_name: { contains: search, mode: 'insensitive' } },
           },
-          { patient: { last_name: { contains: search, mode: "insensitive" } } },
-          { patientId: { contains: search, mode: "insensitive" } },
+          { patient: { last_name: { contains: search, mode: 'insensitive' } } },
+          { patientId: { contains: search, mode: 'insensitive' } },
         ],
       }),
 
@@ -234,7 +234,7 @@ export async function getIssuedDrugs({
           },
         },
         orderBy: {
-          issuedAt: "desc",
+          issuedAt: 'desc',
         },
       }),
       db.drugIssuance.count({ where }),
@@ -249,7 +249,7 @@ export async function getIssuedDrugs({
       currentPage: PAGE_NUMBER,
     };
   } catch (error) {
-    return { error: "Failed to fetch prescriptions" };
+    return { error: 'Failed to fetch prescriptions' };
   }
 }
 
@@ -262,12 +262,12 @@ export async function getAvailableDrugs() {
         },
       },
       orderBy: {
-        name: "asc",
+        name: 'asc',
       },
     });
     return { drugs };
   } catch (error) {
-    return { error: "Failed to fetch available drugs" };
+    return { error: 'Failed to fetch available drugs' };
   }
 }
 
@@ -276,8 +276,8 @@ export async function getPatients(search?: string) {
     const where: Prisma.PatientWhereInput = search
       ? {
           OR: [
-            { first_name: { contains: search, mode: "insensitive" } },
-            { email: { contains: search, mode: "insensitive" } },
+            { first_name: { contains: search, mode: 'insensitive' } },
+            { email: { contains: search, mode: 'insensitive' } },
           ],
         }
       : {};
@@ -285,37 +285,37 @@ export async function getPatients(search?: string) {
     const patients = await db.patient.findMany({
       where,
       orderBy: {
-        first_name: "asc",
-        last_name: "desc",
+        first_name: 'asc',
+        last_name: 'desc',
       },
     });
     return { patients };
   } catch (error) {
-    return { error: "Failed to fetch patients" };
+    return { error: 'Failed to fetch patients' };
   }
 }
 
 export async function getPharmacyDashboardStats(search?: string) {
   try {
-    const LOW_STOCK_THRESHOLD = 10;
     const EXPIRING_SOON_DAYS = 30;
 
     const expiringSoonDate = sub(new Date(), { days: -EXPIRING_SOON_DAYS });
 
     const [
       totalDrugs,
-      totalLowStock,
+      totalLowStockList,
       expiringSoonDrugs,
       totalIssuedDrugs,
       expiringDrugList,
       drugIssuance,
     ] = await db.$transaction([
       db.drug.count(),
-      db.drug.count({
-        where: {
-          quantity: {
-            lte: LOW_STOCK_THRESHOLD,
-          },
+       db.drug.findMany({
+        select: {
+          id: true,
+          name: true,
+          quantity: true,
+          low_stock_threshold: true,
         },
       }),
       db.drug.count({
@@ -336,7 +336,7 @@ export async function getPharmacyDashboardStats(search?: string) {
       }),
       db.drugIssuance.findMany({
         take: 10,
-        orderBy: { issuedAt: "desc" },
+        orderBy: { issuedAt: 'desc' },
         include: {
           patient: { select: { first_name: true, last_name: true } },
           prescription: { select: { id: true, status: true } },
@@ -352,18 +352,92 @@ export async function getPharmacyDashboardStats(search?: string) {
       }),
     ]);
 
+    let totalLowStocks = totalLowStockList.filter(
+       (drug: any) => drug.quantity <= drug.low_stock_threshold,
+     );
+
     return {
       totalDrugs,
-      totalLowStock,
+      totalLowStocks,
       expiringSoonDrugs,
       totalIssuedDrugs,
       expiringDrugList,
       drugIssuance,
     };
   } catch (error) {
-    return { error: "Failed to fetch stats" };
+    return { error: 'Failed to fetch stats' };
   }
 }
+
+export async function getLowStockDrugs({
+  page,
+  limit,
+  search,
+  category,
+}: {
+  page: number;
+  limit?: number;
+  search?: string;
+  category?: string;
+}) {
+  try {
+    const PAGE_NUMBER = search ? 1 : Number(page) <= 0 ? 1 : Number(page);
+    const LIMIT = Number(limit) || 10;
+    const SKIP = (PAGE_NUMBER - 1) * LIMIT;
+
+    const where: Prisma.DrugWhereInput = {
+      ...(search && {
+        OR: [
+          { name: { contains: search, mode: 'insensitive' } },
+          { manufacturer: { contains: search, mode: 'insensitive' } },
+        ],
+      }),
+      ...(category &&
+        category !== 'ALL' && { category: category as DrugCategory }),
+    };
+
+    // 1️⃣ Fetch all matching drugs (with quantity + threshold)
+    const allDrugs = await db.drug.findMany({
+      where,
+      select: {
+        id: true,
+        name: true,
+        batchNumber: true,
+        manufacturer: true,
+        expiryDate: true,
+        quantity: true,
+        low_stock_threshold: true,
+        pricePerUnit: true,
+        category: true,
+        created_at: true,
+      },
+      orderBy: { name: 'asc' },
+    });
+
+    // 2️⃣ Filter low-stock only
+    const lowStockDrugs = allDrugs.filter(
+      (drug) => drug.quantity <= drug.low_stock_threshold,
+    );
+
+    // 3️⃣ Paginate AFTER filtering
+    const totalRecord = lowStockDrugs.length;
+
+    const paginated = lowStockDrugs.slice(SKIP, SKIP + LIMIT);
+
+    const totalPages = Math.ceil(totalRecord / LIMIT);
+
+    return {
+      data: paginated,
+      totalRecord,
+      totalPages,
+      currentPage: PAGE_NUMBER,
+    };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to fetch low stock drugs' };
+  }
+}
+
 
 export async function getExpiringDrugs({
   page,
@@ -377,7 +451,6 @@ export async function getExpiringDrugs({
   category?: string;
 }) {
   try {
-    const LOW_STOCK_THRESHOLD = 10;
     const EXPIRING_SOON_DAYS = 30;
 
     const expiringSoonDate = sub(new Date(), { days: -EXPIRING_SOON_DAYS });
@@ -390,12 +463,12 @@ export async function getExpiringDrugs({
     const where: Prisma.DrugWhereInput = {
       ...(search && {
         OR: [
-          { name: { contains: search, mode: "insensitive" } },
-          { manufacturer: { contains: search, mode: "insensitive" } },
+          { name: { contains: search, mode: 'insensitive' } },
+          { manufacturer: { contains: search, mode: 'insensitive' } },
         ],
       }),
       ...(category &&
-        category !== "ALL" && { category: category as DrugCategory }),
+        category !== 'ALL' && { category: category as DrugCategory }),
       expiryDate: {
         lte: expiringSoonDate,
       },
@@ -406,7 +479,7 @@ export async function getExpiringDrugs({
         where,
         take: LIMIT,
         skip: SKIP,
-        orderBy: { name: "asc" },
+        orderBy: { name: 'asc' },
       }),
       db.drug.count({ where }),
     ]);
@@ -420,13 +493,13 @@ export async function getExpiringDrugs({
       currentPage: PAGE_NUMBER,
     };
   } catch (error) {
-    return { error: "Failed to fetch drugs" };
+    return { error: 'Failed to fetch drugs' };
   }
 }
 
 export async function getPrescriptionById(id: string) {
   try {
-    if (!id) return { error: true, message: "Please provide prescription id" };
+    if (!id) return { error: true, message: 'Please provide prescription id' };
 
     const data = await db.prescription.findUnique({
       where: { id: Number(id) },
@@ -464,6 +537,6 @@ export async function getPrescriptionById(id: string) {
 
     return { data };
   } catch (error) {
-    return { error: "Failed to fetch prescriptions" };
+    return { error: 'Failed to fetch prescriptions' };
   }
 }

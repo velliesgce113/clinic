@@ -27,11 +27,16 @@ export const ExpiringDrugsTable = ({ data }: { data: Drug[] }) => {
           <TableRow key={drug?.id}>
             <TableCell>{drug?.name}</TableCell>
             <TableCell className="uppercase">{drug?.batchNumber}</TableCell>
-            <TableCell>{format(drug?.expiryDate, "yyy-MM-dd")}</TableCell>
+            <TableCell>{format(drug?.expiryDate, 'yyy-MM-dd')}</TableCell>
             <TableCell>{drug?.quantity}</TableCell>
             <TableCell>{drug?.category}</TableCell>
           </TableRow>
         ))}
+        {data?.length < 1 && (
+          <tr className="">
+            <td className="text-gray-400 text-base py-4 pl-2">No Data found</td>
+          </tr>
+        )}
       </TableBody>
     </Table>
   );

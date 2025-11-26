@@ -1,44 +1,45 @@
-import { PharmacyDashboard } from "@/components/pharmacy/dashboard";
-import { DrugIssuanceTable } from "@/components/pharmacy/drug-issuance";
-import { DrugStock } from "@/components/pharmacy/drug-stock";
-import { ExpiringDrugs } from "@/components/pharmacy/expiring-drugs";
-import { Invoices } from "@/components/pharmacy/invoices";
-import { StockHistory } from "@/components/pharmacy/stock-history";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { SearchParamsProps } from "@/types";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { getPharmacyDashboardStats } from "@/utils/services/pharmacy";
+import { PharmacyDashboard } from '@/components/pharmacy/dashboard';
+import { DrugIssuanceTable } from '@/components/pharmacy/drug-issuance';
+import { DrugStock } from '@/components/pharmacy/drug-stock';
+import { ExpiringDrugs } from '@/components/pharmacy/expiring-drugs';
+import { Invoices } from '@/components/pharmacy/invoices';
+import { StockHistory } from '@/components/pharmacy/stock-history';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SearchParamsProps } from '@/types';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
+import { getPharmacyDashboardStats } from '@/utils/services/pharmacy';
 import {
   AlertCircle,
   Calendar,
   ClipboardList,
   FileText,
   Package,
-} from "lucide-react";
+} from 'lucide-react';
 
 const PharmacyHome = async (props: SearchParamsProps) => {
   await isAuthenticatedUser();
 
   const searchParams = await props.searchParams;
-  const category = searchParams?.c || "ALL";
-  const searchTerm = (searchParams?.q || "") as string;
+  const category = searchParams?.c || 'ALL';
+  const searchTerm = (searchParams?.q || '') as string;
 
   const {
     totalDrugs,
-    totalLowStock,
+    totalLowStocks,
     expiringSoonDrugs,
     totalIssuedDrugs,
     expiringDrugList,
     drugIssuance,
   } = await getPharmacyDashboardStats();
 
+  
   return (
     <div className="container mx-auto py-6">
       <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
 
       <PharmacyDashboard
         totalDrugs={totalDrugs!}
-        totalLowStock={totalLowStock!}
+        totalLowStockList={totalLowStocks!}
         expiringSoonDrugs={expiringSoonDrugs!}
         totalIssuedDrugs={totalIssuedDrugs!}
         expiringDrugList={expiringDrugList!}

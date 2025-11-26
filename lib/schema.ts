@@ -298,6 +298,7 @@ export const drugSchema = z.object({
   quantity: z.number().min(0, 'Quantity must be 0 or greater'),
   pricePerUnit: z.number().min(0, 'Price must be 0 or greater'),
   expiryDate: z.string().min(1, 'Expiry date is required'),
+  low_stock_threshold: z.number().min(0, 'Low stock must be 0 or greater'),
   description: z.string().optional(),
 });
 

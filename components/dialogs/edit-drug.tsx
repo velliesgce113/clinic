@@ -1,32 +1,32 @@
-"use client";
+'use client';
 
-import { createDrug, updateDrug } from "@/app/actions/pharmacy";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { createDrug, updateDrug } from '@/app/actions/pharmacy';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { drugSchema } from "@/lib/schema";
-import { DrugCategory } from "@/lib/types/pharmacy";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+} from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { drugSchema } from '@/lib/schema';
+import { DrugCategory } from '@/lib/types/pharmacy';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
 // import { DrugFormData } from "../pharmacy/drugs/add-drug-form";
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogTrigger,
-} from "../ui/dialog";
-import { Edit } from "lucide-react";
+} from '../ui/dialog';
+import { Edit } from 'lucide-react';
 
 type DrugFormData = {
   id: string;
@@ -40,11 +40,13 @@ type DrugFormData = {
   created_at: Date;
   updatedAt: Date;
   description?: string;
+  low_stock_threshold: number;
 };
 
 export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const {
     register,
@@ -60,8 +62,9 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
       manufacturer: data.manufacturer,
       quantity: data.quantity,
       pricePerUnit: data.pricePerUnit,
-      expiryDate: new Date(data.expiryDate).toISOString().split("T")[0],
+      expiryDate: new Date(data.expiryDate).toISOString().split('T')[0],
       description: data.description,
+      low_stock_threshold: data.low_stock_threshold,
     },
   });
 
@@ -74,7 +77,8 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
     });
     setIsLoading(false);
     if (result.drug) {
-      toast.success("Drug updated successfully");
+      toast.success('Drug updated successfully');
+      setOpen(false)
       router.refresh();
     } else {
       toast.error(result.error);
@@ -82,7 +86,7 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
   };
 
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="ghost" size="icon">
           <Edit className="w-4 h-4" />
@@ -187,6 +191,19 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
                 </p>
               )}
             </div>
+            <div className="space-y-2">
+              <Label htmlFor="low_stock_threshold">Low Stock Threshold</Label>
+              <Input
+                type="number"
+                id="low_stock_threshold"
+                {...register('low_stock_threshold', { valueAsNumber: true })}
+              />
+              {errors.low_stock_threshold && (
+                <p className="text-sm text-destructive">
+                  {errors.low_stock_threshold.message}
+                </p>
+              )}
+            </div>
 
             <div className="col-span-2 space-y-2">
               <Label htmlFor="description">Description</Label>
@@ -201,7 +218,7 @@ export const EditDrugForm = ({ data }: { data: DrugFormData }) => {
 
           <div className="flex justify-end gap-4">
             <Button disabled={isLoading} type="submit">
-              Add Drug
+              Update Drug
             </Button>
           </div>
         </form>

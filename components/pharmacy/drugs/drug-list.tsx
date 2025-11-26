@@ -45,12 +45,12 @@ export function DrugList({ data }: { data: Drug[] }) {
                 <TableCell>{el?.category}</TableCell>
                 <TableCell>{el?.quantity}</TableCell>
                 <TableCell>RM{el?.pricePerUnit?.toFixed(2)}</TableCell>
-                <TableCell>{format(el?.expiryDate, "yyyy-MM-dd")}</TableCell>
+                <TableCell>{format(el?.expiryDate, 'yyyy-MM-dd')}</TableCell>
                 <TableCell>
                   <Badge
-                    variant={el?.quantity > 0 ? "secondary" : "destructive"}
+                    variant={el?.quantity > 0 ? 'secondary' : 'destructive'}
                   >
-                    {el?.quantity > 0 ? "In" : "Out"} Stock
+                    {el?.quantity > 0 ? 'In' : 'Out'} Stock
                   </Badge>
                 </TableCell>
                 <TableCell>
@@ -61,6 +61,13 @@ export function DrugList({ data }: { data: Drug[] }) {
                 </TableCell>
               </TableRow>
             ))}
+            {data?.length < 1 && (
+              <tr className="">
+                <td className="text-gray-400 text-base py-4 pl-2">
+                  No Data found
+                </td>
+              </tr>
+            )}
           </TableBody>
         </Table>
       </div>

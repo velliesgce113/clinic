@@ -21,47 +21,46 @@ import {
 
 export const PharmacyDashboard = ({
   totalDrugs,
-  totalLowStock,
+  totalLowStockList,
   expiringSoonDrugs,
   totalIssuedDrugs,
   expiringDrugList,
 }: {
   totalDrugs: number;
-  totalLowStock: number;
+  totalLowStockList: any;
   expiringSoonDrugs: number;
   totalIssuedDrugs: number;
   expiringDrugList: Drug[];
 }) => {
-
-    const cardData = [
-      {
-        title: 'Total Drugs',
-        value: totalDrugs || 0,
-        icon: Package,
-        className: 'bg-indigo-600/15',
-        iconClassName: 'bg-indigo-600/25 text-indigo-600',
-        note: 'Total Drugs',
-        link: '#',
-      },
-      {
-        title: 'Low Stock',
-        value: totalLowStock || 0,
-        icon: TrendingDown,
-        className: 'bg-red-600/15',
-        iconClassName: 'bg-red-600/25 text-red-600',
-        note: 'Low Stock',
-        link: '#',
-      },
-      {
-        title: 'Expiring Soon',
-        value: expiringSoonDrugs || 0,
-        icon: Calendar,
-        className: 'bg-emerald-600/15',
-        iconClassName: 'bg-emerald-600/25 text-emerald-600',
-        note: 'Expiring Soon',
-        link: '#',
-      },
-    ];
+  const cardData = [
+    {
+      title: 'Total Drugs',
+      value: totalDrugs || 0,
+      icon: Package,
+      className: 'bg-indigo-600/15',
+      iconClassName: 'bg-indigo-600/25 text-indigo-600',
+      note: 'Total Drugs',
+      link: '#',
+    },
+    {
+      title: 'Low Stock',
+      value: totalLowStockList?.length || 0,
+      icon: TrendingDown,
+      className: 'bg-red-600/15',
+      iconClassName: 'bg-red-600/25 text-red-600',
+      note: 'Low Stock',
+      link: '#',
+    },
+    {
+      title: 'Expiring Soon',
+      value: expiringSoonDrugs || 0,
+      icon: Calendar,
+      className: 'bg-emerald-600/15',
+      iconClassName: 'bg-emerald-600/25 text-emerald-600',
+      note: 'Expiring Soon',
+      link: '#',
+    },
+  ];
   return (
     <>
       <Card className="flex flex-col xl:flex-row gap-6 cursor-pointer mb-2">
@@ -89,21 +88,37 @@ export const PharmacyDashboard = ({
         </div>
       </Card>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {/* <Card className="p-6">
-        <div className="flex items-center gap-4">
-          <AlertCircle className="w-8 h-8 text-success" />
-          <div>
-            <p className="text-sm text-muted-foreground">Issued Today</p>
-            <h3 className="text-2xl font-bold">{totalIssuedDrugs || 0}</h3>
+        {totalLowStockList.length > 0 && (
+          <div className="col-span-full">
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertTitle>Low Stock Alert</AlertTitle>
+              <AlertDescription className="flex gap-1">
+                The following drugs are running low on stock:
+                {totalLowStockList?.map((drug: any, id: any) => (
+                  <ul key={drug.id} className="font-semibold">
+                    {drug.name} ({drug.quantity} units)
+                    {id < expiringDrugList.length - 1 && ', '}
+                  </ul>
+                ))}
+                {totalLowStockList > 5
+                  ? ` and ${totalLowStockList - 5} more`
+                  : ''}
+              </AlertDescription>
+              <div className="mt-4">
+                <Button variant="ghost" className="hover:underline">
+                  <Link href="/pharmacy/drugs/low-stock">View Details</Link>
+                </Button>
+              </div>
+            </Alert>
           </div>
-        </div>
-      </Card> */}
+        )}
 
         {expiringSoonDrugs > 0 && (
           <div className="col-span-full">
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
-              <AlertTitle>Low Stock Alert</AlertTitle>
+              <AlertTitle>Expiry Soon Alert</AlertTitle>
               <AlertDescription className="flex gap-1">
                 The following drugs are running low on stock:
                 {expiringDrugList?.map((drug, id) => (

@@ -40,11 +40,11 @@ export const StockHistory = async () => {
         <TableBody>
           {data?.map((el) => (
             <TableRow key={el?.id}>
-              <TableCell>{format(el?.updatedAt, "yyyy-MM-dd h:m a")}</TableCell>
+              <TableCell>{format(el?.updatedAt, 'yyyy-MM-dd h:m a')}</TableCell>
               <TableCell>{el?.drug?.name}</TableCell>
               <TableCell>
                 <Badge
-                  variant={el?.type === "RESTOCK" ? "secondary" : "default"}
+                  variant={el?.type === 'RESTOCK' ? 'secondary' : 'default'}
                 >
                   {el?.type}
                 </Badge>
@@ -55,6 +55,13 @@ export const StockHistory = async () => {
               <TableCell>{el?.notes}</TableCell>
             </TableRow>
           ))}
+          {data?.length < 1 && (
+            <tr className="">
+              <td className="text-gray-400 text-base py-4 pl-2">
+                No Data found
+              </td>
+            </tr>
+          )}
         </TableBody>
       </Table>
     </div>
