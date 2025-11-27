@@ -2,7 +2,7 @@ name: "🚀 Auto Deploy Next.js to AWS Lightsail"
 
 on:
   push:
-    branches: [development]
+    branches: [main]
   workflow_dispatch:
 
 jobs:
