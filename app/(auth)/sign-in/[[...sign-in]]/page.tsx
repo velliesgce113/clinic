@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/form';
 import Image from 'next/image';
 import { LoginSchema } from '@/lib/schema';
- 
+
 const roleRedirectMap: Record<string, string> = {
   ADMIN: '/admin',
   NURSE: '/nurse',
@@ -67,19 +67,6 @@ export default function LoginForm() {
 
   return (
     <div className="max-w-md mx-auto w-full bg-white shadow-md rounded-2xl p-6">
-      {/* <h2 className="text-2xl font-semibold mb-4 flex flex-col items-center justify-center text-center">
-        Clinic Management System
-      </h2>
-      <h2 className="text-2xl font-semibold mb-4 flex flex-col items-center justify-center text-center">
-        <Image
-          src="/logo.png"
-          width={100}
-          height={100}
-          alt="Doctor"
-          className="mb-2"
-        />
-        Login
-      </h2> */}
       <div className="flex flex-col items-center mb-6">
         <Image
           src="/logo.png"
@@ -89,10 +76,10 @@ export default function LoginForm() {
           className="mb-3"
         />
         <h1 className="text-2xl md:text-3xl font-bold text-gray-800 text-center">
-          IHIS 
+          IHIS
         </h1>
         <h1 className="text-2xl md:text-3xl font-bold text-gray-800 text-center">
-         Clinic Management System
+          Clinic Management System
         </h1>
         <p className="text-gray-500 text-sm mt-1">Sign in to continue</p>
       </div>
