@@ -5,19 +5,6 @@ import { AlertCircle, Calendar, Package, TrendingDown } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { StatCard } from '@/components/cards/stat-card';
-import {
-  User,
-  ListOrdered,
-  LucideIcon,
-  Clock,
-  CalendarDays,
-  Hash,
-  ClipboardList,
-  CheckCircle2,
-  Hourglass,
-  BriefcaseMedical,
-  BriefcaseBusiness,
-} from 'lucide-react';
 
 export const PharmacyDashboard = ({
   totalDrugs,

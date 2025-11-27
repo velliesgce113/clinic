@@ -32,7 +32,6 @@ const PharmacyHome = async (props: SearchParamsProps) => {
     drugIssuance,
   } = await getPharmacyDashboardStats();
 
-  
   return (
     <div className="container mx-auto py-6">
       <h1 className="text-3xl font-bold mb-8">Dashboard</h1>
@@ -45,12 +44,8 @@ const PharmacyHome = async (props: SearchParamsProps) => {
         expiringDrugList={expiringDrugList!}
       />
 
-      <Tabs defaultValue="expiring" className="mt-8">
+      <Tabs defaultValue="stock" className="mt-8">
         <TabsList className="grid w-full grid-cols-5 mb-8">
-          <TabsTrigger value="expiring" className="flex items-center gap-2">
-            <Calendar className="w-4 h-4" />
-            Expiring Drugs
-          </TabsTrigger>
           <TabsTrigger value="stock" className="flex items-center gap-2">
             <Package className="w-4 h-4" />
             Drug Stock

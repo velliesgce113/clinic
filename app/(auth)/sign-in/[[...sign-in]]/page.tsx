@@ -46,7 +46,7 @@ export default function LoginForm() {
   const onSubmit = async (values: z.infer<typeof LoginSchema>) => {
     setLoading(true);
     setServerError('');
- 
+
     try {
       const res: any = await login(values);
 
@@ -81,7 +81,7 @@ export default function LoginForm() {
         <h1 className="text-2xl md:text-3xl font-bold text-gray-800 text-center">
           Clinic Management System
         </h1>
-        <p className="text-gray-500 text-sm mt-1">Sign in to continue - development</p>
+        <p className="text-gray-500 text-sm mt-1">Sign in to continue</p>
       </div>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">

@@ -21,6 +21,7 @@ import {
   BookOpen,
   FileText,
   ScrollText,
+  HeartHandshake
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -154,6 +155,12 @@ export const Sidebar = (userRole: any) => {
           href: '/pharmacy/drugs',
           access: ['admin', 'pharmacy'],
           icon: Pill,
+        },
+        {
+          name: 'Drugs Issued',
+          href: '/pharmacy/drug-issuance',
+          access: ['admin', 'pharmacy'],
+          icon: HeartHandshake,
         },
         {
           name: 'Medical Records',
