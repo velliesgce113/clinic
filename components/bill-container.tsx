@@ -9,6 +9,7 @@ import { GenerateFinalBills } from './dialogs/generate-final-bill';
 import { Table } from './tables/table';
 import { SelectSeparator } from './ui/select';
 import { Button } from '@/components/ui/button';
+import { ViewPrescription } from './dialogs/view-prescription';
 
 const columns = [
   {
@@ -40,11 +41,6 @@ const columns = [
     key: 'total',
     className: '',
   },
-  // {
-  //   header: 'Action',
-  //   key: 'action',
-  //   className: 'hidden xl:table-cell',
-  // },
 ];
 
 interface BillProps {
@@ -63,6 +59,59 @@ export const BillsContainer = async ({ id }: BillProps) => {
     },
   });
 
+console.log({ data });
+  // const prescriptionData1 = await db.prescription.findMany({
+  //   where: {
+  //     appointment_id: Number(id),
+  //   },
+  //   include: {
+  //     drugs: {
+  //       orderBy: { id: 'desc' },
+  //     },
+  //   },
+  // });
+
+  const prescriptionData = await db.prescription.findMany({
+    where: {
+      appointment_id: Number(id),
+    },
+    include: {
+      drugs: {
+        orderBy: { id: 'desc' },
+        include: {
+          drug: true, // ⭐ this gives full drug details
+        },
+      },
+    },
+  });
+
+console.log({ prescriptionData });
+
+const appointment = await db.appointment.findUnique({
+  where: { id: Number(id) },
+  include: {
+    doctor: true,
+    patient: true,
+  },
+});
+
+console.log({ appointment });
+  // const prescriptionData3 = await db.prescribedDrug.findMany({
+  //   where: {
+  //     prescription: {
+  //       appointment_id: Number(id),
+  //     },
+  //   },
+  //   orderBy: {
+  //     id: 'desc',
+  //   },
+  //   include: {
+  //     drug: true, // ← actual drug info (name, price, expiry…)
+  //   },
+  // });
+
+  //  const drugsOnly = prescriptionData?.drugs.map((d:any) => d.drug_id);
+
   const servicesData = await db.services.findMany({
     select: { name: true, id: true, price: true },
   });
@@ -80,6 +129,7 @@ export const BillsContainer = async ({ id }: BillProps) => {
       })
     : null;
 
+  console.log({ billData });
   const renderRow = (item: PatientBills) => (
     <tr key={item.id} className="table-style">
       <td className="hidden md:table-cell py-2 xl:py-6"># {item?.id}</td>
@@ -95,7 +145,6 @@ export const BillsContainer = async ({ id }: BillProps) => {
         {formatNumberToCurrency(item?.unit_cost)}
       </td>
       <td>{formatNumberToCurrency(item?.total_cost)}</td>
-
     </tr>
   );
 
@@ -118,6 +167,13 @@ export const BillsContainer = async ({ id }: BillProps) => {
             (await checkRole('NURSE')) ||
             (await checkRole('RECEPTION'))) && (
             <div className="flex items-center mt-5 justify-end gap-4">
+              <ViewPrescription
+                id={data?.id}
+                appId={id}
+                // servicesData={servicesData as any}
+                prescriptionData={prescriptionData}
+                appointment={appointment}
+              />
               <AddBills
                 id={data?.id}
                 appId={id}

@@ -166,9 +166,7 @@ export async function getPrescriptions({
             },
           },
         },
-        orderBy: {
-          createdAt: 'desc',
-        },
+        orderBy: [ { status: 'asc' },{ createdAt: 'desc' }],
       }),
       db.prescription.count({ where }),
     ]);

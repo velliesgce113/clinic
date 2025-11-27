@@ -6,7 +6,7 @@ interface TableProps {
 
 export const Table = ({ columns, renderRow, data }: TableProps) => {
   return (
-    <table className="w-full mt-4">
+    <table className="w-full mt-4 ">
       <thead>
         <tr className="text-left text-sm lg:uppercase">
           {columns?.map((col) => (

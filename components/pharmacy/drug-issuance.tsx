@@ -70,7 +70,7 @@ export const DrugIssuanceTable = async ({
             {data?.map((el, index) => (
               <TableRow key={el.id}>
                 <TableCell>
-                  {format(el?.issuedAt, 'yyyy-MM-dd h:m a')}0
+                  {format(el?.issuedAt, 'yyyy-MM-dd h:m a')}
                 </TableCell>
                 <TableCell>
                   {el?.patient?.first_name + ' ' + el?.patient?.last_name}

@@ -172,7 +172,7 @@ export default function DoctorListClient({
   return (
     <Card className="bg-white rounded-lg p-6 space-y-4">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Tokens</h2>
+        <h2 className="text-xl font-semibold">Doctors</h2>
       </div>
       <div className="flex items-center justify-between">
         <div className="hidden lg:flex items-center gap-1">
@@ -212,7 +212,7 @@ export default function DoctorListClient({
       <div className="mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
 
-        {totalPages>0 && (
+        {totalPages > 0 && (
           <Pagination
             totalPages={totalPages}
             currentPage={currentPage}

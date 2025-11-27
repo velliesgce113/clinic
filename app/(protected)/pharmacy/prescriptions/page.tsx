@@ -1,12 +1,12 @@
-import { format } from "date-fns";
-import { BriefcaseBusiness } from "lucide-react";
+import { format } from 'date-fns';
+import { BriefcaseBusiness } from 'lucide-react';
 
-import { ViewAction } from "@/components/action-options";
-import { getStatusVariant } from "@/components/cards/medical-history-card";
-import { Pagination } from "@/components/pagination";
-import { SearchByPrescriptionStatus } from "@/components/search-by-category";
-import SearchInput from "@/components/search-input";
-import { Card } from "@/components/ui/card";
+import { ViewAction } from '@/components/action-options';
+import { getStatusVariant } from '@/components/cards/medical-history-card';
+import { Pagination } from '@/components/pagination';
+import { SearchByPrescriptionStatus } from '@/components/search-by-category';
+import SearchInput from '@/components/search-input';
+import { Card } from '@/components/ui/card';
 import {
   Table,
   TableBody,
@@ -14,43 +14,42 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table";
-import { cn } from "@/lib/utils";
-import { SearchParamsProps } from "@/types";
-import { calculateAge } from "@/utils";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { getPrescriptions } from "@/utils/services/pharmacy";
-import { DATA_LIMIT } from "@/utils/settings";
+} from '@/components/ui/table';
+import { cn } from '@/lib/utils';
+import { SearchParamsProps } from '@/types';
+import { calculateAge } from '@/utils';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
+import { getPrescriptions } from '@/utils/services/pharmacy';
+import { DATA_LIMIT } from '@/utils/settings';
 
 const PrescriptionPage = async (props: SearchParamsProps) => {
   await isAuthenticatedUser();
 
   const searchParams = await props.searchParams;
-  const page = (searchParams?.p || "1") as string;
-  const searchQuery = (searchParams?.q || "") as string;
-  const category = (searchParams?.c || "") as string;
+  const page = (searchParams?.p || '1') as string;
+  const searchQuery = (searchParams?.q || '') as string;
+  const category = (searchParams?.c || '') as string;
 
   const { data, totalPages, currentPage, totalRecord } = await getPrescriptions(
     {
       page: Number(page),
       search: searchQuery,
-      category: category ? category : "ALL",
-    }
+      category: category ? category : 'ALL',
+    },
   );
 
   if (!data) return null;
 
   return (
-    <div className="container mx-auto py-6">
-      <Card className="p-6">
+    <div className="container mx-auto">
+      <div className="">
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <div className="hidden lg:flex items-center gap-1">
-              <BriefcaseBusiness size={20} className="text-gray-500" />
-              <p className="text-2xl font-semibold">{totalRecord}</p>
-              <span className="text-gray-600 text-sm xl:text-base">
-                total prescriptions
-              </span>
+            <div>
+              <h1 className="text-3xl font-bold">Prescription</h1>
+              <p>
+                <strong>{totalRecord}</strong> total prescriptions
+              </p>
             </div>
             <div className="flex gap-4">
               <SearchInput />
@@ -89,7 +88,7 @@ const PrescriptionPage = async (props: SearchParamsProps) => {
                       <TableCell className="uppercase flex flex-col">
                         <p>
                           {prescription.patient?.first_name +
-                            " " +
+                            ' ' +
                             prescription.patient?.last_name}
                         </p>
                         <span className="text-sm lowercase text-gray-600">
@@ -110,15 +109,15 @@ const PrescriptionPage = async (props: SearchParamsProps) => {
                         ))}
                       </TableCell>
                       <TableCell>
-                        {format(prescription.createdAt, "yyyy-MM-dd")}
+                        {format(prescription.createdAt, 'yyyy-MM-dd')}
                       </TableCell>
                       <TableCell>
                         <span
                           className={cn(
                             getStatusVariant(
-                              prescription?.status.toLowerCase()
+                              prescription?.status.toLowerCase(),
                             ),
-                            "px-2 py-1 rounded-full text-white text-xs"
+                            'px-2 py-1 rounded-full text-white text-xs',
                           )}
                         >
                           {prescription?.status}
@@ -128,7 +127,7 @@ const PrescriptionPage = async (props: SearchParamsProps) => {
                         <ViewAction
                           href={`/pharmacy/prescriptions/${prescription.id}`}
                           label="Issue Drugs"
-                          disabled={prescription.status === "COMPLETED"}
+                          disabled={prescription.status === 'COMPLETED'}
                         />
                       </TableCell>
                     </TableRow>
@@ -145,7 +144,7 @@ const PrescriptionPage = async (props: SearchParamsProps) => {
             />
           </div>
         </div>
-      </Card>
+      </div>
     </div>
   );
 };

@@ -144,9 +144,9 @@ const MedicalRecordsPage = async (props: SearchParamsProps) => {
   };
 
   return (
-    <Card className="rounded-xl p-2 md:p-4 2xl:p-6">
+    <div className="rounded-xl ">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Medical Records</h2>
+        <h1 className="text-3xl font-semibold">Medical Records</h1>
       </div>
       <div className="flex items-center justify-between">
         <div className="hidden lg:flex items-center gap-1">
@@ -162,7 +162,7 @@ const MedicalRecordsPage = async (props: SearchParamsProps) => {
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className="mt-2 border rounded-md px-2">
         <Table columns={columns} renderRow={renderRow} data={data!} />
         {data?.length !== 0 && (
           <Pagination
@@ -173,7 +173,7 @@ const MedicalRecordsPage = async (props: SearchParamsProps) => {
           />
         )}
       </div>
-    </Card>
+    </div>
   );
 };
 
