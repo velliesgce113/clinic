@@ -38,6 +38,13 @@ jobs:
 
             set -e
 
+            echo "📁 Loading Node/NVM"
+            export NVM_DIR="$HOME/.nvm"
+            [ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
+
+            echo "Node: $(node -v)"
+            echo "NPM: $(npm -v)"
+
             echo "📁 App directory: $APP_DIR"
             mkdir -p "$APP_DIR"
             cd "$APP_DIR"
