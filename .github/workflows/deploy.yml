@@ -20,6 +20,10 @@ jobs:
           chmod 600 ~/.ssh/lightsail.pem
           ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
 
+      - name: Debug APP_DIR
+        run: |
+          echo "APP_DIR from secrets: '${{ secrets.APP_DIR }}'"
+
       - name: Deploy to Lightsail
         env:
           SERVER_HOST: ${{ secrets.SERVER_HOST }}
