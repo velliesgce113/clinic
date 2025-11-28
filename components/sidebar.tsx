@@ -151,6 +151,13 @@ export const Sidebar = (userRole: any) => {
           icon: ClipboardPlus,
         },
         {
+          name: 'Appointments',
+          href: '/pharmacy/appointment',
+          activePaths: ['/pharmacy/appointment'],
+          access: ['admin', 'pharmacy'],
+          icon: ClipboardPlus,
+        },
+        {
           name: 'Drugs',
           href: '/pharmacy/drugs',
           access: ['admin', 'pharmacy'],

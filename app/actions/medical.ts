@@ -398,9 +398,9 @@ export async function createPrescription(data: {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== 'DOCTOR') {
-      throw new Error('Unauthorized: Only Doctor add Prescription');
-    }
+    // if (session.role !== 'DOCTOR') {
+    //   throw new Error('Unauthorized: Only Doctor add Prescription');
+    // }
 
     //When nurse enter videl signs. sometime not have doctor it
     await db.medicalRecords.update({

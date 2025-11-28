@@ -119,7 +119,7 @@ export function DiagnosisForm() {
 
           <div className="space-y-2">
             <Label>Doctor ID</Label>
-            <Input {...register("doctorId")} />
+            <Input {...register('doctorId')} />
             {errors.doctorId && (
               <p className="text-sm text-destructive">
                 {errors.doctorId.message}
@@ -129,12 +129,12 @@ export function DiagnosisForm() {
 
           <div className="col-span-2 space-y-2">
             <Label>Diagnosis</Label>
-            <Textarea {...register("diagnosis")} />
+            <Textarea {...register('diagnosis')} />
           </div>
 
           <div className="col-span-2 space-y-2">
             <Label>Notes</Label>
-            <Textarea {...register("notes")} />
+            <Textarea {...register('notes')} />
           </div>
         </div>
 
@@ -145,16 +145,16 @@ export function DiagnosisForm() {
               type="button"
               onClick={() =>
                 append({
-                  drugId: "",
+                  drugId: '',
                   quantity: 1,
-                  instructions: "",
-                  frequency: "",
+                  instructions: '',
+                  frequency: '',
                   duration: undefined,
                 })
               }
             >
               <Plus className="w-4 h-4 mr-2" />
-              Add Drug
+              Add Prescription
             </Button>
           </div>
 
@@ -235,12 +235,12 @@ export function DiagnosisForm() {
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.push("/prescriptions")}
+            onClick={() => router.push('/prescriptions')}
           >
             Cancel
           </Button>
           <Button type="submit" disabled={loading}>
-            {loading ? "Creating..." : "Create Prescription"}
+            {loading ? 'Creating...' : 'Create Prescription'}
           </Button>
         </div>
       </form>

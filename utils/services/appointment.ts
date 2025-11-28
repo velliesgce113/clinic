@@ -409,3 +409,260 @@ export async function getPatientAppointments({
     return { success: false, message: 'Internal Server Error', status: 500 };
   }
 }
+
+export async function getPrescriptionAppointments22({
+  page = 1,
+  limit = 10,
+  search = '',
+  appointment_date = '',
+}: {
+  page: number;
+  limit: number;
+  search?: string;
+  appointment_date?: string;
+}) {
+  try {
+    const skip = (Number(page) - 1) * limit;
+
+    // SEARCH FILTER
+    const searchFilter = search
+      ? {
+          OR: [
+            { doctor: { name: { contains: search, mode: 'insensitive' } } },
+            {
+              patient: {
+                first_name: { contains: search, mode: 'insensitive' },
+              },
+            },
+            {
+              patient: {
+                last_name: { contains: search, mode: 'insensitive' },
+              },
+            },
+            { reason: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
+    // MAIN QUERY
+    const [appointments, totalRecord] = await Promise.all([
+      db.appointment.findMany({
+        where: {
+          ...searchFilter,
+          status: {
+            in: ['BILLING', 'COMPLETED'],
+          },
+        },
+        orderBy: [
+          {
+            // BILLING = 0, COMPLETED = 1 → BILLING first
+            status: 'asc',
+          },
+          { appointment_date: 'desc' },
+        ],
+        skip,
+        take: limit,
+        include: {
+          doctor: true,
+          patient: true,
+        },
+      }),
+
+      db.appointment.count({
+        where: {
+          ...searchFilter,
+          status: {
+            in: ['BILLING', 'COMPLETED'],
+          },
+        },
+      }),
+    ]);
+
+    const totalPages = Math.ceil(totalRecord / limit);
+
+    return {
+      data: appointments,
+      totalRecord,
+      totalPages,
+      currentPage: page,
+    };
+  } catch (error) {
+    console.error('Error fetching patient appointments:', error);
+    throw error;
+  }
+}
+
+export async function getPrescriptionAppointments2({
+  page = 1,
+  limit = 10,
+  search = '',
+  appointment_date = '',
+}: {
+  page: number;
+  limit: number;
+  search?: string;
+  appointment_date?: string;
+}) {
+  try {
+    const skip = (Number(page) - 1) * limit;
+
+    // SEARCH FILTER
+    const searchFilter = search
+      ? {
+          OR: [
+            { doctor: { name: { contains: search, mode: 'insensitive' } } },
+            {
+              patient: {
+                first_name: { contains: search, mode: 'insensitive' },
+              },
+            },
+            {
+              patient: {
+                last_name: { contains: search, mode: 'insensitive' },
+              },
+            },
+            { reason: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
+    // DATE FILTER
+    const dateFilter =
+      appointment_date && appointment_date !== ''
+        ? {
+            appointment_date: {
+              gte: new Date(`${appointment_date}T00:00:00`),
+              lte: new Date(`${appointment_date}T23:59:59`),
+            },
+          }
+        : {};
+
+    // WHERE CLAUSE (status + search + date)
+    const where = {
+      AND: [
+        { status: { in: ['BILLING', 'COMPLETED'] } },
+        searchFilter,
+        dateFilter,
+      ],
+    };
+
+    // MAIN QUERY USING PROMISE.ALL
+    const [appointments, totalRecord] = await Promise.all([
+      db.appointment.findMany({
+        where,
+        orderBy: [
+          { status: 'asc' }, // BILLING first
+          { appointment_date: 'desc' },
+        ],
+        skip,
+        take: limit,
+        include: {
+          doctor: true,
+          patient: true,
+        },
+      }),
+
+      db.appointment.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalRecord / limit);
+
+    return {
+      data: appointments,
+      totalRecord,
+      totalPages,
+      currentPage: page,
+    };
+  } catch (error) {
+    console.error('Error fetching patient appointments:', error);
+    throw error;
+  }
+}
+
+export async function getPrescriptionAppointments({
+  page = 1,
+  limit = 10,
+  search = '',
+  appointment_date = '',
+}: {
+  page: number;
+  limit: number;
+  search?: string;
+  appointment_date?: string;
+}) {
+  try {
+    const skip = (Number(page) - 1) * limit;
+
+    // 🔍 SEARCH FILTER
+    const searchFilter =
+      search.trim() !== ''
+        ? {
+            OR: [
+              { doctor: { name: { contains: search, mode: 'insensitive' } } },
+              {
+                patient: {
+                  first_name: { contains: search, mode: 'insensitive' },
+                },
+              },
+              {
+                patient: {
+                  last_name: { contains: search, mode: 'insensitive' },
+                },
+              },
+              { reason: { contains: search, mode: 'insensitive' } },
+            ],
+          }
+        : {};
+
+    // 📅 DATE FILTER
+    const dateFilter =
+      appointment_date && appointment_date !== ''
+        ? {
+            appointment_date: {
+              gte: new Date(`${appointment_date}T00:00:00`),
+              lte: new Date(`${appointment_date}T23:59:59`),
+            },
+          }
+        : {};
+
+    // ✅ FINAL WHERE CONDITION (using AND always)
+    const where: any = {
+      AND: [
+        { status: { in: ['BILLING', 'COMPLETED', 'SCHEDULED'] } },
+        searchFilter,
+        dateFilter,
+      ],
+    };
+
+    // 🚀 RUN QUERIES IN PARALLEL
+    const [appointments, totalRecord] = await Promise.all([
+      db.appointment.findMany({
+        where,
+        orderBy: [
+          { status: 'asc' }, // BILLING → COMPLETED
+          { appointment_date: 'desc' },
+        ],
+        skip,
+        take: limit,
+        include: {
+          doctor: true,
+          patient: true,
+        },
+      }),
+
+      db.appointment.count({ where }),
+    ]);
+
+    const totalPages = Math.ceil(totalRecord / limit);
+
+    return {
+      data: appointments,
+      totalRecord,
+      totalPages,
+      currentPage: page,
+    };
+  } catch (error) {
+    console.error('Error fetching patient appointments:', error);
+    throw error;
+  }
+}

@@ -70,14 +70,14 @@ const styles = StyleSheet.create({
   },
 
   tableColSerial: {
-    width: '8%',
+    width: '4%',
     borderRightWidth: 1,
     borderRightColor: '#000',
     padding: 4,
   },
 
   tableName: {
-    width: '25%',
+    width: '22%',
     borderRightWidth: 1,
     borderRightColor: '#000',
     padding: 4,
@@ -98,14 +98,14 @@ const styles = StyleSheet.create({
   },
 
   tableDuration: {
-    width: '12%',
+    width: '11%',
     borderRightWidth: 1,
     borderRightColor: '#000',
     padding: 4,
   },
 
   tableInstruction: {
-    width: '28%',
+    width: '40%',
     padding: 4,
   },
 
@@ -174,8 +174,6 @@ export default function PrescriptionPDF({ data }: { data: any }) {
           </Text>
         </View>
 
-        {/* RX Symbol */}
-        <Text style={styles.rxSymbol}>℞</Text>
 
         {/* MEDICINES TABLE */}
         <View style={styles.table}>

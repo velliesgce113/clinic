@@ -37,7 +37,7 @@ const DrugsPage = async (props: SearchParamsProps) => {
         <Link href="/pharmacy/drugs/add">
           <Button>
             <Plus className="w-4 h-4 mr-2" />
-            Add New Drug
+            Add New Prescription
           </Button>
         </Link>
       </div>

@@ -188,7 +188,7 @@ export const AddDrugForm = () => {
           Cancel
         </Button>
         <Button disabled={isLoading} type="submit">
-          Add Drug
+          Add Prescription
         </Button>
       </div>
     </form>

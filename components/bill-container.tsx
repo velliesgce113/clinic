@@ -3,13 +3,14 @@ import { calculateDiscount, formatDate, formatNumberToCurrency } from '@/utils';
 import { checkRole } from '@/utils/roles';
 import { PatientBills } from '@prisma/client';
 import { ReceiptText } from 'lucide-react';
-import ActionDialog from './dialogs/action-dialog';
 import { AddBills } from './dialogs/add-bills';
 import { GenerateFinalBills } from './dialogs/generate-final-bill';
 import { Table } from './tables/table';
 import { SelectSeparator } from './ui/select';
 import { Button } from '@/components/ui/button';
 import { ViewPrescription } from './dialogs/view-prescription';
+import { Trash2 } from 'lucide-react';
+import ActionDialog from '@/components/dialogs/action-dialog';
 
 const columns = [
   {
@@ -41,6 +42,11 @@ const columns = [
     key: 'total',
     className: '',
   },
+  {
+    header: 'Action',
+    key: 'action',
+    className: '',
+  },
 ];
 
 interface BillProps {
@@ -48,6 +54,7 @@ interface BillProps {
 }
 
 export const BillsContainer = async ({ id }: BillProps) => {
+  
   const data = await db.payment.findFirst({
     where: {
       appointment_id: Number(id),
@@ -60,16 +67,6 @@ export const BillsContainer = async ({ id }: BillProps) => {
   });
 
 console.log({ data });
-  // const prescriptionData1 = await db.prescription.findMany({
-  //   where: {
-  //     appointment_id: Number(id),
-  //   },
-  //   include: {
-  //     drugs: {
-  //       orderBy: { id: 'desc' },
-  //     },
-  //   },
-  // });
 
   const prescriptionData = await db.prescription.findMany({
     where: {
@@ -96,27 +93,13 @@ const appointment = await db.appointment.findUnique({
 });
 
 console.log({ appointment });
-  // const prescriptionData3 = await db.prescribedDrug.findMany({
-  //   where: {
-  //     prescription: {
-  //       appointment_id: Number(id),
-  //     },
-  //   },
-  //   orderBy: {
-  //     id: 'desc',
-  //   },
-  //   include: {
-  //     drug: true, // ← actual drug info (name, price, expiry…)
-  //   },
-  // });
-
-  //  const drugsOnly = prescriptionData?.drugs.map((d:any) => d.drug_id);
 
   const servicesData = await db.services.findMany({
     select: { name: true, id: true, price: true },
   });
   let totalBill = 0;
 
+console.log('data', data);
   const billData = data?.bills || [];
 
   if (billData) {
@@ -129,7 +112,7 @@ console.log({ appointment });
       })
     : null;
 
-  console.log({ billData });
+  console.log("AAA",{ billData });
   const renderRow = (item: PatientBills) => (
     <tr key={item.id} className="table-style">
       <td className="hidden md:table-cell py-2 xl:py-6"># {item?.id}</td>
@@ -145,6 +128,20 @@ console.log({ appointment });
         {formatNumberToCurrency(item?.unit_cost)}
       </td>
       <td>{formatNumberToCurrency(item?.total_cost)}</td>
+      {/* Action Column */}
+      <td className="text-center">
+        <ActionDialog type="delete" id={String(item?.id)} deleteType="patientBills" />
+        {/* <form
+          action={async () => {
+            'use server';
+            await deleteBill(item.id, id);
+          }}
+        >
+          <button type="submit" className="text-red-600 hover:text-red-800 p-2">
+            <Trash2 size={18} />
+          </button>
+        </form> */}
+      </td>
     </tr>
   );
 
@@ -165,12 +162,10 @@ console.log({ appointment });
 
           {((await checkRole('ADMIN')) ||
             (await checkRole('NURSE')) ||
+            (await checkRole('PHARMACY')) ||
             (await checkRole('RECEPTION'))) && (
             <div className="flex items-center mt-5 justify-end gap-4">
               <ViewPrescription
-                id={data?.id}
-                appId={id}
-                // servicesData={servicesData as any}
                 prescriptionData={prescriptionData}
                 appointment={appointment}
               />

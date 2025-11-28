@@ -11,10 +11,48 @@ export async function deleteDataById(id: string, type: DeleteType) {
   try {
     const session = await isAuthenticatedUser();
 
-    const allowedRoles = ['ADMIN', 'DOCTOR'];
+    // const allowedRoles = ['ADMIN', 'DOCTOR', 'RECEPTION'];
 
-    if (!allowedRoles.includes(session.role)) {
-      throw new Error('Unauthorized');
+    // if (!allowedRoles.includes(session.role)) {
+    //   throw new Error('Unauthorized');
+    // }
+
+    // GLOBAL DELETE ACCESS (except patientBills)
+    const allowedRoles = ['ADMIN', 'DOCTOR', 'RECEPTION'];
+
+    // Special rule for patientBills
+    if (type === 'patientBills') {
+      if (session.role !== 'RECEPTION') {
+        throw new Error('Only Reception can delete patient bills');
+      }
+
+      // await db.patientBills.delete({ where: { id: Number(id) } });
+
+      // return { success: true, message: 'Patient bill deleted successfully' };
+
+      // 1. Find the bill first
+      const bill = await db.patientBills.findUnique({
+        where: { id: Number(id) },
+      });
+
+      if (!bill) {
+        return { success: false, message: 'Bill not found' };
+      }
+
+      // 2. Delete the bill
+      await db.patientBills.delete({ where: { id: Number(id) } });
+
+      // 3. Reduce the total amount in Payment table
+      await db.payment.updateMany({
+        where: { id: bill.payment_id },
+        data: {
+          total_amount: {
+            decrement: bill.total_cost, // reduces payment
+          },
+        },
+      });
+
+      return { success: true, message: 'Bill deleted and payment updated' };
     }
 
     switch (type) {

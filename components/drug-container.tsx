@@ -32,7 +32,6 @@ export const columns = [
   { header: 'Quantity', key: 'quantity', className: 'hidden md:table-cell' },
   { header: 'Frequency', key: 'frequency', className: 'hidden lg:table-cell' },
   { header: 'Duration', key: 'duration', className: 'hidden lg:table-cell' },
-  { header: 'Status', key: 'status', className: 'hidden xl:table-cell' },
   { header: 'Actions', key: 'action' },
 ];
 
@@ -110,23 +109,6 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
         <td className="hidden md:table-cell">{drug?.quantity}</td>
         <td className="hidden lg:table-cell">{drug?.frequency}</td>
         <td className="hidden lg:table-cell">{drug?.duration}</td>
-
-        {/* Status */}
-        <td className="hidden xl:table-cell">
-          <span
-            className={`px-2 py-1 rounded-full text-xs font-medium ${
-              item.status === 'COMPLETED'
-                ? 'bg-green-100 text-green-700'
-                : item.status === 'CANCELLED'
-                ? 'bg-red-100 text-red-700'
-                : 'bg-gray-100 text-gray-600'
-            }`}
-          >
-            {item.status}
-          </span>
-        </td>
-
-        {/* Actions */}
         <td>
           <div className="flex items-center gap-2">
             {item.status !== 'COMPLETED' && (
@@ -138,17 +120,6 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
                 >
                   <Edit size={16} className="mr-1" /> Edit
                 </Button>
-                {/* <ActionDialog type="bill" id={item?.id.toString()} /> */}
-                <ActionDialog
-                  type="bill"
-                  id={item?.id.toString()}
-                  onActionComplete={async () => {
-                    const prescriptions = await getPrescriptionByAppointment(
-                      Number(id),
-                    );
-                    setData(prescriptions);
-                  }}
-                />
               </>
             )}
           </div>
@@ -158,19 +129,19 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
   };
 
   return (
-    <div className="mt-6 space-y-4">
+    <div className="mt-2 space-y-4">
       {/* ✅ If no data found */}
       {!data || data.length === 0 ? (
         <div className="flex flex-col items-center justify-center mt-20">
           <NoDataFound note="No Drug found for this appointment" />
-          { doctor_id === userId && (
+          {doctor_id === userId && (
             <Button
               size="lg"
               className="text-white text-sm md:text-base mt-4"
               onClick={() => openPrescriptionModal('create')}
             >
               <Plus size={22} className="text-white" />
-              Add Drug
+              Add Prescription
               <span className="ml-2 text-xs md:text-sm font-medium text-gray-300">
                 (New)
               </span>
@@ -180,13 +151,14 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
       ) : (
         <>
           {/* ✅ If data exists */}
-          <div className="flex justify-end mb-4">
+          <div className="flex justify-between mb-4">
+            <h1 className="font-semibold text-2xl">Prescription</h1>
             <Button onClick={() => openPrescriptionModal('create')}>
               <Plus size={18} className="mr-2" />
-              Add Drug
+              Add Prescription
             </Button>
           </div>
-          <div className="mt-4">
+          <div className="mt-4 rounded-md border px-2">
             <Table columns={columns} data={data} renderRow={renderRow} />
           </div>
         </>
@@ -202,7 +174,9 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
           <div className="flex justify-between mb-4 items-center">
             <SheetHeader>
               <SheetTitle>
-                {type === 'create' ? 'Add New Drug' : 'Edit Drug'}
+                {type === 'create'
+                  ? 'Add New Prescription'
+                  : 'Edit Prescription'}
               </SheetTitle>
             </SheetHeader>
             <div

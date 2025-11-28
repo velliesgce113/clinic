@@ -53,7 +53,7 @@ const Page = async (props: ParamsProps) => {
   };
 
   return (
-    <div className="px-0 md:p-6 flex flex-col-reverse lg:flex-row w-full min-h-screen gap-10">
+    <div className="px-0 md:p-2 flex flex-col-reverse lg:flex-row w-full min-h-screen gap-4">
       <div className="w-full lg:w-[65%] flex flex-col gap-6 mb-10 md:mb-0">
         {cat === 'charts' && <BloodChartContainer id={data?.patient_id!} />}
         {cat === 'appointment' && (

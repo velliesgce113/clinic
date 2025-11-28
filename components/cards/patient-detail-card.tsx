@@ -1,8 +1,5 @@
 import { Calendar, Clipboard, Home, Info, Mail, Phone } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { calculateAge, formatPhoneNumber } from "@/utils";
 import { Patient } from "@prisma/client";
@@ -13,7 +10,7 @@ interface PatientData extends Patient {
 export function PatientDetailCard({ data }: { data: PatientData }) {
   return (
     <Card className="shadow-none rounded-xl">
-      <CardHeader className="flex items-start gap-4 p-4 md:p-6">
+      <CardHeader className="flex items-start gap-4 p-4 md:px-4">
         <div className="relative w-20 h-20 xl:w-24 xl:h-24 rounded-full overflow-hidden">
           <Image
             src={data?.img || "/profile.png"}
@@ -31,30 +28,8 @@ export function PatientDetailCard({ data }: { data: PatientData }) {
           </p>
           <p className="text-xs text-gray-500">Patient ID: {data?.id}</p>
         </div>
-        {/* <div className="flex gap-2 mt-4">
-          <Link href={`tel:${data?.phone}`}>
-            <Button
-              size="sm"
-              variant="outline"
-              className="flex justify-center bg-blue-600/10 text-blue-600 gap-x-3 px-2 md:px-4"
-            >
-              <Phone size={18} />
-              Call
-            </Button>
-          </Link>
-          <Link href={`mailto:${data?.email}`}>
-            <Button
-              size="sm"
-              variant="outline"
-              className="flex justify-center bg-blue-600/10 text-blue-600 gap-x-3 px-2 md:px-4"
-            >
-              <Mail size={18} />
-              Email
-            </Button>
-          </Link>
-        </div> */}
       </CardHeader>
-      <CardContent className="mt-4 space-y-4 p-4 md:p-2">
+      <CardContent className="mt-4 space-y-4 p-4 md:px-4">
         <div className="flex items-start gap-3">
           <Calendar size={22} className="hidden md:flex text-gray-500" />
           <div>

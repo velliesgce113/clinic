@@ -62,7 +62,7 @@ export const AppointmentQuickLinks = ({
         <CardTitle className="text-lg text-gray-500">Quick Links</CardTitle>
       </CardHeader>
 
-      <CardContent className="text-xs md:text-sm font-normal flex flex-wrap gap-4 p-2 md:p-6">
+      <CardContent className="text-xs md:text-sm font-normal flex flex-wrap gap-4 p-2 md:px-6">
         <Link
           href="?cat=charts"
           className="px-2 md:px-4 py-2 rounded-lg bg-gray-600/10 text-gray-600 dark:text-gray-400"
@@ -80,12 +80,6 @@ export const AppointmentQuickLinks = ({
         )}
 
         {userRole.toUpperCase() === 'DOCTOR' && (
-          // <Link
-          //   href="?cat=appointment"
-          //   className="px-2 md:px-4 py-2 rounded-lg bg-violet-600/10 text-violet-600"
-          // >
-          //   Complete Appointment
-          // </Link>
           <Button
             variant="outline"
             size="sm"
@@ -127,7 +121,7 @@ export const AppointmentQuickLinks = ({
           href="?cat=drug"
           className="px-2 md:px-4 py-2 rounded-lg bg-gray-600/10 text-gray-600"
         >
-          Drug
+          Prescription
         </Link>
         {userRole.toUpperCase() === 'DOCTOR' && (
           <>
@@ -148,12 +142,6 @@ export const AppointmentQuickLinks = ({
         {(userRole.toUpperCase() === 'NURSE' ||
           userRole.toUpperCase() === 'RECEPTION') && (
           <>
-            {/* <Link
-              href="?cat=appointment#vital-signs"
-              className="px-2 md:px-4 py-2 rounded-lg bg-green-600/10 text-green-600"
-            >
-              Vital Signs
-            </Link> */}
 
             <Link
               href="?cat=bills"

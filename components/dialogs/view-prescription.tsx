@@ -1,42 +1,17 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { Plus } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
-
-import { addNewBill } from '@/app/actions/medical';
-import { PatientBillSchema } from '@/lib/schema';
-import { z } from 'zod';
-import { CustomInput } from '../custom-inputs';
+import { Eye } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '../ui/button';
-import { CardDescription, CardHeader } from '../ui/card';
 import { PDFViewer } from '@react-pdf/renderer';
-import { pdf } from '@react-pdf/renderer';
-import {
-  Dialog,
-  DialogContent,
-  DialogTitle,
-  DialogTrigger,
-} from '../ui/dialog';
-
+import { Dialog, DialogContent, DialogTrigger } from '../ui/dialog';
 import PrescriptionPDF from '@/components/pdf/PrescriptionPDF';
 
-export const ViewPrescription = ({
-  id,
-  appId,
-  prescriptionData,
-  appointment,
-}: any) => {
-  const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
+export const ViewPrescription = ({ prescriptionData, appointment }: any) => {
   const [open, setOpen] = useState(false);
 
-  // console.log({ prescriptionData });
   const drugList = prescriptionData.flatMap((p: any) =>
-    p.drugs.map((d:any) => ({
+    p.drugs.map((d: any) => ({
       id: d.id,
       name: d.drug.name,
       category: d.drug.category,
@@ -54,6 +29,7 @@ export const ViewPrescription = ({
     patientDetails: appointment?.patient,
     drugs: drugList,
   };
+
   return (
     <>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -65,14 +41,15 @@ export const ViewPrescription = ({
               setOpen(true);
             }}
           >
-            <Plus size={22} className="text-gray-400" />
+            <Eye size={22} className="text-gray-400" />
             View Prescription
           </Button>
         </DialogTrigger>
         <DialogContent className="max-w-5xl w-full h-[90%]">
-          <CardHeader className="px-0">
+          {/* <CardHeader className="px-0">
             <DialogTitle>Prescription</DialogTitle>
-          </CardHeader>
+          </CardHeader> */}
+          <h2 className="text-xl font-semibold mb-0">Prescription</h2>
           <PDFViewer width="100%" height="500">
             <PrescriptionPDF data={data} />
           </PDFViewer>

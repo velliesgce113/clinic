@@ -178,22 +178,6 @@ export function DrugForm({
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Drug Prescription</h3>
-            {/* <Button
-              variant="outline"
-              type="button"
-              onClick={() =>
-                append({
-                  drugId: '',
-                  quantity: 1,
-                  instructions: '',
-                  frequency: '',
-                  duration: undefined,
-                })
-              }
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Drug
-            </Button> */}
           </div>
 
           {fields.map((field, index) => (
@@ -282,13 +266,12 @@ export function DrugForm({
         </div>
 
         <div className="flex justify-end gap-4">
-   
           <Button type="submit" disabled={loading}>
             {loading
               ? 'Saving...'
               : isEditing
-              ? 'Update Drug'
-              : 'Submit Drug'}
+              ? 'Update Prescription'
+              : 'Submit Prescription'}
           </Button>
         </div>
       </form>

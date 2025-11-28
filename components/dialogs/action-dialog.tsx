@@ -30,7 +30,7 @@ interface BaseActionDialogProps {
 
 type ActionDialogProps =
   | (BaseActionDialogProps & {
-      type: 'doctor' | 'staff' | 'bill';
+      type: 'doctor' | 'staff' | 'bill' | 'patientBills';
       deleteType?: never;
       onActionComplete?: () => void; // 👈 new
     })
@@ -295,16 +295,18 @@ const ActionDialog = ({
       try {
         setLoading(true);
 
-        const res = await deletePrescription(id!);
+        // const res = await deletePrescription(id!);
+        const res = await deleteDataById(id!, deleteType!);
+
+        console.log({ res });
         if (res.success) {
-          toast.success('Drug deleted successfully');
+          toast.success('Patient bill deleted successfully');
           setOpen(false);
           router.refresh();
           if (onActionComplete) onActionComplete();
         } else {
           toast.error(res.message);
         }
-
       } catch (error: any) {
         console.log(error);
         toast.error(error?.message || 'Something went wrong. Try again');
@@ -354,6 +356,71 @@ const ActionDialog = ({
       </Dialog>
     );
   }
+
+  if (type === 'patientBills') {
+    const handleDelete = async () => {
+      try {
+        setLoading(true);
+
+        const res = await patientBills(id!);
+        if (res.success) {
+          toast.success('Drug deleted successfully');
+          setOpen(false);
+          router.refresh();
+          if (onActionComplete) onActionComplete();
+        } else {
+          toast.error(res.message);
+        }
+      } catch (error: any) {
+        console.log(error);
+        toast.error(error?.message || 'Something went wrong. Try again');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    return (
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogTrigger asChild>
+          <Button variant="ghost" className="size-4  text-red-500">
+            <Trash2 size={16} className="text-sm text-red-500" />
+
+            {showText && 'Delete'}
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="">
+          <div className="flex flex-col items-center justify-center py-6">
+            <DialogTitle>
+              <div className="bg-red-200 p-4 rounded-full mb-2">
+                <FaQuestion size={50} className="text-red-500" />
+              </div>
+            </DialogTitle>
+            <span className="text-xl text-black">Delete Confirmation</span>
+            <p className="text-sm">
+              Are you sure you want to delete the selected record?
+            </p>
+
+            <div className="flex justify-center mt-6 items-center gap-x-3">
+              <DialogClose asChild>
+                <Button variant="outline" className="px-4 py-2">
+                  Cancel
+                </Button>
+              </DialogClose>
+              <Button
+                disabled={loading}
+                onClick={() => handleDelete()}
+                variant="outline"
+                className="px-4 py-2 text-sm font-medium bg-destructive text-white hover:bg-destructive hover:text-white hover:underline"
+              >
+                Yes, Delete
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    );
+  }
+
   return null;
 };
 

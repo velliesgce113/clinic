@@ -3,13 +3,14 @@ export interface SearchParamsProps {
 }
 
 export type DeleteType =
-  | "doctor"
-  | "staff"
-  | "patient"
-  | "auditLog"
-  | "bill"
-  | "payment"
-  | "service"
-  | "vital_signs"
-  | "diagnosis"
-  | "drug";
+  | 'doctor'
+  | 'staff'
+  | 'patient'
+  | 'auditLog'
+  | 'bill'
+  | 'payment'
+  | 'service'
+  | 'vital_signs'
+  | 'diagnosis'
+  | 'drug'
+  | 'patientBills';

@@ -13,27 +13,6 @@ const CreateDrugPage = async (props: {
   const { id } = await props.params;
   const { userId } = await auth();
 
-  // const data = await db.medicalRecords.findUnique({
-  //   where: { id: Number(id) },
-  //   include: {
-  //     patient: { select: { first_name: true, last_name: true, id: true } },
-  //   },
-  // });
-
-  // const drugs = await db.drug.findMany({
-  //   where: {
-  //     expiryDate: { gte: new Date() },
-  //   },
-  //   select: {
-  //     name: true,
-  //     id: true,
-  //     quantity: true,
-  //     expiryDate: true,
-  //     category: true,
-  //   },
-  // });
-
-  // if (!data) return null;
 
   return (
     <div className="container mx-auto py-4">
