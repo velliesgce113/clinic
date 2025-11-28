@@ -99,13 +99,7 @@ export function DrugForm({
   const onSubmit = async (formData: DiagnosisFormData) => {
     setLoading(true);
     try {
-      // let result;
-      // if (isEditing) {
-      //   result = await updatePrescription(prescription.id, formData);
-      // } else {
-      //   result = await createPrescription(formData);
-      // }
-
+     
       const updatedDrugs = formData.drugs.map((drug) => {
         const selectedDrug = drugs.find((d) => d.id === drug.drugId);
         
@@ -117,12 +111,9 @@ export function DrugForm({
 
       const updatedFormData = { ...formData, drugs: updatedDrugs };
 
-      // let result;
-      // if (isEditing) {
-      //   result = await updatePrescription(prescription.id, updatedFormData);
-      // } else {
+     
+     console.log({ updatedFormData });
        let result = await createPrescription(updatedFormData);
-      // }
 
       if (result?.pres) {
         toast.success(

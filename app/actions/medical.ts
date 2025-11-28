@@ -107,6 +107,7 @@ export async function addNewBill(data: any) {
           quantity: Number(quantity),
           unit_cost: Number(unit_cost),
           total_cost: Number(total_cost),
+          drug_id:null
         },
       });
 
@@ -143,20 +144,20 @@ export async function generateBill(data: any, appointment_id: any) {
 
     if (!appointment) {
       // throw new Error('Appointment not found');
-       return {
-         success: false,
-         error: true,
-         msg: 'Appointment not found',
-       };
+      return {
+        success: false,
+        error: true,
+        msg: 'Appointment not found',
+      };
     }
 
     // ✅ 2. Ensure appointment is ready for billing
     if (appointment.status !== 'BILLING') {
-       return {
-         success: false,
-         error: true,
-         msg: 'Doctor not yet complected appointment',
-       };
+      return {
+        success: false,
+        error: true,
+        msg: 'Doctor not yet complected appointment',
+      };
     }
 
     const discountAmount =
@@ -244,6 +245,7 @@ export async function addLabRequest(
         quantity: 1,
         unit_cost: Number(selectedTest?.price),
         total_cost: Number(selectedTest?.price),
+        drug_id: null,
       });
     }
 
@@ -398,9 +400,9 @@ export async function createPrescription(data: {
   try {
     const session = await isAuthenticatedUser();
 
-    // if (session.role !== 'DOCTOR') {
-    //   throw new Error('Unauthorized: Only Doctor add Prescription');
-    // }
+    if (session.role !== 'DOCTOR') {
+      throw new Error('Unauthorized: Only Doctor add Prescription');
+    }
 
     //When nurse enter videl signs. sometime not have doctor it
     await db.medicalRecords.update({
@@ -443,6 +445,7 @@ export async function createPrescription(data: {
       unit_cost: Number(data.drugs[0].pricePerUnit),
       total_cost:
         Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
+      drug_id: data?.drugs[0]?.drugId,
     });
 
     return { pres };
@@ -532,6 +535,7 @@ export const handlePrescriptionBilling = async (
     quantity: number;
     unit_cost: number;
     total_cost: number;
+    drug_id: any;
   },
 ) => {
   // 🧾 Step 1: Find or create a payment record
@@ -555,8 +559,14 @@ export const handlePrescriptionBilling = async (
 
   // 💰 Step 2: Create patient bill and update total in a transaction
   await db.$transaction(async (tx) => {
-    const { service_name, service_date, quantity, unit_cost, total_cost } =
-      validatedData;
+    const {
+      service_name,
+      service_date,
+      quantity,
+      unit_cost,
+      total_cost,
+      drug_id,
+    } = validatedData;
 
     // Add new bill entry for this drug/prescription
     await tx.patientBills.create({
@@ -567,6 +577,7 @@ export const handlePrescriptionBilling = async (
         quantity: Number(quantity),
         unit_cost: Number(unit_cost),
         total_cost: Number(total_cost),
+        drug_id: drug_id,
       },
     });
 

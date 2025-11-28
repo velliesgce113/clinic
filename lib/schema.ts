@@ -247,7 +247,7 @@ export const ServicesSchema = z.object({
 
 export const PaymentSchema = z.object({
   id: z.string(),
-  bill_date: z.coerce.date(),
+  bill_date: z.string(),
   discount: z.string({ message: 'discount' }),
   total_amount: z.string(),
 });

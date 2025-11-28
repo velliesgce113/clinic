@@ -286,8 +286,12 @@ model PatientBills {
   quantity     Int
   unit_cost    Float
   total_cost   Float
-  payment_id   Int
-  payment      Payment  @relation(fields: [payment_id], references: [id], onDelete: Cascade)
+
+  drug_id String?
+  drug    Drug?   @relation(fields: [drug_id], references: [id])
+
+  payment_id Int
+  payment    Payment @relation(fields: [payment_id], references: [id], onDelete: Cascade)
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
@@ -499,6 +503,7 @@ model Drug {
   issuances     IssuedDrug[]
   purchases     PurchasedDrug[]
   prescriptions PrescribedDrug[]
+  PatientBills  PatientBills[]
 }
 
 model StockUpdate {

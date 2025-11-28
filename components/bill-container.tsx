@@ -18,15 +18,13 @@ const columns = [
     key: 'no',
     className: 'hidden md:table-cell',
   },
-  {
-    header: 'Service',
-    key: 'service',
-  },
+  { header: 'Service / Drug', key: 'service' },
   {
     header: 'Date',
     key: 'date',
     className: '',
   },
+  { header: 'Available', key: 'available', className: 'hidden md:table-cell' },
   {
     header: 'Quantity',
     key: 'qnty',
@@ -54,19 +52,21 @@ interface BillProps {
 }
 
 export const BillsContainer = async ({ id }: BillProps) => {
-  
-  const data = await db.payment.findFirst({
+  const data: any = await db.payment.findFirst({
     where: {
       appointment_id: Number(id),
     },
     include: {
       bills: {
         orderBy: { service_date: 'asc' },
+        include: {
+          drug: true, // ⭐ include drug details if drug_id exists
+        },
       },
     },
   });
 
-console.log({ data });
+  console.log({ data });
 
   const prescriptionData = await db.prescription.findMany({
     where: {
@@ -82,28 +82,28 @@ console.log({ data });
     },
   });
 
-console.log({ prescriptionData });
+  console.log({ prescriptionData });
 
-const appointment = await db.appointment.findUnique({
-  where: { id: Number(id) },
-  include: {
-    doctor: true,
-    patient: true,
-  },
-});
+  const appointment = await db.appointment.findUnique({
+    where: { id: Number(id) },
+    include: {
+      doctor: true,
+      patient: true,
+    },
+  });
 
-console.log({ appointment });
+  console.log({ appointment });
 
   const servicesData = await db.services.findMany({
     select: { name: true, id: true, price: true },
   });
   let totalBill = 0;
 
-console.log('data', data);
+  console.log('data', data);
   const billData = data?.bills || [];
 
   if (billData) {
-    totalBill = billData.reduce((a, b) => a + b.total_cost, 0);
+    totalBill = billData.reduce((a: any, b: any) => a + b.total_cost, 0);
   }
   const discount = data
     ? calculateDiscount({
@@ -112,26 +112,51 @@ console.log('data', data);
       })
     : null;
 
-  console.log("AAA",{ billData });
-  const renderRow = (item: PatientBills) => (
-    <tr key={item.id} className="table-style">
-      <td className="hidden md:table-cell py-2 xl:py-6"># {item?.id}</td>
+  const renderRow = (item: any) => {
+    const isDrug = item?.drug_id && item.drug;
 
-      <td className="items-center py-2">{item?.service_name}</td>
+    const serviceDisplay = isDrug
+      ? `${item?.drug?.name}` // Show drug name only
+      : item?.service_name; // Normal service
 
-      <td className="">{formatDate(item?.service_date)}</td>
+    const availableQty = isDrug ? item?.drug?.quantity : '-';
+    // background color
+    const qtyBgClass = isDrug
+      ? availableQty < item?.quantity
+        ? 'bg-red-100 text-red-700 font-semibold px-2 py-1 rounded'
+        : 'bg-green-100 text-green-700 font-semibold px-2 py-1 rounded'
+      : '';
 
-      <td className="hidden items-center py-2  md:table-cell">
-        {item?.quantity}
-      </td>
-      <td className="hidden lg:table-cell">
-        {formatNumberToCurrency(item?.unit_cost)}
-      </td>
-      <td>{formatNumberToCurrency(item?.total_cost)}</td>
-      {/* Action Column */}
-      <td className="text-center">
-        <ActionDialog type="delete" id={String(item?.id)} deleteType="patientBills" />
-        {/* <form
+    return (
+      <tr key={item.id} className="table-style">
+        <td className="hidden md:table-cell py-2 xl:py-6"># {item?.id}</td>
+
+        <td className="items-center py-2">
+          {' '}
+          {serviceDisplay}
+          {isDrug && <p className="text-xs text-gray-500">(Drug)</p>}
+        </td>
+
+        <td className="">{formatDate(item?.service_date)}</td>
+
+        <td className="hidden md:table-cell">
+          {isDrug ? <span className={qtyBgClass}>{availableQty}</span> : '-'}
+        </td>
+        <td className="hidden items-center py-2  md:table-cell">
+          {item?.quantity}
+        </td>
+        <td className="hidden lg:table-cell">
+          {formatNumberToCurrency(item?.unit_cost)}
+        </td>
+        <td>{formatNumberToCurrency(item?.total_cost)}</td>
+        {/* Action Column */}
+        <td className="text-center">
+          <ActionDialog
+            type="delete"
+            id={String(item?.id)}
+            deleteType="patientBills"
+          />
+          {/* <form
           action={async () => {
             'use server';
             await deleteBill(item.id, id);
@@ -141,9 +166,10 @@ console.log('data', data);
             <Trash2 size={18} />
           </button>
         </form> */}
-      </td>
-    </tr>
-  );
+        </td>
+      </tr>
+    );
+  };
 
   return (
     <>
@@ -179,6 +205,7 @@ console.log('data', data);
                   id={data.id}
                   total_bill={totalBill}
                   appointment_id={id}
+                  bills={billData}
                 />
               ) : (
                 <Button disabled size="sm" variant="outline">

@@ -10,26 +10,11 @@ import { Role } from '@prisma/client';
 export async function deleteDataById(id: string, type: DeleteType) {
   try {
     const session = await isAuthenticatedUser();
-
-    // const allowedRoles = ['ADMIN', 'DOCTOR', 'RECEPTION'];
-
-    // if (!allowedRoles.includes(session.role)) {
-    //   throw new Error('Unauthorized');
-    // }
-
-    // GLOBAL DELETE ACCESS (except patientBills)
-    const allowedRoles = ['ADMIN', 'DOCTOR', 'RECEPTION'];
-
     // Special rule for patientBills
     if (type === 'patientBills') {
-      if (session.role !== 'RECEPTION') {
-        throw new Error('Only Reception can delete patient bills');
+      if (session.role !== 'RECEPTION' && session.role !== 'PHARMACY') {
+        throw new Error('Only Reception or Pharmacy can delete patient bills');
       }
-
-      // await db.patientBills.delete({ where: { id: Number(id) } });
-
-      // return { success: true, message: 'Patient bill deleted successfully' };
-
       // 1. Find the bill first
       const bill = await db.patientBills.findUnique({
         where: { id: Number(id) },
@@ -51,7 +36,6 @@ export async function deleteDataById(id: string, type: DeleteType) {
           },
         },
       });
-
       return { success: true, message: 'Bill deleted and payment updated' };
     }
 

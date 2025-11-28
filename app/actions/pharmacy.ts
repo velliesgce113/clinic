@@ -1,30 +1,30 @@
-"use server";
+'use server';
 
 import { auth } from '@/lib/auth';
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from 'next/cache';
 
-import db from "@/lib/db";
-import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { Drug, StockUpdateType } from "@prisma/client";
+import db from '@/lib/db';
+import { isAuthenticatedUser } from '@/utils/is-authenticated';
+import { Drug, StockUpdateType } from '@prisma/client';
 
 export async function createDrug(
-  data: Omit<Drug, "id" | "created_at" | "updatedAt">
+  data: Omit<Drug, 'id' | 'created_at' | 'updatedAt'>,
 ) {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "PHARMACY" && session.role !== "ADMIN") {
-      throw new Error("Unauthorized");
+    if (session.role !== 'PHARMACY' && session.role !== 'ADMIN') {
+      throw new Error('Unauthorized');
     }
 
     const drug = await db.drug.create({
       data,
     });
-    revalidatePath("/pharmacy/drugs");
-    return { drug, success: true, message: "Drug added successfully" };
+    revalidatePath('/pharmacy/drugs');
+    return { drug, success: true, message: 'Drug added successfully' };
   } catch (error) {
     console.log(error);
-    return { success: false, error: true, message: "Failed to create drug" };
+    return { success: false, error: true, message: 'Failed to create drug' };
   }
 }
 
@@ -32,8 +32,8 @@ export async function updateDrug(id: string, data: Partial<Drug>) {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "PHARMACY" && session.role !== "ADMIN") {
-      throw new Error("Unauthorized");
+    if (session.role !== 'PHARMACY' && session.role !== 'ADMIN') {
+      throw new Error('Unauthorized');
     }
 
     const drug = await db.drug.update({
@@ -41,9 +41,9 @@ export async function updateDrug(id: string, data: Partial<Drug>) {
       data,
     });
 
-    return { drug, success: true, message: "Drug updated successfully" };
+    return { drug, success: true, message: 'Drug updated successfully' };
   } catch (error) {
-    return { error: "Failed to update drug" };
+    return { error: 'Failed to update drug' };
   }
 }
 
@@ -51,17 +51,17 @@ export async function deleteDrug(id: string) {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "PHARMACY" && session.role !== "ADMIN") {
-      throw new Error("Unauthorized");
+    if (session.role !== 'PHARMACY' && session.role !== 'ADMIN') {
+      throw new Error('Unauthorized');
     }
 
     await db.drug.delete({
       where: { id },
     });
 
-    return { success: true, message: "Drug deleted successfully" };
+    return { success: true, message: 'Drug deleted successfully' };
   } catch (error) {
-    return { error: "Failed to delete drug" };
+    return { error: 'Failed to delete drug' };
   }
 }
 
@@ -69,8 +69,8 @@ export async function deleteDrug(id: string) {
 export async function updateStock(
   drugId: string,
   quantity: number,
-  type: "RESTOCK" | "ISSUANCE",
-  notes?: string
+  type: 'RESTOCK' | 'ISSUANCE',
+  notes?: string,
 ) {
   try {
     await isAuthenticatedUser();
@@ -80,17 +80,17 @@ export async function updateStock(
     });
 
     if (!drug) {
-      return { error: true, message: "Drug not found" };
+      return { error: true, message: 'Drug not found' };
     }
 
     const previousQuantity = drug.quantity;
     const newQuantity =
-      type === "RESTOCK"
+      type === 'RESTOCK'
         ? previousQuantity + quantity
         : previousQuantity - quantity;
 
     if (newQuantity < 0) {
-      return { error: true, message: "Insufficient stock" };
+      return { error: true, message: 'Insufficient stock' };
     }
     const { userId } = await auth();
 
@@ -112,9 +112,9 @@ export async function updateStock(
     ]);
 
     //   revalidatePath('/pharmacy/drugs');
-    return { success: true, message: "Stock updated successfully" };
+    return { success: true, message: 'Stock updated successfully' };
   } catch (error) {
-    return { error: "Failed to update stock" };
+    return { error: 'Failed to update stock' };
   }
 }
 
@@ -132,13 +132,13 @@ export async function createInvoice(data: CreateInvoiceData) {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "PHARMACY" && session.role !== "ADMIN") {
-      throw new Error("Unauthorized");
+    if (session.role !== 'PHARMACY' && session.role !== 'ADMIN') {
+      throw new Error('Unauthorized');
     }
 
     const totalCost = data.drugs.reduce(
       (acc, drug) => acc + drug.quantity * drug.pricePerUnit,
-      0
+      0,
     );
 
     const invoice = await db.invoice.create({
@@ -146,7 +146,7 @@ export async function createInvoice(data: CreateInvoiceData) {
         providerName: data.providerName,
         purchaseDate: data.purchaseDate,
         totalCost,
-        status: "PENDING",
+        status: 'PENDING',
         drugs: {
           create: data.drugs,
         },
@@ -160,22 +160,22 @@ export async function createInvoice(data: CreateInvoiceData) {
       },
     });
 
-    revalidatePath("/pharmacy/invoices");
+    revalidatePath('/pharmacy/invoices');
     return { invoice };
   } catch (error) {
-    return { error: "Failed to create invoice" };
+    return { error: 'Failed to create invoice' };
   }
 }
 
 export async function updateInvoiceStatus(
   id: string,
-  status: "PENDING" | "RECEIVED" | "CANCELLED" | "PAID"
+  status: 'PENDING' | 'RECEIVED' | 'CANCELLED' | 'PAID',
 ) {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== "PHARMACY" && session.role !== "ADMIN") {
-      throw new Error("Unauthorized");
+    if (session.role !== 'PHARMACY' && session.role !== 'ADMIN') {
+      throw new Error('Unauthorized');
     }
 
     const invoice = await db.invoice.findUnique({
@@ -186,12 +186,12 @@ export async function updateInvoiceStatus(
     });
 
     if (!invoice) {
-      return { message: "Invoice not found" };
+      return { message: 'Invoice not found' };
     }
 
     const { userId } = await auth();
 
-    if (status === "RECEIVED" && invoice.status !== "RECEIVED") {
+    if (status === 'RECEIVED' && invoice.status !== 'RECEIVED') {
       await db.$transaction(async (tx) => {
         await tx.invoice.update({
           where: { id },
@@ -217,7 +217,7 @@ export async function updateInvoiceStatus(
                 drugId: item.drugId,
                 previousQuantity: drug.quantity,
                 newQuantity: drug.quantity + item.quantity,
-                type: "RESTOCK",
+                type: 'RESTOCK',
                 userId: userId!,
                 notes: `Stock updated from Invoice #${invoice.id}`,
               },
@@ -233,10 +233,10 @@ export async function updateInvoiceStatus(
       });
     }
 
-    revalidatePath("/pharmacy/invoices");
+    revalidatePath('/pharmacy/invoices');
     return { success: true };
   } catch (error) {
-    return { error: "Failed to update invoice status" };
+    return { error: 'Failed to update invoice status' };
   }
 }
 
@@ -253,13 +253,13 @@ export async function issueDrugs(data: {
   try {
     const totalCost = data.drugs.reduce(
       (acc, drug) => acc + drug.quantity * drug.pricePerUnit,
-      0
+      0,
     );
 
     const { userId, role } = await isAuthenticatedUser();
 
-    if (role !== "PHARMACY") {
-      throw new Error("Unauthorized");
+    if (role !== 'PHARMACY') {
+      throw new Error('Unauthorized');
     }
 
     await db.$transaction(async (tx) => {
@@ -277,7 +277,7 @@ export async function issueDrugs(data: {
 
       await tx.prescription.update({
         where: { id: Number(data.prescriptionId) },
-        data: { status: "COMPLETED" },
+        data: { status: 'COMPLETED' },
       });
 
       let payment;
@@ -304,7 +304,7 @@ export async function issueDrugs(data: {
       await tx.patientBills.create({
         data: {
           payment_id: payment?.id!,
-          service_name: "Drugs",
+          service_name: 'Drugs',
           quantity: 1,
           unit_cost: totalCost,
           total_cost: totalCost,
@@ -328,7 +328,7 @@ export async function issueDrugs(data: {
           currentDrug.quantity === null
         ) {
           console.error(
-            `Invalid quantity for drug ID ${drugId}: ${currentDrug.quantity}`
+            `Invalid quantity for drug ID ${drugId}: ${currentDrug.quantity}`,
           );
           continue;
         }
@@ -346,7 +346,7 @@ export async function issueDrugs(data: {
           drugId: currentDrug.id,
           previousQuantity: currentDrug.quantity,
           newQuantity: newDrugQuantity,
-          type: "ISSUANCE" as StockUpdateType,
+          type: 'ISSUANCE' as StockUpdateType,
           userId: userId!,
           notes: `Issued for prescription #${data.prescriptionId}`,
         };
@@ -359,6 +359,68 @@ export async function issueDrugs(data: {
     return { success: true };
   } catch (error) {
     console.log(error);
-    return { error: "Failed to issue drugs" };
+    return { error: 'Failed to issue drugs' };
   }
 }
+
+export async function checkDrugStockForAppointment(appointmentId: number) {
+  try {
+    // 1️⃣ Fetch all prescription records for this appointment
+    const prescriptions = await db.prescription.findMany({
+      where: { appointment_id: appointmentId },
+      include: {
+        drugs: {
+          include: {
+            drug: true,
+          },
+        },
+      },
+    });
+
+    if (!prescriptions || prescriptions.length === 0) {
+      return {
+        ok: false,
+        insufficient: [],
+        message: 'No prescription found',
+      };
+    }
+
+    const insufficient: any[] = [];
+
+    // 2️⃣ Loop through ALL prescriptions + ALL drugs inside each prescription
+    for (const pres of prescriptions) {
+      for (const item of pres.drugs) {
+        const requiredQty = item.quantity;
+        const availableQty = item.drug.quantity;
+
+        if (availableQty < requiredQty) {
+          insufficient.push({
+            drugId: item.drug.id,
+            drugName: item.drug.name,
+            requiredQty,
+            availableQty,
+          });
+        }
+      }
+    }
+
+    // 3️⃣ Final status
+    return {
+      ok: insufficient.length === 0,
+      insufficient,
+      prescriptions,
+      message:
+        insufficient.length === 0
+          ? 'All drugs have enough quantity'
+          : 'Some drugs are out of stock',
+    };
+  } catch (error) {
+    console.error('Stock check error:', error);
+    return {
+      ok: false,
+      insufficient: [],
+      message: 'Error checking stock',
+    };
+  }
+}
+
