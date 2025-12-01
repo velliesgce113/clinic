@@ -91,14 +91,14 @@ const styles = StyleSheet.create({
   },
 
   tableFrequency: {
-    width: '12%',
+    width: '15%',
     borderRightWidth: 1,
     borderRightColor: '#000',
     padding: 4,
   },
 
   tableDuration: {
-    width: '11%',
+    width: '15%',
     borderRightWidth: 1,
     borderRightColor: '#000',
     padding: 4,
@@ -138,6 +138,21 @@ export default function PrescriptionPDF({ data }: { data: any }) {
   const medicines = data?.drugs || [];
   const date = format(new Date(), 'yyyy-MM-dd');
 
+  // console.log('KL', { data });
+
+  const getStatusStyle = (status: string) => {
+    switch (status) {
+      case 'COMPLETED':
+        return { color: '#38a169' }; // green
+      case 'PENDING':
+        return { color: '#3182ce' }; // blue
+      case 'CANCELLED':
+        return { color: '#e53e3e' }; // red
+      default:
+        return { color: 'black' }; // grey
+    }
+  };
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -174,7 +189,6 @@ export default function PrescriptionPDF({ data }: { data: any }) {
           </Text>
         </View>
 
-
         {/* MEDICINES TABLE */}
         <View style={styles.table}>
           {/* TABLE HEADER */}
@@ -192,11 +206,15 @@ export default function PrescriptionPDF({ data }: { data: any }) {
             </View>
 
             <View style={styles.tableFrequency}>
-              <Text style={styles.tableCellHeader}>Frequency</Text>
+              <Text style={styles.tableCellHeader}>Frequency / Duration</Text>
             </View>
 
-            <View style={styles.tableDuration}>
+            {/* <View style={styles.tableDuration}>
               <Text style={styles.tableCellHeader}>Duration</Text>
+            </View> */}
+
+            <View style={styles.tableDuration}>
+              <Text style={styles.tableCellHeader}>Issued Status</Text>
             </View>
 
             <View style={styles.tableInstruction}>
@@ -223,11 +241,20 @@ export default function PrescriptionPDF({ data }: { data: any }) {
               </View>
 
               <View style={styles.tableFrequency}>
-                <Text style={styles.tableCell}>{drug.frequency || '-'}</Text>
+                <Text style={styles.tableCell}>
+                  {drug.frequency || '-'} / {drug.duration || '-'}
+                </Text>
               </View>
 
-              <View style={styles.tableDuration}>
+              {/* <View style={styles.tableDuration}>
                 <Text style={styles.tableCell}>{drug.duration || '-'}</Text>
+              </View> */}
+
+              {/* <View style={styles.tableDuration}>
+                <Text style={styles.tableCell}>{drug.status || '-'}</Text>
+              </View> */}
+              <View style={[styles.tableDuration, getStatusStyle(drug.status)]}>
+                <Text style={styles.tableCell}>{drug.status || '-'}</Text>
               </View>
 
               <View style={styles.tableInstruction}>

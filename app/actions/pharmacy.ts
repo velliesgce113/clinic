@@ -424,3 +424,192 @@ export async function checkDrugStockForAppointment(appointmentId: number) {
   }
 }
 
+export async function getPrescriptionFromAppointment(appointmentId: number) {
+  try {
+    // STEP 1 — get appointment to extract patientId
+    const appointment = await db.appointment.findUnique({
+      where: { id: Number(appointmentId) },
+      include: {
+        patient: true,
+      },
+    });
+
+    if (!appointment) {
+      return { success: false, error: 'Appointment not found' };
+    }
+
+    const patientId = appointment?.patient_id;
+
+    // STEP 2 — get prescription using patientId + appointmentId
+    const prescription = await db.prescription.findMany({
+      where: {
+        patientId: patientId,
+        appointment_id: Number(appointmentId),
+      },
+      include: {
+        patient: true,
+        doctor: true,
+        appointment: true,
+        drugs: {
+          include: {
+            drug: true,
+          },
+        },
+      },
+    });
+
+    if (!prescription) {
+      return { success: false, error: 'Prescription not found' };
+    }
+
+    // STEP 3 — return data
+    return {
+      success: true,
+      data: prescription,
+    };
+  } catch (error) {
+    console.error(error);
+    return { success: false, error: 'Failed to fetch prescription' };
+  }
+}
+
+export async function issueAppointmentDrugs(data: {
+  appointment_id: number;
+  patientId: number;
+  drugs: {
+    drugId: string;
+    quantity: number;
+    pricePerUnit: number;
+    prescriptionId: number;
+    selected: boolean;
+  }[];
+}) {
+  try {
+    const { userId, role } = await isAuthenticatedUser();
+    if (role !== 'PHARMACY') throw new Error('Unauthorized');
+
+    // Only selected drugs
+    const selectedDrugs = data.drugs.filter((d) => d.selected);
+
+    if (selectedDrugs.length === 0) return { error: 'No drugs selected' };
+
+    // Fetch prescriptions for appointment
+    const prescriptions = await db.prescription.findMany({
+      where: { appointment_id: data.appointment_id },
+      include: {
+        drugs: true,
+      },
+    });
+
+    if (prescriptions.length === 0) return { error: 'No prescriptions found' };
+
+    await db.$transaction(async (tx) => {
+      for (const drug of selectedDrugs) {
+        // Find which prescription this drug belongs to
+        const prescription = prescriptions.find((p) =>
+          p.drugs.some((pd) => pd.drugId === drug.drugId),
+        );
+
+        if (!prescription) {
+          console.warn('Drug not found in any prescription:', drug.drugId);
+          continue;
+        }
+
+        console.log({ prescription, drug });
+        const totalCost = drug.quantity * drug.pricePerUnit;
+
+        let prescriptionId = Number(drug.prescriptionId);
+
+        // 1) Create issuance record for this specific drug
+        await tx.drugIssuance.create({
+          data: {
+            patientId: data.patientId,
+            prescriptionId: prescriptionId,
+            pharmacistId: userId!,
+            totalCost,
+            drugs: {
+              create: {
+                drugId: drug.drugId,
+                quantity: drug.quantity,
+                pricePerUnit: drug.pricePerUnit,
+              },
+            },
+          },
+        });
+
+        // 2) Update prescription status
+        await tx.prescription.update({
+          where: { id: prescriptionId },
+          data: { status: 'COMPLETED' },
+        });
+
+        // 3) Update stock
+        const existingDrug = await tx.drug.findUnique({
+          where: { id: drug.drugId },
+        });
+
+        if (existingDrug) {
+          const newQty = existingDrug.quantity - drug.quantity;
+
+          await tx.drug.update({
+            where: { id: drug.drugId },
+            data: { quantity: newQty },
+          });
+
+          await tx.stockUpdate.create({
+            data: {
+              drugId: drug.drugId,
+              previousQuantity: existingDrug.quantity,
+              newQuantity: newQty,
+              type: 'ISSUANCE',
+              userId: userId!,
+              notes: `Issued from prescription #${prescription.id}`,
+            },
+          });
+        }
+      }
+
+      // 4) Payment creation or update
+      const totalCostSum = selectedDrugs.reduce(
+        (acc, d) => acc + d.quantity * d.pricePerUnit,
+        0,
+      );
+
+      let payment = await tx.payment.findFirst({
+        where: { appointment_id: data.appointment_id },
+      });
+
+      if (payment) {
+        await tx.payment.update({
+          where: { id: payment.id },
+          data: {
+            total_amount: payment.total_amount + totalCostSum,
+          },
+        });
+      } else {
+        payment = await tx.payment.create({
+          data: {
+            patient_id: data.patientId,
+            appointment_id: data.appointment_id,
+            total_amount: totalCostSum,
+          },
+        });
+      }
+
+      await tx.patientBills.create({
+        data: {
+          payment_id: payment.id,
+          service_name: 'Drugs',
+          quantity: 1,
+          unit_cost: totalCostSum,
+          total_cost: totalCostSum,
+        },
+      });
+    });
+
+    return { success: true };
+  } catch (err) {
+    console.error(err);
+    return { error: 'Failed to issue drugs' };
+  }
+}

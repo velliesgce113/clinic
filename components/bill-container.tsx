@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/button';
 import { ViewPrescription } from './dialogs/view-prescription';
 import { Trash2 } from 'lucide-react';
 import ActionDialog from '@/components/dialogs/action-dialog';
-
+import { IssueAppointmentDrugs } from './dialogs/issue-appointment-drugs';
+import Link from 'next/link';
 const columns = [
   {
     header: 'No',
@@ -171,6 +172,8 @@ export const BillsContainer = async ({ id }: BillProps) => {
     );
   };
 
+console.log("KK",{ data });
+console.log({ appointment });
   return (
     <>
       <div className="bg-background rounded-xl p-2 2xl:p-4">
@@ -195,23 +198,40 @@ export const BillsContainer = async ({ id }: BillProps) => {
                 prescriptionData={prescriptionData}
                 appointment={appointment}
               />
-              <AddBills
-                id={data?.id}
-                appId={id}
-                servicesData={servicesData as any}
-              />
-              {data?.id ? (
-                <GenerateFinalBills
-                  id={data.id}
-                  total_bill={totalBill}
-                  appointment_id={id}
-                  bills={billData}
+              {appointment?.status !== 'COMPLETED' && (
+                <AddBills
+                  id={data?.id}
+                  appId={id}
+                  servicesData={servicesData as any}
                 />
-              ) : (
-                <Button disabled size="sm" variant="outline">
-                  Waiting for Bill...
-                </Button>
               )}
+              {appointment?.status !== 'COMPLETED' &&
+                (data?.id ? (
+                  <Link href={`/pharmacy/appointment/issue-drugs/${id}`}>
+                    <Button variant="outline" size="sm">
+                      Issue Drugs
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button disabled size="sm" variant="outline">
+                    Issue Drugs
+                  </Button>
+                ))}
+              {appointment?.status !== 'COMPLETED' &&
+                (data?.id ? (
+                  <GenerateFinalBills
+                    id={data.id}
+                    total_bill={totalBill}
+                    appointment_id={id}
+                    bills={billData}
+                  />
+                ) : (
+                  <Button disabled size="sm" variant="outline">
+                    Waiting for Bill...
+                  </Button>
+                ))}
+
+              
             </div>
           )}
         </div>

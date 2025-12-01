@@ -64,19 +64,19 @@ export const GenerateFinalBills = ({
         appointment_id,
       );
 
-      const stockStatus = await checkDrugStockForAppointment(
-        Number(appointment_id),
-      );
+      // const stockStatus = await checkDrugStockForAppointment(
+      //   Number(appointment_id),
+      // );
 
-      if (!stockStatus.ok) {
-        const msg = stockStatus.insufficient
-          .map((d) => `${d.drugName} (${d.requiredQty}/${d.availableQty})`)
-          .join('\n');
+      // if (!stockStatus.ok) {
+      //   const msg = stockStatus.insufficient
+      //     .map((d) => `${d.drugName} (${d.requiredQty}/${d.availableQty})`)
+      //     .join('\n');
 
-        toast.error('Not enough stock', {
-          description: msg,
-        });
-      } else {
+      //   toast.error('Not enough stock', {
+      //     description: msg,
+      //   });
+      // } else {
         const res = await generateBill(
           { ...values, total_amount: total_bill.toString() },
           appointment_id,
@@ -94,7 +94,7 @@ export const GenerateFinalBills = ({
         } else if (res.error) {
           toast.error(res.msg);
         }
-      }
+      // }
     } catch (error) {
       console.log(error);
       toast.error('Something went wrong. Please try again.');
