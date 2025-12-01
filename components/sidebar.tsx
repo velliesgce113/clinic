@@ -143,13 +143,13 @@ export const Sidebar = (userRole: any) => {
           access: ['admin', 'reception', 'doctor', 'nurse'],
           icon: Stethoscope,
         },
-        {
-          name: 'Prescriptions',
-          href: '/pharmacy/prescriptions',
-          activePaths: ['/pharmacy/prescriptions'],
-          access: ['admin', 'pharmacy'],
-          icon: ClipboardPlus,
-        },
+        // {
+        //   name: 'Prescriptions',
+        //   href: '/pharmacy/prescriptions',
+        //   activePaths: ['/pharmacy/prescriptions'],
+        //   access: ['admin', 'pharmacy'],
+        //   icon: ClipboardPlus,
+        // },
         {
           name: 'Appointments',
           href: '/pharmacy/appointment',
