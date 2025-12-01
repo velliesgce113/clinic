@@ -38,7 +38,7 @@ export default function StaffForm({
     resolver: zodResolver(StaffSchema),
     defaultValues: {
       name: data?.name || '',
-      role: data?.role || 'NURSE',
+      role: data?.role || 'RECEPTION',
       phone: data?.phone || '',
       email: data?.email || '',
       license_number: data?.details?.license_number || '',
