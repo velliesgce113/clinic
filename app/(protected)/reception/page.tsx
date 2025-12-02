@@ -63,20 +63,6 @@ const ReceptionPage = async (props: SearchParamsProps) => {
   const waiting =
     encounterCount?.breakdown?.find((b) => b.status === 'WAITING')?.count || 0;
 
-  const total = encounterCount?.total || 0;
-
- 
-
-  console.log({ appointmentCounts, encounterCount });
-
-  // const waitingCount =
-  //   encounterCount?.breakdown?.find((item) => item.status === 'WAITING')
-  //     ?.count || 0;
-
-const inProgressAppointment =
-  (appointmentCounts?.BILLING ?? 0) + (appointmentCounts?.BILLING ?? 0);
-
-
   const cardData = [
     {
       title: 'Appointments',

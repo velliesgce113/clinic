@@ -37,39 +37,14 @@ export default function PaymentForm({
       appointment_id: data?.appointment_id?.toString() || '',
       total_amount: data?.total_amount?.toString() || '',
       discount: data?.discount?.toString() || '0',
-      amount_paid: '',
+      amount_paid: data?.total_amount?.toString(),
       payment_method: data?.payment_method || 'CASH',
       remarks: data?.remarks || '',
     },
   });
 
-  const paymentMethod = form.watch('payment_method');
-
-  useEffect(() => {
-    if (paymentMethod === 'INSURANCE') {
-      form.setValue('amount_paid', '0');
-    }
-  }, [paymentMethod, form]);
-
   const onSubmit = async (values: z.infer<typeof PaymentFormSchema>) => {
     try {
-      const totalAmount = Number(values.total_amount);
-      const amountPaid = Number(values.amount_paid);
-
-      // 🧠 Manual validation
-      if (paymentMethod != 'INSURANCE' && amountPaid <= 0) {
-        toast.error('Amount paid must be greater than 0');
-        return;
-      }
-
-      if (
-        paymentMethod != 'INSURANCE' &&
-        amountPaid + Number(data?.amount_paid) > totalAmount
-      ) {
-        toast.error('Amount paid cannot exceed total amount');
-        return;
-      }
-
       setIsLoading(true);
 
       const res = await createPaymentAndDetails(values);
@@ -126,26 +101,6 @@ export default function PaymentForm({
                 label="Total Amount"
                 disabled
               />
-
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="discount"
-                placeholder="0"
-                label="Discount"
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="amount_paid"
-                placeholder="500"
-                label="Amount Paid"
-                disabled={paymentMethod === 'INSURANCE'}
-              />
-
               <CustomInput
                 type="select"
                 control={form.control}

@@ -111,8 +111,6 @@ export function DrugForm({
 
       const updatedFormData = { ...formData, drugs: updatedDrugs };
 
-     
-     console.log({ updatedFormData });
        let result = await createPrescription(updatedFormData);
 
       if (result?.pres) {

@@ -100,7 +100,6 @@ export default function DoctorAppointmentListClient({
     setLoading(true);
     const res = await getConsultationStatus(userId);
 
-    // console.log({ res });
     if (res.success) {
       setIsActive(res.is_active);
       setLoading(false);
@@ -109,22 +108,6 @@ export default function DoctorAppointmentListClient({
       toast.error(res.message || 'Error checking consultation');
     }
   };
-
-  // const startStopConsultation = async () => {
-  //   try {
-  //     const res = await startDoctorConsultation(userId);
-
-  //     if (res?.success) {
-  //       toast.success(res.message || 'Consultation started successfully');
-  //       router.refresh();
-  //     } else {
-  //       toast.error(res?.message || 'Failed to start consultation');
-  //     }
-  //   } catch (error) {
-  //     toast.error('Something went wrong while starting consultation');
-  //     console.error('❌ Unexpected Error:', error);
-  //   }
-  // };
 
   const startStopConsultation = async () => {
     setLoading(true);

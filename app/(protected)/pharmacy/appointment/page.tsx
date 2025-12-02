@@ -19,6 +19,5 @@ export default async function PharmacyAppointmentsServerPage(props: any) {
     appointment_date,
   });
 
-console.log({data});
   return <PharmacyAppointmentList serverData={data} />;
 }

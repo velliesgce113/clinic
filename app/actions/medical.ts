@@ -107,7 +107,7 @@ export async function addNewBill(data: any) {
           quantity: Number(quantity),
           unit_cost: Number(unit_cost),
           total_cost: Number(total_cost),
-          drug_id:null
+          drug_id: null
         },
       });
 
@@ -130,10 +130,88 @@ export async function addNewBill(data: any) {
   }
 }
 
-export async function generateBill(data: any, appointment_id: any) {
+export async function editBill(bill_id: number, data: any) {
   try {
     await isAuthenticatedUser();
 
+    const {
+      success,
+      data: validatedData,
+      error: validationError,
+    } = PatientBillSchema.safeParse(data);
+
+    if (!success) {
+      throw new Error(`Validation failed: ${validationError}`);
+    }
+
+    const billId = Number(bill_id);
+    if (!billId) throw new Error("Bill ID is required");
+
+    // Get existing bill
+    const existingBill = await db.patientBills.findUnique({
+      where: { id: billId },
+    });
+
+    if (!existingBill) {
+      throw new Error("Bill not found");
+    }
+
+    // Get payment info
+    const paymentInfo = await db.payment.findUnique({
+      where: { id: existingBill.payment_id },
+    });
+
+    if (!paymentInfo) throw new Error("Payment record not found");
+
+    // Calculate new and old cost
+    const oldCost = existingBill.total_cost;
+    const newCost = Number(validatedData.total_cost);
+
+    await db.$transaction(async (tx) => {
+      const {
+        service_name,
+        service_date,
+        quantity,
+        unit_cost,
+        total_cost,
+      } = validatedData;
+
+      // Update bill item
+      await tx.patientBills.update({
+        where: { id: billId },
+        data: {
+          service_name,
+          service_date: new Date(service_date),
+          quantity: Number(quantity),
+          unit_cost: Number(unit_cost),
+          total_cost: Number(total_cost),
+        },
+      });
+
+      // Update payment total amount
+      await tx.payment.update({
+        where: { id: paymentInfo.id },
+        data: {
+          total_amount: paymentInfo.total_amount - oldCost + newCost,
+        },
+      });
+    });
+
+    return {
+      success: true,
+      error: false,
+      msg: `Bill updated successfully`,
+    };
+  } catch (error: any) {
+    console.error(`Error in editBill: ${error.message || error}`);
+    return { success: false, msg: 'Internal Server Error' };
+  }
+}
+
+
+export async function generateBill(data: any, appointment_id: any, stock: any) {
+  try {
+    const { userId, role } = await isAuthenticatedUser();
     const isValidData = PaymentSchema.safeParse(data);
 
     const validatedData = isValidData.data;
@@ -164,7 +242,6 @@ export async function generateBill(data: any, appointment_id: any) {
       (Number(validatedData?.discount) / 100) *
       Number(validatedData?.total_amount);
 
-console.log({ validatedData });
     const res = await db.payment.update({
       data: {
         bill_date: new Date(validatedData?.bill_date),
@@ -173,6 +250,33 @@ console.log({ validatedData });
       },
       where: { id: Number(validatedData?.id) },
     });
+
+    // Update stock
+    for (let index = 0; index < stock.length; index++) {
+      const existingDrug = await db.drug.findUnique({
+        where: { id: stock[index].drug_id },
+      });
+
+      if (existingDrug) {
+        const newQty = existingDrug.quantity - Number(stock[index].quantity);
+
+        await db.drug.update({
+          where: { id: stock[index].drug_id },
+          data: { quantity: newQty },
+        });
+
+        await db.stockUpdate.create({
+          data: {
+            drugId: stock[index].drug_id,
+            previousQuantity: existingDrug.quantity,
+            newQuantity: newQty,
+            type: 'ISSUANCE',
+            userId: userId!,
+            notes: `Issued from prescription #Final bill Generated.`,
+          },
+        });
+      }
+    }
 
     await db.appointment.update({
       data: {
@@ -190,6 +294,8 @@ console.log({ validatedData });
         status: 'COMPLETED',
       },
     });
+
+
 
     return {
       success: true,

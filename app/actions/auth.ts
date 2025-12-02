@@ -205,7 +205,7 @@ export async function updatePassword(formData: {
       data: { password: hashedPassword },
     });
 
-    let aa = await createAuditLog({
+    await createAuditLog({
       userId: userId, //Who is adding log
       recordId: userId, //whom to add log
       action: 'UPDATE',
@@ -213,7 +213,6 @@ export async function updatePassword(formData: {
       details: 'Password updated.',
     });
 
-    console.log({ aa });
     return { status: 200, message: 'Password updated successfully' };
   } catch (error) {
     console.error('Error updating password:', error);

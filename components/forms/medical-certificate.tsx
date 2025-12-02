@@ -274,6 +274,7 @@ export const MedicalCertificateForm = () => {
                 name="sickness"
                 label="Sickness"
                 placeholder="Enter sickness here ..."
+                class="h-[300px]"
               />
               <CustomInput
                 type="textarea"
@@ -281,6 +282,7 @@ export const MedicalCertificateForm = () => {
                 name="description"
                 label="Doctor's description"
                 placeholder="Enter description here ..."
+                class="h-[300px]"
               />
             </div>
 

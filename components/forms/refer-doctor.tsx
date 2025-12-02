@@ -571,7 +571,7 @@ export const ReferDoctorForm = () => {
               <FormItem>
                 <FormLabel>Description</FormLabel>
                 <FormControl>
-                  <Textarea {...field} />
+                  <Textarea {...field} className='h-[200px]' />
                 </FormControl>
                 <FormMessage />
               </FormItem>
@@ -584,7 +584,7 @@ export const ReferDoctorForm = () => {
               <FormItem>
                 <FormLabel>Notes</FormLabel>
                 <FormControl>
-                  <Textarea {...field} />
+                  <Textarea {...field} className='h-[200px]' />
                 </FormControl>
                 <FormMessage />
               </FormItem>

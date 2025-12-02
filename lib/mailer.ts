@@ -51,39 +51,6 @@ export async function staffCreatedEmail(htmlData: any) {
   }
 }
 
-// export async function sendMedicalCertificateFormEmail(payload: any) {
-//   try {
-//     const { data, pdfBase64 } = payload;
-
-//     const compiledTemplate = Hogan.compile(staffCreatedTemplate);
-
-//     const htmlToSend = compiledTemplate.render({
-//       fullName: data.patient_name,
-//       email: data.email,
-//     });
-
-//     await transporter.sendMail({
-//       from: `${SMTP_FROM_NAME} <${SMTP_FROM_EMAIL}>`,
-//       to: data.email.toLowerCase(), // <-- FIXED
-//       subject: 'Your Medical Certificate',
-//       html: htmlToSend,
-//       attachments: [
-//         {
-//           filename: `medical-certificate-${data.patient_name}.pdf`,
-//           content: pdfBase64.split('base64,')[1],
-//           encoding: 'base64',
-//         },
-//       ],
-//     });
-
-//     console.log('📩 Medical certificate email sent');
-//     return { success: true };
-//   } catch (error) {
-//     console.error('❌ Error sending medical certificate:', error);
-//     return { success: false, error };
-//   }
-// }
-
 export async function sendMedicalCertificateFormEmail(payload: any) {
   try {
     const { data, pdfBase64 } = payload;
@@ -118,7 +85,6 @@ export async function sendMedicalCertificateFormEmail(payload: any) {
       ],
     });
 
-    console.log('📩 Medical certificate email sent');
     return { success: true };
   } catch (error) {
     console.error('❌ Error sending medical certificate:', error);

@@ -122,7 +122,6 @@ export default function DoctorDashboardClient({
     setLoading(true);
     const res = await getConsultationStatus(userId);
 
-    // console.log({ res });
     if (res.success) {
       setIsActive(res.is_active);
       setLoading(false);

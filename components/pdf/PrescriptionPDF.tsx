@@ -138,7 +138,6 @@ export default function PrescriptionPDF({ data }: { data: any }) {
   const medicines = data?.drugs || [];
   const date = format(new Date(), 'yyyy-MM-dd');
 
-  // console.log('KL', { data });
 
   const getStatusStyle = (status: string) => {
     switch (status) {

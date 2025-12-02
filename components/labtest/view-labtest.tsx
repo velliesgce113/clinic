@@ -16,7 +16,6 @@ interface ExtendedProps extends LabTest {
 }
 export const ViewLabTest = ({ data }: { data: ExtendedProps }) => {
   
-  console.log({data});
   return (
     <Dialog>
       <DialogTrigger asChild>

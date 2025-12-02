@@ -10,7 +10,6 @@ import PrescriptionPDF from '@/components/pdf/PrescriptionPDF';
 export const ViewPrescription = ({ prescriptionData, appointment }: any) => {
   const [open, setOpen] = useState(false);
 
-console.log("ooo",{ prescriptionData });
   const drugList = prescriptionData.flatMap((p: any) =>
     p.drugs.map((d: any) => ({
       id: d.id,

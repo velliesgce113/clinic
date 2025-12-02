@@ -298,7 +298,6 @@ const ActionDialog = ({
         // const res = await deletePrescription(id!);
         const res = await deleteDataById(id!, deleteType!);
 
-        console.log({ res });
         if (res.success) {
           toast.success('Patient bill deleted successfully');
           setOpen(false);

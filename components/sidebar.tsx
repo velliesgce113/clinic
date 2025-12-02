@@ -163,12 +163,12 @@ export const Sidebar = (userRole: any) => {
           access: ['admin', 'pharmacy'],
           icon: Pill,
         },
-        {
-          name: 'Drugs Issued',
-          href: '/pharmacy/drug-issuance',
-          access: ['admin', 'pharmacy'],
-          icon: HeartHandshake,
-        },
+        // {
+        //   name: 'Drugs Issued',
+        //   href: '/pharmacy/drug-issuance',
+        //   access: ['admin', 'pharmacy'],
+        //   icon: HeartHandshake,
+        // },
         {
           name: 'Medical Records',
           href: '/record/medical-records',

@@ -13,7 +13,6 @@ export async function getMedicalCertificates({
   try {
     const session = await isAuthenticatedUser();
     
-    console.log({search});
     // ADMIN → see ALL
     // DOCTOR → see only their certificates
     let baseFilter: any = {};

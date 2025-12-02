@@ -108,7 +108,6 @@ export async function appointmentAction(
         select: { doctor_id: true },
       });
 
-      console.log({ encounter });
       let doctorId = encounter?.doctor_id;
       await updateConsultationCurrentToken(doctorId, null);
     }
@@ -315,7 +314,6 @@ export async function startDoctorConsultation(doctorId: number) {
         },
       });
 
-      // console.log(updatedToken);
       await updateConsultationCurrentToken(doctorId, nextToken.id);
 
       return {

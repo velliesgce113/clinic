@@ -355,7 +355,6 @@ export async function issueDrugs(data: {
       }
     });
 
-    // revalidatePath("/pharmacy/drug-issuance");
     return { success: true };
   } catch (error) {
     console.log(error);
@@ -515,7 +514,6 @@ export async function issueAppointmentDrugs(data: {
           continue;
         }
 
-        console.log({ prescription, drug });
         const totalCost = drug.quantity * drug.pricePerUnit;
 
         let prescriptionId = Number(drug.prescriptionId);

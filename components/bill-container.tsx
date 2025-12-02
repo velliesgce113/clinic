@@ -2,7 +2,7 @@ import db from '@/lib/db';
 import { calculateDiscount, formatDate, formatNumberToCurrency } from '@/utils';
 import { checkRole } from '@/utils/roles';
 import { PatientBills } from '@prisma/client';
-import { ReceiptText } from 'lucide-react';
+import { ReceiptText, Edit } from 'lucide-react';
 import { AddBills } from './dialogs/add-bills';
 import { GenerateFinalBills } from './dialogs/generate-final-bill';
 import { Table } from './tables/table';
@@ -67,7 +67,6 @@ export const BillsContainer = async ({ id }: BillProps) => {
     },
   });
 
-  console.log({ data });
 
   const prescriptionData = await db.prescription.findMany({
     where: {
@@ -83,8 +82,6 @@ export const BillsContainer = async ({ id }: BillProps) => {
     },
   });
 
-  console.log({ prescriptionData });
-
   const appointment = await db.appointment.findUnique({
     where: { id: Number(id) },
     include: {
@@ -93,14 +90,12 @@ export const BillsContainer = async ({ id }: BillProps) => {
     },
   });
 
-  console.log({ appointment });
 
   const servicesData = await db.services.findMany({
     select: { name: true, id: true, price: true },
   });
   let totalBill = 0;
 
-  console.log('data', data);
   const billData = data?.bills || [];
 
   if (billData) {
@@ -108,12 +103,13 @@ export const BillsContainer = async ({ id }: BillProps) => {
   }
   const discount = data
     ? calculateDiscount({
-        amount: data?.total_amount || totalBill,
-        discount: data?.discount,
-      })
+      amount: data?.total_amount || totalBill,
+      discount: data?.discount,
+    })
     : null;
 
   const renderRow = (item: any) => {
+
     const isDrug = item?.drug_id && item.drug;
 
     const serviceDisplay = isDrug
@@ -152,28 +148,28 @@ export const BillsContainer = async ({ id }: BillProps) => {
         <td>{formatNumberToCurrency(item?.total_cost)}</td>
         {/* Action Column */}
         <td className="text-center">
-          <ActionDialog
-            type="delete"
-            id={String(item?.id)}
-            deleteType="patientBills"
-          />
-          {/* <form
-          action={async () => {
-            'use server';
-            await deleteBill(item.id, id);
-          }}
-        >
-          <button type="submit" className="text-red-600 hover:text-red-800 p-2">
-            <Trash2 size={18} />
-          </button>
-        </form> */}
+          {appointment?.status !== 'COMPLETED' &&
+            <ActionDialog
+              type="delete"
+              id={String(item?.id)}
+              deleteType="patientBills"
+            />
+          }
+          
+          {appointment?.status !== 'COMPLETED' &&
+            <AddBills
+              isAdd={false}
+              editData={item}
+              id={data?.id}
+              appId={id}
+              servicesData={servicesData as any}
+            />
+          }
         </td>
       </tr>
     );
   };
 
-console.log("KK",{ data });
-console.log({ appointment });
   return (
     <>
       <div className="bg-background rounded-xl p-2 2xl:p-4">
@@ -193,47 +189,38 @@ console.log({ appointment });
             (await checkRole('NURSE')) ||
             (await checkRole('PHARMACY')) ||
             (await checkRole('RECEPTION'))) && (
-            <div className="flex items-center mt-5 justify-end gap-4">
-              <ViewPrescription
-                prescriptionData={prescriptionData}
-                appointment={appointment}
-              />
-              {appointment?.status !== 'COMPLETED' && (
-                <AddBills
-                  id={data?.id}
-                  appId={id}
-                  servicesData={servicesData as any}
+              <div className="flex items-center mt-5 justify-end gap-4">
+                <ViewPrescription
+                  prescriptionData={prescriptionData}
+                  appointment={appointment}
                 />
-              )}
-              {appointment?.status !== 'COMPLETED' &&
-                (data?.id ? (
-                  <Link href={`/pharmacy/appointment/issue-drugs/${id}`}>
-                    <Button variant="outline" size="sm">
-                      Issue Drugs
-                    </Button>
-                  </Link>
-                ) : (
-                  <Button disabled size="sm" variant="outline">
-                    Issue Drugs
-                  </Button>
-                ))}
-              {appointment?.status !== 'COMPLETED' &&
-                (data?.id ? (
-                  <GenerateFinalBills
-                    id={data.id}
-                    total_bill={totalBill}
-                    appointment_id={id}
-                    bills={billData}
+                {appointment?.status !== 'COMPLETED' && (
+                  <AddBills
+                    isAdd={true}
+                    editData=""
+                    id={data?.id}
+                    appId={id}
+                    servicesData={servicesData as any}
                   />
-                ) : (
-                  <Button disabled size="sm" variant="outline">
-                    Waiting for Bill...
-                  </Button>
-                ))}
+                )}
+                
+                {appointment?.status !== 'COMPLETED' &&
+                  (data?.id ? (
+                    <GenerateFinalBills
+                      id={data.id}
+                      total_bill={totalBill}
+                      appointment_id={id}
+                      bills={billData}
+                    />
+                  ) : (
+                    <Button disabled size="sm" variant="outline">
+                      Waiting for Bill...
+                    </Button>
+                  ))}
 
-              
-            </div>
-          )}
+
+              </div>
+            )}
         </div>
 
         <Table columns={columns} renderRow={renderRow} data={billData!} />

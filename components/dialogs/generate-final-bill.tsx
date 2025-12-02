@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 
@@ -21,7 +21,6 @@ import {
   DialogTrigger,
 } from '../ui/dialog';
 import { Form } from '../ui/form';
-import { checkDrugStockForAppointment } from '@/app/actions/pharmacy';
 
 interface DataProps {
   id?: string | number;
@@ -29,6 +28,7 @@ interface DataProps {
   appointment_id?: number | string;
   bills: any[];
 }
+
 export const GenerateFinalBills = ({
   id,
   total_bill,
@@ -41,8 +41,6 @@ export const GenerateFinalBills = ({
   const [unavailableStockStatus, setUnavailableStockStatus] = useState(false);
   const [unavailableStock, setUnavailableStock] = useState<any[]>([]);
 
-  let discountInfo = null;
-
   const form = useForm<z.infer<typeof PaymentSchema>>({
     resolver: zodResolver(PaymentSchema),
     defaultValues: {
@@ -53,60 +51,61 @@ export const GenerateFinalBills = ({
     },
   });
 
+  // 🔥 FIX — re-run whenever backend values change
+  useEffect(() => {
+    if (id) {
+      form.reset({
+        id: id?.toString(),
+        bill_date: new Date().toISOString().slice(0, 10),
+        discount: '0',
+        total_amount: total_bill.toString(),
+      });
+    }
+  }, [id, total_bill]); // ⭐ required to refresh dialog input values
+
   const handleOnSubmit = async (values: z.infer<typeof PaymentSchema>) => {
     try {
       setIsLoading(true);
 
-      console.log({ appointment_id });
-      console.log(
-        'SSS',
+      const stock = bills
+        .filter((b) => b.drug)
+        .map((b) => ({
+          drug_id: b.drug_id,
+          name: b.drug.name,
+          quantity: b.quantity,
+        }));
+
+        
+      const res = await generateBill(
         { ...values, total_amount: total_bill.toString() },
-        appointment_id,
+        appointment_id, stock
       );
 
-      // const stockStatus = await checkDrugStockForAppointment(
-      //   Number(appointment_id),
-      // );
+      if (res.success) {
+        toast.success('Patient bill generated successfully!');
+        setOpen(false);
+        router.refresh();
+        form.reset();
 
-      // if (!stockStatus.ok) {
-      //   const msg = stockStatus.insufficient
-      //     .map((d) => `${d.drugName} (${d.requiredQty}/${d.availableQty})`)
-      //     .join('\n');
-
-      //   toast.error('Not enough stock', {
-      //     description: msg,
-      //   });
-      // } else {
-        const res = await generateBill(
-          { ...values, total_amount: total_bill.toString() },
-          appointment_id,
-        );
-        if (res.success) {
-          toast.success('Patient bill generated successfully!');
-          setOpen(false);
-          router.refresh();
-          form.reset();
-          if (await checkRole('PHARMACY')) {
-            router.push('/pharmacy/appointment');
-          } else {
-            router.push('/record/appointments');
-          }
-        } else if (res.error) {
-          toast.error(res.msg);
+        if (await checkRole('PHARMACY')) {
+          router.push('/pharmacy/appointment');
+        } else {
+          router.push('/record/appointments');
         }
-      // }
+      } else if (res.error) {
+        toast.error(res.msg);
+      }
     } catch (error) {
       console.log(error);
-      toast.error('Something went wrong. Please try again.');
+      toast.error('Something went wrong.');
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleOpen = () => {
-    // ⭐ Check drug stock from billData before opening modal
     const insufficient = bills
-      .filter((b) => b.drug) // only drugs
+      .filter((b) => b.drug)
       .filter((b) => b.quantity > b.drug.quantity)
       .map((b) => ({
         name: b.drug.name,
@@ -115,111 +114,87 @@ export const GenerateFinalBills = ({
       }));
 
     if (insufficient.length > 0) {
-      // const msg = insufficient
-      //   .map(
-      //     (d) =>
-      //       `${d.name} (Required: ${d.required}, Available: ${d.available})`,
-      //   )
-      //   .join('\n');
-
-      // toast.error('Not enough stock', {
-      //   description: msg,
-      // });
       setUnavailableStockStatus(true);
       setUnavailableStock(insufficient);
-
-      return; // ❌ Don't open modal
+      return;
     }
 
-    setOpen(true); // ✔ stock ok → open modal
+    setUnavailableStockStatus(false);
+    setOpen(true);
   };
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            className="text-sm font-normal"
-            // onClick={() => {
-            //   setOpen(true);
-            // }}
-            onClick={() => handleOpen()}
-          >
-            <Plus size={22} className="text-gray-400" />
-            Generate Final Bill
-          </Button>
-        </DialogTrigger>
-        <DialogContent>
-          <CardHeader className="px-0">
-            <DialogTitle>
-              {!unavailableStockStatus
-                ? 'Generate Final Bill'
-                : 'Unavailable Prescription'}
-            </DialogTitle>
-          </CardHeader>
-          {!unavailableStockStatus ? (
-            <Form {...form}>
-              <form
-                onSubmit={form.handleSubmit(handleOnSubmit)}
-                className="space-y-8"
-              >
-                <div className="flex items-center gap-2">
-                  <div className="">
-                    <span>Total Bill</span>
-                    <p className="text-3xl font-semibold">
-                      {total_bill?.toFixed(2)}
-                    </p>
-                  </div>
-                </div>
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          size="sm"
+          className="text-sm font-normal"
+          onClick={handleOpen}
+        >
+          <Plus size={22} className="text-gray-400" />
+          Generate Final Bill
+        </Button>
+      </DialogTrigger>
 
-                <CustomInput
-                  type="input"
-                  control={form.control}
-                  name="discount"
-                  placeholder="eg.: 5"
-                  label="Discount (%)"
-                />
+      <DialogContent>
+        <CardHeader className="px-0">
+          <DialogTitle>
+            {!unavailableStockStatus ? 'Generate Final Bill' : 'Unavailable Prescription'}
+          </DialogTitle>
+        </CardHeader>
 
-                <CustomInput
-                  type="input"
-                  control={form.control}
-                  name="bill_date"
-                  label="Bill Date"
-                  placeholder=""
-                  inputType="date"
-                />
+        {!unavailableStockStatus ? (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleOnSubmit)} className="space-y-8">
+              <div className="">
+                <span>Total Bill</span>
+                <p className="text-3xl font-semibold">{total_bill?.toFixed(2)}</p>
+              </div>
 
-                <Button type="submit" disabled={isLoading} className="w-full">
-                  Generate Bill
-                </Button>
-              </form>
-            </Form>
-          ) : (
-            <div className="mt-4 border rounded-lg overflow-hidden">
-              <table className="w-full text-sm">
-                <thead className="bg-gray-100 text-gray-700">
-                  <tr>
-                    <th className="p-2 text-left">Drug</th>
-                    <th className="p-2 text-center">Required</th>
-                    <th className="p-2 text-center">Available</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {unavailableStock.map((d, i) => (
-                    <tr key={i} className="border-t">
-                      <td className="p-2">{d.name}</td>
-                      <td className="p-2 text-center">{d.required}</td>
-                      <td className="p-2 text-center">{d.available}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
-    </>
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="discount"
+                placeholder="eg.: 5"
+                label="Discount (%)"
+              />
+
+              <CustomInput
+                type="input"
+                control={form.control}
+                name="bill_date"
+                label="Bill Date"
+                placeholder=""
+                inputType="date"
+              />
+
+              <Button type="submit" disabled={isLoading} className="w-full">
+                Generate Bill
+              </Button>
+            </form>
+          </Form>
+        ) : (
+          <table className="w-full text-sm mt-4 border rounded-lg overflow-hidden">
+            <thead className="bg-gray-100 text-gray-700">
+              <tr>
+                <th className="p-2">Drug</th>
+                <th className="p-2">Required</th>
+                <th className="p-2">Available</th>
+              </tr>
+            </thead>
+            <tbody>
+              {unavailableStock.map((i, idx) => (
+                <tr key={idx} className="text-center border-t">
+                  <td className="p-2">{i.name}</td>
+                  <td className="p-2 text-red-600">{i.required}</td>
+                  <td className="p-2 text-green-600">{i.available}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 };

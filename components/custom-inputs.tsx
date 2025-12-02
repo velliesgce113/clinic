@@ -31,6 +31,7 @@ interface CustomInputProps {
   selectList?: { label: string; value: string }[];
   defaultValue?: string;
   disabled?: boolean;
+  class?:string;
   min?: string;
   max?: string;
 }
@@ -175,6 +176,7 @@ const RenderInput = ({
             type={props.inputType}
             placeholder={props.placeholder}
             {...field}
+            className={props?.class}
           ></Textarea>
         </FormControl>
       );
