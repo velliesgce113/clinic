@@ -206,15 +206,11 @@ export default function PrescriptionPDF({ data }: { data: any }) {
             </View>
 
             <View style={styles.tableFrequency}>
-              <Text style={styles.tableCellHeader}>Frequency / Duration</Text>
+              <Text style={styles.tableCellHeader}>Frequency</Text>
             </View>
 
-            {/* <View style={styles.tableDuration}>
-              <Text style={styles.tableCellHeader}>Duration</Text>
-            </View> */}
-
             <View style={styles.tableDuration}>
-              <Text style={styles.tableCellHeader}>Issued Status</Text>
+              <Text style={styles.tableCellHeader}>Duration</Text>
             </View>
 
             <View style={styles.tableInstruction}>
@@ -242,19 +238,12 @@ export default function PrescriptionPDF({ data }: { data: any }) {
 
               <View style={styles.tableFrequency}>
                 <Text style={styles.tableCell}>
-                  {drug.frequency || '-'} / {drug.duration || '-'}
+                  {drug.frequency || '-'} 
                 </Text>
               </View>
 
-              {/* <View style={styles.tableDuration}>
+              <View style={styles.tableDuration}>
                 <Text style={styles.tableCell}>{drug.duration || '-'}</Text>
-              </View> */}
-
-              {/* <View style={styles.tableDuration}>
-                <Text style={styles.tableCell}>{drug.status || '-'}</Text>
-              </View> */}
-              <View style={[styles.tableDuration, getStatusStyle(drug.status)]}>
-                <Text style={styles.tableCell}>{drug.status || '-'}</Text>
               </View>
 
               <View style={styles.tableInstruction}>
