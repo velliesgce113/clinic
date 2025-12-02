@@ -80,14 +80,14 @@ export function DrugForm({
         frequency: d.frequency || '',
         duration: d.duration || undefined,
       })) ?? [
-        {
-          drugId: '',
-          quantity: 1,
-          instructions: '',
-          frequency: '',
-          duration: undefined,
-        },
-      ],
+          {
+            drugId: '',
+            quantity: 1,
+            instructions: '',
+            frequency: '',
+            duration: undefined,
+          },
+        ],
     },
   });
 
@@ -99,10 +99,10 @@ export function DrugForm({
   const onSubmit = async (formData: DiagnosisFormData) => {
     setLoading(true);
     try {
-     
+
       const updatedDrugs = formData.drugs.map((drug) => {
         const selectedDrug = drugs.find((d) => d.id === drug.drugId);
-        
+
         return {
           ...drug,
           pricePerUnit: selectedDrug?.pricePerUnit ?? 0, // take from backend drug list
@@ -111,7 +111,8 @@ export function DrugForm({
 
       const updatedFormData = { ...formData, drugs: updatedDrugs };
 
-       let result = await createPrescription(updatedFormData);
+      console.log({ updatedFormData });
+      let result = await createPrescription(updatedFormData);
 
       if (result?.pres) {
         toast.success(
@@ -119,9 +120,9 @@ export function DrugForm({
             ? 'Prescription updated successfully'
             : 'Drug created successfully',
         );
-        form.reset();
-        onSuccess?.();
-        router.refresh();
+        // form.reset();
+        // onSuccess?.();
+        // router.refresh();
       } else {
         toast.error(result?.message || 'Something went wrong');
       }
@@ -165,8 +166,29 @@ export function DrugForm({
 
         {/* Dynamic drug fields */}
         <div className="space-y-4">
+          {/* <div className="flex justify-between items-center">
+            <h3 className="text-lg font-semibold">Drug Prescription</h3>
+          </div> */}
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Drug Prescription</h3>
+            <Button
+              variant="outline"
+              type="button"
+              onClick={() =>
+                append({
+                  drugId: "",
+                  //   drugName: "",
+                  quantity: 1,
+                  //   maxQuantity: 0,
+                  instructions: "",
+                  frequency: "",
+                  duration: undefined,
+                })
+              }
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Add Drug
+            </Button>
           </div>
 
           {fields.map((field, index) => (
@@ -259,8 +281,8 @@ export function DrugForm({
             {loading
               ? 'Saving...'
               : isEditing
-              ? 'Update Prescription'
-              : 'Submit Prescription'}
+                ? 'Update Prescription'
+                : 'Submit Prescription'}
           </Button>
         </div>
       </form>

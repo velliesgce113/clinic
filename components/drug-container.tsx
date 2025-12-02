@@ -85,6 +85,7 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
 
   if (loading) return <p className="text-center mt-10">Loading...</p>;
 
+console.log("XXX",{data});
   const renderRow = (item: any) => {
     const drug = item.drugs?.[0]; // assuming one primary drug per row
 

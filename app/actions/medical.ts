@@ -490,6 +490,155 @@ export async function createNewDiagnosis(data: {
   }
 }
 
+// export async function createPrescriptionOld(data: {
+//   patientId: string;
+//   doctorId: string;
+//   medicalId?: string;
+//   appointmentId?: string;
+//   drugs: {
+//     drugId: string;
+//     quantity: number;
+//     instructions?: string;
+//     frequency?: string;
+//     duration?: number;
+//     pricePerUnit?: number;
+//   }[];
+// }) {
+//   try {
+//     const session = await isAuthenticatedUser();
+
+//     if (session.role !== 'DOCTOR') {
+//       throw new Error('Unauthorized: Only Doctor add Prescription');
+//     }
+
+//     //When nurse enter videl signs. sometime not have doctor it
+//     await db.medicalRecords.update({
+//       where: { id: Number(data?.medicalId) },
+//       data: {
+//         doctor_id: Number(data?.doctorId), // ✅ update or assign doctor
+//       },
+//     });
+
+//     const pres = await db.prescription.create({
+//       data: {
+//         patient: {
+//           connect: { id: Number(data.patientId) },
+//         },
+//         doctor: {
+//           connect: { id: Number(data.doctorId) },
+//         },
+//         appointment: {
+//           connect: { id: Number(data.appointmentId) },
+//         },
+//         medical: {
+//           connect: { id: Number(data.medicalId) },
+//         },
+//         drugs: {
+//           create: data.drugs.map((d) => ({
+//             drugId: d.drugId,
+//             quantity: d.quantity,
+//             instructions: d.instructions,
+//             frequency: d.frequency,
+//             duration: d.duration,
+//           })),
+//         },
+//       },
+//     });
+
+//     await handlePrescriptionBilling(pres.appointment_id, pres.patientId, {
+//       service_name: 'Drug',
+//       service_date: new Date(),
+//       quantity: data.drugs[0].quantity,
+//       unit_cost: Number(data.drugs[0].pricePerUnit),
+//       total_cost:
+//         Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
+//       drug_id: data?.drugs[0]?.drugId,
+//     });
+
+//     return { pres };
+//   } catch (error: any) {
+//     console.log(error);
+//     return { success: false, message: error.message };
+//   }
+// }
+
+export async function createPrescriptionOld2(data: {
+  patientId: string;
+  doctorId: string;
+  medicalId?: string;
+  appointmentId?: string;
+  drugs: {
+    drugId: string;
+    quantity: number;
+    instructions?: string;
+    frequency?: string;
+    duration?: number;
+    pricePerUnit?: number;
+  }[];
+}) {
+  try {
+    const session = await isAuthenticatedUser();
+
+    if (session.role !== "DOCTOR") {
+      throw new Error("Unauthorized: Only Doctor add Prescription");
+    }
+
+    // Update doctor in medical record
+    await db.medicalRecords.update({
+      where: { id: Number(data?.medicalId) },
+      data: {
+        doctor_id: Number(data?.doctorId),
+      },
+    });
+
+    // --------------------------
+    // 🔥 RUN EVERYTHING IN A TRANSACTION
+    // --------------------------
+    const pres = await db.$transaction(async (tx) => {
+      // 1️⃣ Create prescription
+      const presRecord = await tx.prescription.create({
+        data: {
+          patientId: Number(data.patientId),
+          doctorId: Number(data.doctorId),
+          appointment_id: Number(data.appointmentId),
+          medical_id: Number(data.medicalId),
+        },
+      });
+
+      // 2️⃣ Insert all drugs manually (NOT nested)
+      await tx.prescriptionDrug.createMany({
+        data: data.drugs.map((d) => ({
+          prescription_id: presRecord.id,
+          drugId: d.drugId,
+          quantity: d.quantity,
+          instructions: d.instructions,
+          frequency: d.frequency,
+          duration: d.duration,
+        })),
+      });
+
+      return presRecord;
+    });
+
+    // 3️⃣ Billing for all drugs
+    for (const item of data.drugs) {
+      await handlePrescriptionBilling(pres.appointment_id, pres.patientId, {
+        service_name: "Drug",
+        service_date: new Date(),
+        quantity: item.quantity,
+        unit_cost: Number(item.pricePerUnit),
+        total_cost: item.quantity * Number(item.pricePerUnit),
+        drug_id: item.drugId,
+      });
+    }
+
+    return { success: true, pres };
+  } catch (error: any) {
+    console.log(error);
+    return { success: false, message: error.message };
+  }
+}
+
 export async function createPrescription(data: {
   patientId: string;
   doctorId: string;
@@ -507,32 +656,26 @@ export async function createPrescription(data: {
   try {
     const session = await isAuthenticatedUser();
 
-    if (session.role !== 'DOCTOR') {
-      throw new Error('Unauthorized: Only Doctor add Prescription');
+    if (session.role !== "DOCTOR") {
+      throw new Error("Unauthorized: Only Doctor add Prescription");
     }
 
-    //When nurse enter videl signs. sometime not have doctor it
+    // fix missing doctor in medical record
     await db.medicalRecords.update({
       where: { id: Number(data?.medicalId) },
       data: {
-        doctor_id: Number(data?.doctorId), // ✅ update or assign doctor
+        doctor_id: Number(data?.doctorId),
       },
     });
 
+    // create parent prescription with all drugs
     const pres = await db.prescription.create({
       data: {
-        patient: {
-          connect: { id: Number(data.patientId) },
-        },
-        doctor: {
-          connect: { id: Number(data.doctorId) },
-        },
-        appointment: {
-          connect: { id: Number(data.appointmentId) },
-        },
-        medical: {
-          connect: { id: Number(data.medicalId) },
-        },
+        patient: { connect: { id: Number(data.patientId) } },
+        doctor: { connect: { id: Number(data.doctorId) } },
+        appointment: { connect: { id: Number(data.appointmentId) } },
+        medical: { connect: { id: Number(data.medicalId) } },
+
         drugs: {
           create: data.drugs.map((d) => ({
             drugId: d.drugId,
@@ -545,22 +688,29 @@ export async function createPrescription(data: {
       },
     });
 
-    await handlePrescriptionBilling(pres.appointment_id, pres.patientId, {
-      service_name: 'Drug',
-      service_date: new Date(),
-      quantity: data.drugs[0].quantity,
-      unit_cost: Number(data.drugs[0].pricePerUnit),
-      total_cost:
-        Number(data.drugs[0].quantity) * Number(data.drugs[0].pricePerUnit),
-      drug_id: data?.drugs[0]?.drugId,
-    });
+    // billing for each drug
+    for (const item of data.drugs) {
+      await handlePrescriptionBilling(
+        pres.appointment_id,
+        pres.patientId,
+        {
+          service_name: "Drug",
+          service_date: new Date(),
+          quantity: item.quantity,
+          unit_cost: Number(item.pricePerUnit),
+          total_cost: Number(item.quantity) * Number(item.pricePerUnit),
+          drug_id: item.drugId,
+        }
+      );
+    }
 
-    return { pres };
+    return { success: true, pres };
   } catch (error: any) {
     console.log(error);
     return { success: false, message: error.message };
   }
 }
+
 
 export async function deletePrescription(prescriptionId: number) {
   try {
