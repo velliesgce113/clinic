@@ -90,7 +90,7 @@ export const AddVitalSigns = ({
     <>
       <Dialog>
         <DialogTrigger asChild>
-           { doctor_id === userId && (
+           {/* { doctor_id === userId && ( */}
           <Button
             size="sm"
             variant="outline"
@@ -98,7 +98,7 @@ export const AddVitalSigns = ({
           >
             <Plus size={22} className="text-gray-500" /> Add Vital Signs
           </Button>
-           )}
+           {/* )} */}
         </DialogTrigger>
         <DialogContent>
           <CardHeader className="px-0">
