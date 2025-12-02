@@ -15,6 +15,8 @@ interface ExtendedProps extends LabTest {
   services: Services;
 }
 export const ViewLabTest = ({ data }: { data: ExtendedProps }) => {
+  
+  console.log({data});
   return (
     <Dialog>
       <DialogTrigger asChild>
@@ -41,7 +43,7 @@ export const ViewLabTest = ({ data }: { data: ExtendedProps }) => {
           Service: {data.services.name}
         </p>
         <p className="text-gray-600 dark:text-gray-400">
-          Date: {format(data.test_date!, "yyyy-MM-dd h:m a")}
+          Date: {data.test_date?format(data.test_date!, "yyyy-MM-dd h:m a"):"-"}
         </p>
         <p className="text-gray-600 dark:text-gray-400">
           Note: <span className="italic text-sm">{data?.notes || "N/A"}</span>
