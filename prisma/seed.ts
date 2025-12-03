@@ -9,7 +9,7 @@ async function main() {
   await prisma.user.create({
     data: {
       name: 'Admin User',
-      email: 'ihis.health@gmail.com',
+      email: 'geto.cloud@gmail.com',
       password: hashedPassword,
       role: 'ADMIN',
       status: 'ACTIVE',
