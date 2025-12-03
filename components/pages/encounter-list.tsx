@@ -8,21 +8,19 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Plus, Edit, X, Users, UserPlus } from 'lucide-react';
+import { X, Users, User  } from 'lucide-react';
 import PatientForm from '@/components/forms/patient-form';
 import AppointmentForm from '@/components/forms/appointment-form';
 import { Table } from '@/components/tables/table';
 import { Pagination } from '@/components/pagination';
 import { DATA_LIMIT } from '@/utils/settings';
-import { format } from 'date-fns';
 import { ProfileImage } from '@/components/profile-image';
-import { calculateAge } from '@/utils';
-import { ViewAction } from '@/components/action-options';
 import SearchInput from '@/components/search-input';
 import { AppointmentStatusIndicator } from '@/components/appointment-status-indicator';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ENCOUNTER_STATUS } from '@/utils';
 import { Card } from '@/components/ui/card';
+import Link from 'next/link';
 
 const columns = [
   {
@@ -57,6 +55,10 @@ const columns = [
     className: 'hidden lg:table-cell',
   },
 
+  {
+    header: 'Actions',
+    key: 'action',
+  },
 ];
 
 interface PatientListClientProps {
@@ -122,6 +124,8 @@ export default function EncounterListClient({
   );
 
   const renderRow = (item: any) => {
+
+    console.log({item});
     let patient = item?.patient || {};
     let doctor = item?.doctor || {};
     const name = patient?.first_name + ' ' + patient?.last_name;
@@ -162,11 +166,19 @@ export default function EncounterListClient({
         </td>
         <td className="hidden md:table-cell">
           <AppointmentStatusIndicator status={item.status!} />
-          {/* {item?.status} */}
         </td>
         <td className="hidden md:table-cell">{patient?.gender}</td>
         <td className="hidden md:table-cell">{patient?.phone}</td>
         <td className="hidden lg:table-cell">{patient?.email}</td>
+        <td className="hidden lg:table-cell">
+          {isReception && (
+            <Link href={`appointments/${item.appointment_id}`}>
+              <Button size="sm" variant="outline">
+                <User size={16} /> View Full Details
+              </Button>
+            </Link>
+          )}
+        </td>
       </tr>
     );
   };

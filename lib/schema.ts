@@ -286,6 +286,7 @@ export const LabResultSchema = z.object({
     message: 'Status is required!',
   }),
   notes: z.string().optional(),
+  files: z.any().optional(),
 });
 
 export const drugSchema = z.object({
@@ -327,35 +328,6 @@ export const PaymentFormSchema1 = z.object({
   payment_method: z.enum(['CASH', 'GPAY']),
   remarks: z.string().optional(),
 });
-
-// export const PaymentFormSchema = z
-//   .object({
-//     payment_id: z.string().min(1, 'Patient ID is required'),
-//     patient_id: z.string().min(1, 'Patient ID is required'),
-//     appointment_id: z.string().min(1, 'Appointment ID is required'),
-//     total_amount: z
-//       .string()
-//       .min(1, 'Total amount is required')
-//       .transform((val) => parseFloat(val)),
-//     discount: z
-//       .string()
-//       .optional()
-//       .refine((val) => Number(val ?? 0) >= 0, {
-//         message: 'Discount must not be negative',
-//       }),
-//     amount_paid: z
-//       .string()
-//       .min(1, 'Amount paid is required')
-//       .refine((val) => Number(val) > 0, {
-//         message: 'Amount paid must be greater than 0',
-//       }),
-//     payment_method: z.enum(['CASH', 'GPAY', 'INSURANCE']),
-//     remarks: z.string().optional(),
-//   })
-//   .refine((data) => Number(data.amount_paid) <= Number(data.total_amount), {
-//     message: 'Amount paid cannot exceed total amount',
-//     path: ['amount_paid'],
-//   });
 
 export const PaymentFormSchema = z
   .object({

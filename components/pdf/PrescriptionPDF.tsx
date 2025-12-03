@@ -139,18 +139,7 @@ export default function PrescriptionPDF({ data }: { data: any }) {
   const date = format(new Date(), 'yyyy-MM-dd');
 
 
-  const getStatusStyle = (status: string) => {
-    switch (status) {
-      case 'COMPLETED':
-        return { color: '#38a169' }; // green
-      case 'PENDING':
-        return { color: '#3182ce' }; // blue
-      case 'CANCELLED':
-        return { color: '#e53e3e' }; // red
-      default:
-        return { color: 'black' }; // grey
-    }
-  };
+ 
 
   return (
     <Document>
@@ -201,6 +190,10 @@ export default function PrescriptionPDF({ data }: { data: any }) {
             </View>
 
             <View style={styles.tableCategory}>
+              <Text style={styles.tableCellHeader}>Quantity</Text>
+            </View>
+
+            <View style={styles.tableCategory}>
               <Text style={styles.tableCellHeader}>Category</Text>
             </View>
 
@@ -229,6 +222,10 @@ export default function PrescriptionPDF({ data }: { data: any }) {
 
               <View style={styles.tableName}>
                 <Text style={styles.tableCell}>{drug.name}</Text>
+              </View>
+
+              <View style={styles.tableCategory}>
+                <Text style={styles.tableCell}>{drug.quantity}</Text>
               </View>
 
               <View style={styles.tableCategory}>

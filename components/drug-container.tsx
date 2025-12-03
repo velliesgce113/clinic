@@ -18,7 +18,6 @@ import {
 import { DrugForm } from '@/components/forms/drug-form';
 import { auth } from '@/lib/auth';
 import { Table } from '@/components/tables/table';
-import ActionDialog from './dialogs/action-dialog';
 
 interface DataProps {
   id: string | number;
@@ -27,16 +26,16 @@ interface DataProps {
 }
 
 export const columns = [
-  { header: 'Prescription', key: 'info' },
-  { header: 'Drug', key: 'drug', className: 'hidden md:table-cell' },
-  { header: 'Quantity', key: 'quantity', className: 'hidden md:table-cell' },
-  { header: 'Frequency', key: 'frequency', className: 'hidden lg:table-cell' },
-  { header: 'Duration', key: 'duration', className: 'hidden lg:table-cell' },
-  { header: 'Actions', key: 'action' },
+  { header: 'Drug', key: 'drug', className: 'md:px-2 pb-2 md:min-w-[120px] md:table-cell' },
+  { header: 'Quantity', key: 'quantity', className: 'md:px-2 pb-2 md:table-cell' },
+  { header: 'Frequency', key: 'frequency', className: 'md:px-2 pb-2 lg:table-cell' },
+  { header: 'Duration', key: 'duration', className: 'md:px-2 pb-2 lg:table-cell' },
+  { header: 'Instructions', key: 'instructions', className: 'hidden md:px-2 pb-2 lg:table-cell' },
 ];
 
 export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
   const [data, setData] = useState<any[]>([]);
+  const [prescriptionData, setPrescriptionData] = useState<any>({});
   const [appointmentData, setAppointmentData] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState(false);
@@ -54,7 +53,8 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
       const prescriptions = await getPrescriptionByAppointment(Number(id));
       const appointment = await getAppointmentById(Number(id));
 
-      setData(prescriptions);
+      setPrescriptionData(prescriptions[0])
+      setData(prescriptions[0]?.drugs || []);
       setAppointmentData(appointment);
 
       const availableDrugs = await getAvailableDrugs();
@@ -80,51 +80,27 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
     setOpen(false);
     setSelectedPrescription(null);
     const prescriptions = await getPrescriptionByAppointment(Number(id));
-    setData(prescriptions);
+
+    setPrescriptionData(prescriptions[0])
+    setData(prescriptions[0]?.drugs || []);
   };
 
   if (loading) return <p className="text-center mt-10">Loading...</p>;
 
-console.log("XXX",{data});
   const renderRow = (item: any) => {
-    const drug = item.drugs?.[0]; // assuming one primary drug per row
+    const drug = item;
 
     return (
       <tr
         key={item.id}
-        className="table-style border-b hover:bg-gray-50 transition"
+        className="table-style border-b border-t hover:bg-gray-50 transition"
       >
-        {/* Prescription Info */}
-        <td className="flex flex-col gap-1 p-4">
-          <h3 className="font-semibold text-gray-800">
-            #{item.id} - {item.patient?.first_name} {item.patient?.last_name}
-          </h3>
-          <span className="text-sm text-gray-500">Dr. {item.doctor?.name}</span>
-          <span className="text-xs text-gray-400">
-            {new Date(item.createdAt).toLocaleDateString()}
-          </span>
-        </td>
+        <td className="md:px-2 md:table-cell font-medium py-4">{drug?.drug?.name}</td>
+        <td className="md:px-2 md:table-cell">{drug?.quantity}</td>
+        <td className="md:px-2 lg:table-cell">{drug?.frequency}</td>
+        <td className="md:px-2 lg:table-cell">{drug?.duration}</td>
+        <td className="md:px-2 hidden lg:table-cell py-1">{drug?.instructions}</td>
 
-        {/* Drug Info */}
-        <td className="hidden md:table-cell font-medium">{drug?.drug?.name}</td>
-        <td className="hidden md:table-cell">{drug?.quantity}</td>
-        <td className="hidden lg:table-cell">{drug?.frequency}</td>
-        <td className="hidden lg:table-cell">{drug?.duration}</td>
-        <td>
-          <div className="flex items-center gap-2">
-            {item.status !== 'COMPLETED' && (
-              <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => openPrescriptionModal('update', item)}
-                >
-                  <Edit size={16} className="mr-1" /> Edit
-                </Button>
-              </>
-            )}
-          </div>
-        </td>
       </tr>
     );
   };
@@ -151,13 +127,18 @@ console.log("XXX",{data});
         </div>
       ) : (
         <>
-          {/* ✅ If data exists */}
           <div className="flex justify-between mb-4">
             <h1 className="font-semibold text-2xl">Prescription</h1>
-            <Button onClick={() => openPrescriptionModal('create')}>
-              <Plus size={18} className="mr-2" />
-              Add Prescription
-            </Button>
+            {
+              !data ? <Button onClick={() => openPrescriptionModal('create')}>
+                <Plus size={18} className="mr-2" />
+                Add Prescription
+              </Button> : <Button onClick={() => openPrescriptionModal('update', prescriptionData)}>
+                <Edit size={18} className="mr-2" />
+                Edit Prescription
+              </Button>
+            }
+
           </div>
           <div className="mt-4 rounded-md border px-2">
             <Table columns={columns} data={data} renderRow={renderRow} />

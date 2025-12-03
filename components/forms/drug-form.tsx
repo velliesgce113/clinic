@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { useFieldArray, useForm } from 'react-hook-form';
 import * as z from 'zod';
-import { createPrescription } from '@/app/actions/medical';
+import { createPrescription, updatePrescription } from '@/app/actions/medical';
 import { Button } from '@/components/ui/button';
 import {
   Form,
@@ -58,6 +58,13 @@ export function DrugForm({
   prescription?: any;
   onSuccess?: () => void;
 }) {
+
+  console.log("PRES", {
+    data,
+    doctorId,
+    drugs,
+    prescription,
+  });
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const isEditing = !!prescription?.id;
@@ -111,8 +118,10 @@ export function DrugForm({
 
       const updatedFormData = { ...formData, drugs: updatedDrugs };
 
-      console.log({ updatedFormData });
-      let result = await createPrescription(updatedFormData);
+      let result =
+        isEditing ?
+          await updatePrescription(prescription?.id,updatedFormData) :
+          await createPrescription(updatedFormData);
 
       if (result?.pres) {
         toast.success(
@@ -120,9 +129,9 @@ export function DrugForm({
             ? 'Prescription updated successfully'
             : 'Drug created successfully',
         );
-        // form.reset();
-        // onSuccess?.();
-        // router.refresh();
+        form.reset();
+        onSuccess?.();
+        router.refresh();
       } else {
         toast.error(result?.message || 'Something went wrong');
       }
@@ -166,9 +175,6 @@ export function DrugForm({
 
         {/* Dynamic drug fields */}
         <div className="space-y-4">
-          {/* <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold">Drug Prescription</h3>
-          </div> */}
           <div className="flex justify-between items-center">
             <h3 className="text-lg font-semibold">Drug Prescription</h3>
             <Button
@@ -177,9 +183,7 @@ export function DrugForm({
               onClick={() =>
                 append({
                   drugId: "",
-                  //   drugName: "",
                   quantity: 1,
-                  //   maxQuantity: 0,
                   instructions: "",
                   frequency: "",
                   duration: undefined,
@@ -196,7 +200,7 @@ export function DrugForm({
               key={field.id}
               className="grid grid-cols-4 gap-4 p-4 border rounded-md mt-4"
             >
-              <FormField
+              {/* <FormField
                 control={form.control}
                 name={`drugs.${index}.drugId`}
                 render={({ field: drugField }) => (
@@ -221,7 +225,48 @@ export function DrugForm({
                     </Select>
                   </FormItem>
                 )}
+              /> */}
+              <FormField
+                control={form.control}
+                name={`drugs.${index}.drugId`}
+                render={({ field: drugField }) => {
+                  const selectedDrugIds = form.watch("drugs").map((d) => d.drugId);
+
+                  return (
+                    <FormItem>
+                      <FormLabel>Drug</FormLabel>
+                      <Select
+                        onValueChange={(value) =>
+                          form.setValue(`drugs.${index}.drugId`, value)
+                        }
+                        value={form.watch(`drugs.${index}.drugId`)}
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select drug" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {drugs.map((drug) => {
+                            const isDisabled =
+                              selectedDrugIds.includes(drug.id) &&
+                              drug.id !== form.watch(`drugs.${index}.drugId`);
+
+                            return (
+                              <SelectItem
+                                key={drug.id}
+                                value={drug.id}
+                                disabled={isDisabled}   // 🔐 Prevent duplicate selection
+                              >
+                                {drug.name} ({drug.quantity} left)
+                              </SelectItem>
+                            );
+                          })}
+                        </SelectContent>
+                      </Select>
+                    </FormItem>
+                  );
+                }}
               />
+
 
               <FormItem>
                 <FormLabel>Qty</FormLabel>

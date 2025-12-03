@@ -185,7 +185,13 @@ export const Sidebar = (userRole: any) => {
         {
           name: 'Billing Overview',
           href: '/record/billing',
-          access: ['admin', 'doctor', 'account', 'reception', 'nurse'],
+          access: ['admin', 'doctor', 'account', 'reception', 'nurse','pharmacy'],
+          icon: Receipt,
+        },
+        {
+          name: 'Received Payments',
+          href: '/record/payments',
+          access: ['admin', 'account', 'reception', 'nurse', 'pharmacy'],
           icon: Receipt,
         },
         {
@@ -212,12 +218,6 @@ export const Sidebar = (userRole: any) => {
           activePaths: ['/record/patients', '/patient'],
           access: ['doctor', 'nurse', 'laboratory', 'pharmacy', 'account'],
           icon: UsersRound,
-        },
-        {
-          name: 'Payments Received',
-          href: '/record/payments',
-          access: ['admin', 'account', 'reception', 'nurse'],
-          icon: Receipt,
         },
         {
           name: 'Appointments',

@@ -311,6 +311,8 @@ model LabTest {
   patient        Patient        @relation(fields: [patient_id], references: [id])
   medical_record MedicalRecords @relation(fields: [record_id], references: [id], onDelete: Cascade)
 
+  fileUrls String[] @default([])
+
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
 }

@@ -234,13 +234,6 @@ export const getRevenueChartData = async (grouping = "monthly") => {
     return acc;
   }, []);
 
-  // Sort data by period
-  //   revenueByPeriod.sort(
-  //     (a, b) =>
-  //       new Date(`01 ${a.name} 2000`).getTime() -
-  //       new Date(`01 ${b.name} 2000`).getTime()
-  //   );
-
   return {
     category: grouping,
     revenueData: revenueByPeriod,
@@ -265,7 +258,8 @@ export async function getPaymentDetails({
       session.role !== 'ACCOUNT' &&
       session.role !== 'ADMIN' &&
       session.role !== 'RECEPTION' &&
-      session.role !== 'NURSE'
+      session.role !== 'NURSE' &&
+      session.role !== 'PHARMACY'
     ) {
       throw new Error('Unauthorized');
     }

@@ -182,13 +182,12 @@ export default function BillingListClient({
           <div className="flex items-center gap-2">
             <ViewAction
               href={`appointments/${item?.appointment_id}?cat=bills`}
-              // disabled={
-              //   userRole === 'admin' ? false : userId !== item?.patient_id
-              // }
+             
             />
             {(userRole === 'account' ||
               userRole === 'reception' ||
               userRole === 'nurse' ||
+              userRole === 'pharmacy' ||
               isAdmin) &&
               (item?.status === 'UNPAID' || item?.status === 'PART') && (
                 <Button
@@ -200,14 +199,6 @@ export default function BillingListClient({
                   Pay
                 </Button>
               )}
-
-            {/* {isAdmin && (
-              <ActionDialog
-                type="delete"
-                deleteType="payment"
-                id={item?.id.toString()}
-              />
-            )} */}
           </div>
         </td>
       </tr>
