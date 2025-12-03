@@ -331,6 +331,7 @@ export async function getDoctors() {
     const doctors = await db.user.findMany({
       where: {
         role: 'DOCTOR',
+        status: "ACTIVE"
       },
     });
 
