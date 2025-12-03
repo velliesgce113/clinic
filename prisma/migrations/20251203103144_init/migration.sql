@@ -17,10 +17,10 @@ CREATE TYPE "AppointmentStatus" AS ENUM ('PENDING', 'ARRIVED', 'SCHEDULED', 'BIL
 CREATE TYPE "QueueStatus" AS ENUM ('WAITING', 'IN_PROGRESS', 'COMPLETED');
 
 -- CreateEnum
-CREATE TYPE "PaymentMethod" AS ENUM ('CASH', 'CARD');
+CREATE TYPE "PaymentMethod" AS ENUM ('CASH', 'CARD', 'GPAY', 'INSURANCE');
 
 -- CreateEnum
-CREATE TYPE "PaymentStatus" AS ENUM ('PAID', 'UNPAID', 'PART');
+CREATE TYPE "PaymentStatus" AS ENUM ('PAID', 'UNPAID', 'PART', 'INSURANCE');
 
 -- CreateEnum
 CREATE TYPE "LeaveType" AS ENUM ('SICK', 'VACATION', 'PERSONAL', 'OTHER');
@@ -183,6 +183,7 @@ CREATE TABLE "PatientBills" (
     "quantity" INTEGER NOT NULL,
     "unit_cost" DOUBLE PRECISION NOT NULL,
     "total_cost" DOUBLE PRECISION NOT NULL,
+    "drug_id" TEXT,
     "payment_id" INTEGER NOT NULL,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
@@ -201,6 +202,7 @@ CREATE TABLE "LabTest" (
     "status" "TestStatus" NOT NULL DEFAULT 'PENDING',
     "notes" TEXT,
     "service_id" INTEGER NOT NULL,
+    "fileUrls" TEXT[] DEFAULT ARRAY[]::TEXT[],
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP(3) NOT NULL,
 
@@ -336,9 +338,11 @@ CREATE TABLE "Prescription" (
     "id" SERIAL NOT NULL,
     "patientId" INTEGER NOT NULL,
     "doctorId" INTEGER NOT NULL,
+    "appointment_id" INTEGER NOT NULL,
+    "medical_id" INTEGER NOT NULL,
     "notes" TEXT,
     "status" "PrescriptionStatus" NOT NULL DEFAULT 'PENDING',
-    "diagnosisId" INTEGER NOT NULL,
+    "diagnosisId" INTEGER,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -369,6 +373,7 @@ CREATE TABLE "Drug" (
     "pricePerUnit" DOUBLE PRECISION NOT NULL,
     "category" "DrugCategory" NOT NULL,
     "description" TEXT,
+    "low_stock_threshold" INTEGER NOT NULL DEFAULT 10,
     "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -435,6 +440,54 @@ CREATE TABLE "PurchasedDrug" (
     CONSTRAINT "PurchasedDrug_pkey" PRIMARY KEY ("id")
 );
 
+-- CreateTable
+CREATE TABLE "AutoConsultation" (
+    "id" SERIAL NOT NULL,
+    "doctor_id" INTEGER NOT NULL,
+    "is_active" BOOLEAN NOT NULL DEFAULT false,
+    "current_token" INTEGER,
+    "started_at" TIMESTAMP(3),
+    "stopped_at" TIMESTAMP(3),
+
+    CONSTRAINT "AutoConsultation_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "ReferralLetter" (
+    "id" SERIAL NOT NULL,
+    "appointment_id" INTEGER NOT NULL,
+    "patient_id" INTEGER NOT NULL,
+    "from_doctor_id" INTEGER NOT NULL,
+    "diagnosis_ids" INTEGER[],
+    "vitals_ids" INTEGER[],
+    "notes" TEXT,
+    "detailed_description" TEXT,
+    "to_doctor_name" TEXT NOT NULL,
+    "speciality" TEXT,
+    "hospital_name" TEXT,
+    "hospital_address" TEXT,
+    "hospital_phone" TEXT,
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "ReferralLetter_pkey" PRIMARY KEY ("id")
+);
+
+-- CreateTable
+CREATE TABLE "MedicalCertificate" (
+    "id" SERIAL NOT NULL,
+    "appointment_id" INTEGER,
+    "patient_id" INTEGER NOT NULL,
+    "doctor_id" INTEGER NOT NULL,
+    "sickness" TEXT NOT NULL,
+    "description" TEXT,
+    "rest_from" TIMESTAMP(3),
+    "rest_to" TIMESTAMP(3),
+    "created_at" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "MedicalCertificate_pkey" PRIMARY KEY ("id")
+);
+
 -- CreateIndex
 CREATE UNIQUE INDEX "User_email_key" ON "User"("email");
 
@@ -486,6 +539,9 @@ CREATE INDEX "PurchasedDrug_invoiceId_idx" ON "PurchasedDrug"("invoiceId");
 -- CreateIndex
 CREATE INDEX "PurchasedDrug_drugId_idx" ON "PurchasedDrug"("drugId");
 
+-- CreateIndex
+CREATE UNIQUE INDEX "AutoConsultation_doctor_id_key" ON "AutoConsultation"("doctor_id");
+
 -- AddForeignKey
 ALTER TABLE "Patient" ADD CONSTRAINT "Patient_physician_id_fkey" FOREIGN KEY ("physician_id") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
@@ -515,6 +571,9 @@ ALTER TABLE "Payment" ADD CONSTRAINT "Payment_patient_id_fkey" FOREIGN KEY ("pat
 
 -- AddForeignKey
 ALTER TABLE "PaymentDetails" ADD CONSTRAINT "PaymentDetails_payment_id_fkey" FOREIGN KEY ("payment_id") REFERENCES "Payment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "PatientBills" ADD CONSTRAINT "PatientBills_drug_id_fkey" FOREIGN KEY ("drug_id") REFERENCES "Drug"("id") ON DELETE SET NULL ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "PatientBills" ADD CONSTRAINT "PatientBills_payment_id_fkey" FOREIGN KEY ("payment_id") REFERENCES "Payment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
@@ -559,6 +618,12 @@ ALTER TABLE "Prescription" ADD CONSTRAINT "Prescription_patientId_fkey" FOREIGN 
 ALTER TABLE "Prescription" ADD CONSTRAINT "Prescription_doctorId_fkey" FOREIGN KEY ("doctorId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
 
 -- AddForeignKey
+ALTER TABLE "Prescription" ADD CONSTRAINT "Prescription_appointment_id_fkey" FOREIGN KEY ("appointment_id") REFERENCES "Appointment"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "Prescription" ADD CONSTRAINT "Prescription_medical_id_fkey" FOREIGN KEY ("medical_id") REFERENCES "MedicalRecords"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- AddForeignKey
 ALTER TABLE "Prescription" ADD CONSTRAINT "Prescription_diagnosisId_fkey" FOREIGN KEY ("diagnosisId") REFERENCES "Diagnosis"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
@@ -593,3 +658,24 @@ ALTER TABLE "PurchasedDrug" ADD CONSTRAINT "PurchasedDrug_invoiceId_fkey" FOREIG
 
 -- AddForeignKey
 ALTER TABLE "PurchasedDrug" ADD CONSTRAINT "PurchasedDrug_drugId_fkey" FOREIGN KEY ("drugId") REFERENCES "Drug"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "AutoConsultation" ADD CONSTRAINT "AutoConsultation_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ReferralLetter" ADD CONSTRAINT "ReferralLetter_from_doctor_id_fkey" FOREIGN KEY ("from_doctor_id") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ReferralLetter" ADD CONSTRAINT "ReferralLetter_appointment_id_fkey" FOREIGN KEY ("appointment_id") REFERENCES "Appointment"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "ReferralLetter" ADD CONSTRAINT "ReferralLetter_patient_id_fkey" FOREIGN KEY ("patient_id") REFERENCES "Patient"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "MedicalCertificate" ADD CONSTRAINT "MedicalCertificate_appointment_id_fkey" FOREIGN KEY ("appointment_id") REFERENCES "Appointment"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "MedicalCertificate" ADD CONSTRAINT "MedicalCertificate_patient_id_fkey" FOREIGN KEY ("patient_id") REFERENCES "Patient"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "MedicalCertificate" ADD CONSTRAINT "MedicalCertificate_doctor_id_fkey" FOREIGN KEY ("doctor_id") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
