@@ -26,6 +26,7 @@ import {
   createNewReferralLetter,
 } from '@/app/actions/certificates';
 import { PDFViewer } from '@react-pdf/renderer';
+import { useRouter } from 'next/navigation';
 
 /**
  * Schema — diagnosis & vitals are arrays of IDs (numbers)
@@ -52,7 +53,7 @@ export const ReferDoctorForm = () => {
   const appointmentId = Number(params?.id);
   const [showPreview, setShowPreview] = useState(false);
   const [previewData, setPreviewData] = useState<any>(null);
-
+  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [prefill, setPrefill] = useState<any>({
     patient: {},
@@ -206,6 +207,7 @@ export const ReferDoctorForm = () => {
 
         downloadPdfAutomatically(pdfData);
         toast.success('Referral letter created successfully');
+
         // router.back();
       } else {
         toast.error(result.message);
@@ -253,7 +255,7 @@ export const ReferDoctorForm = () => {
     link.href = URL.createObjectURL(blob);
     link.download = 'referral-letter.pdf';
     link.click();
-
+    router.push(`/record/appointments/${appointmentId}?cat=charts`);
     // Cleanup
     URL.revokeObjectURL(link.href);
   };
