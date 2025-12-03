@@ -190,7 +190,6 @@ export async function getDoctorDashboardStatistics() {
     ] = await Promise.all([
       db.appointment.findMany({
         where: {
-          // doctor_id: userId!,
           appointment_date: { gte: start, lte: end },
         },
         include: {
@@ -203,30 +202,9 @@ export async function getDoctorDashboardStatistics() {
               gender: true,
             },
           },
-          // doctor: {
-          //   select: {
-          //     id: true,
-          //     name: true,
-          //     details: true,
-          //     img: true,
-          //   },
-          // },
         },
         orderBy: { appointment_date: 'desc' },
       }),
-      // db.user.findMany({
-      //   where: {
-      //     WorkingDays: { some: { day: todayDay } },
-      //   },
-      //   select: {
-      //     id: true,
-      //     name: true,
-      //     details: true,
-      //     img: true,
-      //     WorkingDays: true,
-      //   },
-      //   take: 5,
-      // }),
       (async () => {
         const whereCondition: any = {
           created_at: { gte: start, lte: end },
@@ -308,12 +286,8 @@ export async function getDoctorDashboardStatistics() {
     const last5Records = appointments?.slice(0, 5);
 
     return {
-      // appointments,
       appointmentCounts,
       last5Records,
-      // totalAppointments: appointments?.length,
-      // availableDoctors: doctors,
-      // monthlyData,
       encounterCount,
       upcomingToken,
       todayAppointmentCount,
