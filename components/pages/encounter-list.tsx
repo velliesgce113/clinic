@@ -125,7 +125,6 @@ export default function EncounterListClient({
 
   const renderRow = (item: any) => {
 
-    console.log({item});
     let patient = item?.patient || {};
     let doctor = item?.doctor || {};
     const name = patient?.first_name + ' ' + patient?.last_name;

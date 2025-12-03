@@ -59,12 +59,6 @@ export function DrugForm({
   onSuccess?: () => void;
 }) {
 
-  console.log("PRES", {
-    data,
-    doctorId,
-    drugs,
-    prescription,
-  });
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const isEditing = !!prescription?.id;

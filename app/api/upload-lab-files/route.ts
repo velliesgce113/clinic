@@ -19,14 +19,6 @@ const s3 = new S3Client({
 
 export async function POST(req: Request) {
     try {
-        console.log("UPLOADING...");
-
-        console.log({
-            AWS_REGION: process.env.AWS_REGION,
-            AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
-            AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
-            AWS_S3_BUCKET: process.env.AWS_S3_BUCKET,
-        });
 
         const form = await req.formData();
         const file = form.get("file") as File;
@@ -47,7 +39,6 @@ export async function POST(req: Request) {
             );
 
         } catch (error) {
-
             console.log({ error });
         }
 

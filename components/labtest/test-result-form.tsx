@@ -105,7 +105,6 @@ export const LabResultForm = ({
         notes: data.resultNote || '',
       });
 
-    console.log("AAAA", { data });
     // ✅ Load already uploaded files
     if (data?.fileUrls && Array.isArray(data?.fileUrls)) {
       setUploadedUrls(data.fileUrls);

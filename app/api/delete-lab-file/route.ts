@@ -26,7 +26,6 @@ export async function POST(req: Request) {
         return NextResponse.json({ success: false, message: "Invalid URL" });
     }
 
-    console.log("Deleting:", { bucket, key });
 
     try {
         await s3.send(

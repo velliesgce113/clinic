@@ -83,7 +83,6 @@ export async function createMedicalCertificate(data: any) {
 
     return { success: true, msg: 'Medical certificate created', certificate };
   } catch (error: any) {
-    console.log('Certificate create error:', error);
     return { success: false, msg: 'Failed to create certificate' };
   }
 }

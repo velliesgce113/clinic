@@ -640,9 +640,6 @@ export async function updatePrescription(
       },
     });
 
-    
-    console.log({ deletedPatientBills });
-
     // ----------------------------------------
     // 6️⃣ Add fresh drug billing for each item
     // ----------------------------------------
@@ -687,7 +684,6 @@ export async function updatePrescription(
 
     return { success: true, pres:updated };
   } catch (error: any) {
-    console.log("Update Prescription Error:", error);
     return { success: false, message: error.message };
   }
 }
