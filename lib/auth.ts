@@ -46,7 +46,6 @@ export async function clerkClient() {
   return await verifyToken(token);
 }
 
-
 export async function auth() {
   const cookieStore = await cookies();
   const token = cookieStore.get('token')?.value;

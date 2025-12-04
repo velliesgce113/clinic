@@ -54,7 +54,7 @@ const AccountPage = async (prop: SearchParamsProps) => {
   const searchParams = await prop.searchParams;
   const cat = searchParams?.c || "monthly";
 
-  const user = await currentUser();
+  const user: any = await currentUser();
   const {
     category,
     currentRevenue,
@@ -72,7 +72,7 @@ const AccountPage = async (prop: SearchParamsProps) => {
           <h2 className="text-3xl font-bold text-foreground mb-2">
             Financial Dashboard
           </h2>
-          <p className="text-muted-foreground">Welcome, {user?.firstName}</p>
+          <p className="text-muted-foreground">Welcome, {user?.name}</p>
         </div>
 
         <FinanceCategory />
