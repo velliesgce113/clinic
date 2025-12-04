@@ -154,9 +154,9 @@ export default function StaffListClient({
   };
 
   return (
-    <Card className="bg-white rounded-lg p-6 space-y-4">
+    <div className="bg-white rounded-lg">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Staffs</h2>
+        <h1 className="text-3xl font-semibold">Staffs</h1>
       </div>
       <div className="flex items-center justify-between">
         <div className="hidden lg:flex items-center gap-1">
@@ -193,7 +193,7 @@ export default function StaffListClient({
           )}
         </div>
       </div>
-      <div className="mt-4">
+      <div className="border rounded-md px-2 mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
 
         {totalPages > 0 && (
@@ -236,6 +236,6 @@ export default function StaffListClient({
           </div>
         </SheetContent>
       </Sheet>
-    </Card>
+    </div>
   );
 }

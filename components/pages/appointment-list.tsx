@@ -189,10 +189,10 @@ export default function AppointmentListClient({
   };
 
   return (
-    <Card className="bg-white rounded-lg p-6 space-y-4">
-      <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Appointments</h2>
-      </div>
+      <div className="bg-white rounded-lg">
+        <div className="flex justify-between items-center">
+          <h1 className="text-3xl font-semibold">Appointments</h1>
+        </div>
       <div className="flex items-center justify-between">
         <div className="hidden lg:flex items-center gap-1">
           <Users size={20} className="text-gray-500" />
@@ -245,7 +245,7 @@ export default function AppointmentListClient({
           )}
         </div>
       </div>
-      <div className="mt-4">
+      <div className="border rounded-md px-2 mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
 
         {totalPages > 0 && (
@@ -285,6 +285,6 @@ export default function AppointmentListClient({
           </div>
         </SheetContent>
       </Sheet>
-    </Card>
+    </div>
   );
 }
