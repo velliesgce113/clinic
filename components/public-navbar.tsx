@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { LogoLink } from "./sidebar";
-import { ThemeToggle } from "./theme-switcher";
 
 export const PublicNavbar = () => {
   return (
@@ -15,7 +14,6 @@ export const PublicNavbar = () => {
           <Link href={"/contact"}>Contact</Link>
         </div>
 
-        <ThemeToggle />
       </div>
     </div>
   );
