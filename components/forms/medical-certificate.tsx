@@ -240,7 +240,7 @@ export const MedicalCertificateForm = () => {
                 type="input"
                 control={form.control}
                 name="doctor_name"
-                placeholder="Dr.Vellies"
+                placeholder="Vellies"
                 label="Doctor Name (Dr.)"
                 disabled
               />

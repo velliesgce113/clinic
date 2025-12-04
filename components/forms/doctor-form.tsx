@@ -133,7 +133,7 @@ export default function DoctorForm({
             type="input"
             control={form.control}
             name="name"
-            placeholder="Dr. John Doe"
+            placeholder="John Doe"
             label="Full Name"
           />
 
@@ -176,7 +176,7 @@ export default function DoctorForm({
               type="input"
               control={form.control}
               name="phone"
-              placeholder="9225600735"
+              placeholder="+609876543234"
               label="Contact Number"
             />
           </div>

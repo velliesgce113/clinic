@@ -113,7 +113,7 @@ export default function StaffForm({
               type="input"
               control={form.control}
               name="phone"
-              placeholder="9225600735"
+              placeholder="+609876543234"
               label="Contact Number"
             />
             <CustomInput
