@@ -1,12 +1,9 @@
 import { format } from 'date-fns';
-import { BriefcaseBusiness } from 'lucide-react';
-
 import { ViewAction } from '@/components/action-options';
 import { getStatusVariant } from '@/components/cards/medical-history-card';
 import { Pagination } from '@/components/pagination';
 import { SearchByPrescriptionStatus } from '@/components/search-by-category';
 import SearchInput from '@/components/search-input';
-import { Card } from '@/components/ui/card';
 import {
   Table,
   TableBody,

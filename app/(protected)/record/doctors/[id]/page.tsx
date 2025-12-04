@@ -1,12 +1,9 @@
-import Link from "next/link";
-import { BsCalendarDateFill, BsPersonWorkspace } from "react-icons/bs";
+import { BsCalendarDateFill } from "react-icons/bs";
 import { FaBriefcaseMedical, FaCalendarDays } from "react-icons/fa6";
 import { IoTimeSharp } from "react-icons/io5";
 import { MdEmail, MdLocalPhone } from "react-icons/md";
-
 import { availableDays } from "@/components/available-doctors";
 import { ProfileImage } from "@/components/profile-image";
-import { RatingContainer } from "@/components/rating-container";
 import { RecentAppointments } from "@/components/tables/recent-appointment";
 import { Card } from "@/components/ui/card";
 import { isAuthenticatedUser } from "@/utils/is-authenticated";
@@ -106,28 +103,7 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
           <RecentAppointments data={data?.doctorAppointments as any} />
         </div>
       </div>
-      {/* RIGHT SIDE */}
-      {/* <div className="w-full lg:w-[30%] flex flex-col gap-4">
-        <Card className="p-4 rounded-md">
-          <h1 className="text-xl font-semibold">Quick Links</h1>
-          <div className="mt-4 flex gap-4 flex-wrap text-xs text-gray-500">
-            <Link
-              className="p-3 rounded-md bg-yellow-50 dark:bg-yellow-600/10 text-yellow-600 hover:underline"
-              href={`/record/appointments?id=${data.id}`}
-            >
-              Doctor&apos;s Appointments
-            </Link>
-            <Link
-              className="p-3 rounded-md bg-purple-50 dark:bg-purple-600/10 text-purple-600 hover:underline"
-              href={`/record/leaves`}
-            >
-              Apply for Leave
-            </Link>
-          </div>
-        </Card>
-        <RatingContainer id={params?.id} />
-      </div> */}
-    </Card>
+     </Card>
   );
 };
 

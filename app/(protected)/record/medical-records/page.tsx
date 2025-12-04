@@ -1,6 +1,5 @@
-import { BriefcaseBusiness, ListFilter } from "lucide-react";
+import { BriefcaseBusiness } from "lucide-react";
 import Link from "next/link";
-
 import { ViewAction } from "@/components/action-options";
 import { MedicalHistoryDialog } from "@/components/dialogs/medical-history-dialog";
 import { ExtendedMedicalHistory } from "@/components/medical-history";
@@ -8,8 +7,6 @@ import { Pagination } from "@/components/pagination";
 import { ProfileImage } from "@/components/profile-image";
 import SearchInput from "@/components/search-input";
 import { Table } from "@/components/tables/table";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { SearchParamsProps } from "@/types";
 import { formatDateTime } from "@/utils";
 import { isAuthenticatedUser } from "@/utils/is-authenticated";

@@ -17,9 +17,7 @@ import { pdf } from '@react-pdf/renderer';
 import MedicalCertificatePDF from '@/components/pdf/MedicalCertificatePDF';
 import { MedicalCertificateFormSchema } from '@/lib/schema';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { sendMedicalCertificateFormEmail } from '@/lib/mailer';
 import { PDFViewer } from '@react-pdf/renderer';
-import Image from 'next/image';
 import { z } from 'zod';
 
 export type PatientFormType = z.infer<typeof MedicalCertificateFormSchema>;

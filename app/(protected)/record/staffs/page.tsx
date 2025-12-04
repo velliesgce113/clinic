@@ -5,7 +5,6 @@ import { getAllStaffs } from "@/utils/services/staffs";
 import { DATA_LIMIT } from "@/utils/settings";
 import StaffListClient from '@/components/pages/staff-list'; 
 
-
 const ManageStaffs = async (props: SearchParamsProps) => {
   await isAuthenticatedUser();
 

@@ -1,10 +1,6 @@
 import { LucideIcon } from "lucide-react";
-import Link from "next/link";
-
 import { cn } from "@/lib/utils";
 import { formatNumber } from "@/utils";
-
-import { Button } from "../ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "../ui/card";
 
 const CardIcon = ({ Icon }: { Icon: LucideIcon }) => {
@@ -33,14 +29,6 @@ export const StatCard = ({
     <Card className={cn("w-full md:w-[330px] 2xl:w-[250px]", className)}>
       <CardHeader className="flex flex-row items-center justify-between py-3 capitalize">
         <h3>{title}</h3>
-        {/* <Button
-          asChild
-          size="sm"
-          variant="outline"
-          className="font-normal text-xs bg-transparent p-2 h-0 hover:underline hover:text-blue-600"
-        >
-          <Link href={link}>See details</Link>
-        </Button> */}
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-4">

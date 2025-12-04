@@ -7,15 +7,6 @@ const SignUpPage = () => {
 
   return (
     <></>
-    // <SignUp
-    //   appearance={{
-    //     baseTheme: theme === "dark" ? dark : undefined,
-    //     elements: {
-    //       formButtonPrimary: "py-2.5",
-    //       formFieldInput: "py-3",
-    //     },
-    //   }}
-    // />
   );
 };
 export default SignUpPage;

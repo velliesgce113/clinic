@@ -6,18 +6,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import db from "@/lib/db";
-import { Edit2, Trash2 } from "lucide-react";
 import { AddServiceDialog } from "./add-services";
-import { formatNumberToCurrency } from "@/utils";
 import { ServiceTable } from "../tables/services-table";
 
 export const ServicesSettings = async () => {

@@ -29,7 +29,6 @@ const prescriptionSchema = z.object({
       })
     )
     .optional(),
-  // .min(1, "At least one drug is required"),
 });
 
 type PrescriptionFormData = z.infer<typeof prescriptionSchema>;

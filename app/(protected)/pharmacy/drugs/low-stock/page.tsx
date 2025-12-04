@@ -38,7 +38,6 @@ const LowStockDrugs = async (props: SearchParamsProps) => {
       </CardHeader>
       <CardContent>
         <LowStockDrugsTable data={data} />
-
         {data?.length > 0 && (
           <Pagination
             totalRecords={totalRecord!}

@@ -198,7 +198,6 @@ const ActionDialog = ({
 
           <div className="mt-10 space-y-6">
             <div className="flex flex-col md:flex-row md:flex-wrap md:items-center xl:justify-between gap-y-4 md:gap-x-0">
-              {/* <SmallCard label="Full Name" value={data?.name} /> */}
               <SmallCard label="Email Address" value={data?.email} />
               <SmallCard label="Phone number" value={data?.phone} />
             </div>
@@ -211,10 +210,6 @@ const ActionDialog = ({
                 value={data?.role}
                 className="capitalize"
               />
-              {/* <SmallCard
-                label="Department"
-                value={data?.details?.department || 'N/A'}
-              /> */}
               <SmallCard
                 label="License Number"
                 value={data?.details?.license_number || 'N/A'}

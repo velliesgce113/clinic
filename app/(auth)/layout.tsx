@@ -7,7 +7,6 @@ import { checkAndAddNewUser } from '../actions/general-actions';
 
 const AuthLayout = async ({ children }: { children: React.ReactNode }) => {
 
-
    const user = await auth(); // user can be null
    const userRole = await getRole(); // safe, but depends on your logic
 

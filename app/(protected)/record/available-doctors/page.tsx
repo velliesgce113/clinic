@@ -1,6 +1,5 @@
 import { auth } from '@/lib/auth';
 import { redirect } from "next/navigation";
-
 import { availableDays } from "@/components/available-doctors";
 import { BookAppointmentForm } from "@/components/dialogs/book-appointment-daialog";
 import { Pagination } from "@/components/pagination";

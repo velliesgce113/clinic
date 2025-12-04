@@ -1,19 +1,13 @@
-import { format } from 'date-fns';
 import {
   User,
   ListOrdered,
   LucideIcon,
-  Clock,
   CalendarDays,
   Hash,
-  ClipboardList,
-  CheckCircle2,
-  Hourglass,
   BriefcaseMedical,
   BriefcaseBusiness,
 } from 'lucide-react';
 import { StatCard } from '@/components/cards/stat-card';
-import { ReceptionStatSummary } from '@/components/charts/reception-stat-summary';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -128,8 +122,6 @@ const ReceptionPage = async (props: SearchParamsProps) => {
       link: '#',
     },
   ];
-
-
 
   return (
     <div className="">

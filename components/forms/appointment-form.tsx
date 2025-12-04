@@ -7,15 +7,7 @@ import { Doctor, Patient } from '@prisma/client';
 import { useRouter } from 'next/navigation';
 import React, { useState } from 'react';
 import { SubmitHandler, useForm } from 'react-hook-form';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '../ui/sheet';
 import { Button } from '../ui/button';
-import { UserPen } from 'lucide-react';
 import { z } from 'zod';
 import {
   Form,

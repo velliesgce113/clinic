@@ -84,11 +84,6 @@ const PharmacyHome = async (props: SearchParamsProps) => {
           <DrugIssuanceTable data={drugIssuance as any} isShow />
         </TabsContent>
       </Tabs>
-
-      {/* <div className="grid grid-cols-1 md:grid-cols-2 gap-6 2xl:gap-10 mt-20">
-        <InvoiceGeneration />
-        <CsvImport />
-      </div> */}
     </div>
   );
 };

@@ -1,5 +1,4 @@
 import { BriefcaseBusiness } from "lucide-react";
-
 import { Pagination } from "@/components/pagination";
 import { SearchByFilters } from "@/components/search-by-category";
 import SearchInput from "@/components/search-input";

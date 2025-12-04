@@ -1,14 +1,11 @@
 import { IssuanceForm } from "@/components/pharmacy/drugs/issuance-form";
 import { isAuthenticatedUser } from "@/utils/is-authenticated";
 import { getPrescriptionById } from "@/utils/services/pharmacy";
-import { auth } from '@/lib/auth';
 
 const IssueDrugsPage = async (props: { params: Promise<{ id: string }> }) => {
   await isAuthenticatedUser();
 
   const params = await props.params;
-  const { userId } = await auth();
-
   const { data } = await getPrescriptionById(params?.id);
 
   return (

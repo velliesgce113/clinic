@@ -1,4 +1,4 @@
-import { checkRole, getRole } from '@/utils/roles';
+import { getRole } from '@/utils/roles';
 import { getPatientAppointments } from '@/utils/services/appointment';
 import { auth } from '@/lib/auth';
 import React from 'react';

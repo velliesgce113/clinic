@@ -4,7 +4,6 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 import { jwtVerify } from 'jose';
-
 import db from '@/lib/db';
 import { LoginSchema } from '@/lib/schema';
 import { UserStatus } from '@prisma/client';

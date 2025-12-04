@@ -87,31 +87,6 @@ export const MedicalHistoryCard = ({ index, el }: MedicalPros) => {
             <p className="text-lg font-medium">{el?.notes}</p>
           </div>
 
-          {/* <div>
-            <p className="text-sm text-gray-500">
-              Prescriptions
-              <span
-                className={cn(
-                  getStatusVariant(el?.prescriptions[0]?.status.toLowerCase()),
-                  "text-white text-xs px-2 py-0.5 rounded-full capitalize ml-2"
-                )}
-              >
-                {el?.prescriptions[0]?.status}
-              </span>
-            </p>
-
-            <div className="flex flex-wrap gap-2">
-              {el?.prescriptions[0]?.drugs?.map((drug) => (
-                <li key={drug.id}>
-                  {drug.drug.name} - {drug?.quantity} units
-                </li>
-              ))}
-            </div>
-            <span className={cn("text-xs text-gray-600 italic")}>
-              {getStatusVariantNote(el?.prescriptions[0]?.status.toLowerCase())}
-            </span>
-          </div> */}
-
           <div className="flex items-center justify-between">
             <div>
               <span className="text-sm text-gray-500">Doctor</span>

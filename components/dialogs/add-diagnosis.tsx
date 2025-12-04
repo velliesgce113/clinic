@@ -82,7 +82,6 @@ export const AddDiagnosis = ({
         <DialogTrigger asChild>
           <Button
             size="lg"
-            // variant="outline"
             className="text-white mt-4"
           >
             <Plus size={22} className="text-white" />
@@ -125,15 +124,6 @@ export const AddDiagnosis = ({
                   label="Diagnosis (Findings)"
                 />
               </div>
-              {/* <div className="flex items-center gap-4">
-                <CustomInput
-                  type="textarea"
-                  control={form.control}
-                  name="prescribed_medications"
-                  placeholder="Enter principles here ..."
-                  label="Prescriptions for this patient"
-                />
-              </div> */}
 
               <div className="flex flex-col gap-4">
                 <CustomInput

@@ -1,4 +1,3 @@
-import { getAllPatients } from '@/utils/services/patient';
 import { getAllQueueTokens } from '@/utils/services/queue';
 import { getDoctors } from '@/utils/services/doctor';
 import { checkRole } from '@/utils/roles';

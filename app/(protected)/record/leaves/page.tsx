@@ -1,7 +1,6 @@
 import { auth } from '@/lib/auth';
 import { format } from "date-fns";
 import { redirect } from "next/navigation";
-
 import { ApplyLeave } from "@/components/forms/apply-leave";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

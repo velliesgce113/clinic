@@ -1,9 +1,6 @@
-import { BriefcaseBusiness } from 'lucide-react';
-
 import { Pagination } from '@/components/pagination';
 import { DrugIssuanceTable } from '@/components/pharmacy/drug-issuance';
 import SearchInput from '@/components/search-input';
-import { Card } from '@/components/ui/card';
 import { SearchParamsProps } from '@/types';
 import { isAuthenticatedUser } from '@/utils/is-authenticated';
 import { getIssuedDrugs } from '@/utils/services/pharmacy';

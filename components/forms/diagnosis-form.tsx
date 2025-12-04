@@ -43,8 +43,6 @@ const diagnosisSchema = z.object({
     .array(
       z.object({
         drugId: z.string().min(1, 'Drug is required'),
-        // drugName: z.string(),
-        // maxQuantity: z.number().min(1, "Max quantity must be at least 1"),
         quantity: z.number().min(1, 'Quantity must be at least 1'),
         instructions: z.string().optional(),
         frequency: z.string().optional(),

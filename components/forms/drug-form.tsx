@@ -194,32 +194,6 @@ export function DrugForm({
               key={field.id}
               className="grid grid-cols-4 gap-4 p-4 border rounded-md mt-4"
             >
-              {/* <FormField
-                control={form.control}
-                name={`drugs.${index}.drugId`}
-                render={({ field: drugField }) => (
-                  <FormItem>
-                    <FormLabel>Drug</FormLabel>
-                    <Select
-                      onValueChange={(value) =>
-                        form.setValue(`drugs.${index}.drugId`, value)
-                      }
-                      value={form.watch(`drugs.${index}.drugId`)}
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select drug" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {drugs.map((drug) => (
-                          <SelectItem key={drug.id} value={drug.id}>
-                            {drug.name} ({drug.quantity} left)
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </FormItem>
-                )}
-              /> */}
               <FormField
                 control={form.control}
                 name={`drugs.${index}.drugId`}

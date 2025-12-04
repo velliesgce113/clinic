@@ -1,11 +1,9 @@
 import { checkRole, getRole } from '@/utils/roles';
-import { getPatientAppointments } from '@/utils/services/appointment';
 import { auth } from '@/lib/auth';
 import React from 'react';
 import BillingListClient from '@/components/pages/billing-list'; // 👈 client version
 import { SearchParamsProps } from '@/types';
 import { redirect } from 'next/navigation';
-import { DATA_LIMIT } from '@/utils/settings';
 import { getPaymentRecords } from '@/utils/services/bills';
 
 export default async function BillingListPage(props: SearchParamsProps) {

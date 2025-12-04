@@ -1,9 +1,7 @@
 import { format } from "date-fns";
 import { BriefcaseBusiness } from "lucide-react";
-
 import { Pagination } from "@/components/pagination";
 import SearchInput from "@/components/search-input";
-import { Card } from "@/components/ui/card";
 import {
   Table,
   TableBody,

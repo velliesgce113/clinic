@@ -176,10 +176,8 @@ export const IssueAppointmentDrugs = ({
             {!loading && mergedDrugs.length > 0 && (
               <div className="space-y-4">
                 {/* Scroll only table */}
-                {/* <div className="border rounded-md">
-                  <div className="max-h-[350px] overflow-y-auto overflow-x-auto"> */}
-                     <div className="border rounded-md overflow-hidden">
-    <div className="max-h-[60vh] overflow-y-auto">
+                <div className="border rounded-md overflow-hidden">
+                  <div className="max-h-[60vh] overflow-y-auto">
                     <Table className="min-w-[900px]">
                       <TableHeader>
                         <TableRow className="uppercase text-xs md:text-sm">

@@ -248,7 +248,6 @@ export default function DoctorDashboardClient({
           <Card
             className={cn('w-full md:w-[330px] 2xl:w-[250px] bg-[#dcf5f2]')}
           >
-            {/* <CardHeader className="flex items-center justify-between py-3"> */}
 
             <CardHeader className="flex flex-row items-center justify-between py-3 capitalize">
               <h3>Next Token</h3>

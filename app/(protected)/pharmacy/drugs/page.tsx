@@ -1,6 +1,5 @@
 import { Plus } from "lucide-react";
 import Link from "next/link";
-
 import { Pagination } from "@/components/pagination";
 import { DrugList } from "@/components/pharmacy/drugs/drug-list";
 import { Button } from "@/components/ui/button";
