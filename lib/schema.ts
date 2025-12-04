@@ -29,7 +29,7 @@ export const PatientFormSchema = z.object({
   phone: z
     .string()
     .regex(
-      /^(\+91\d{10}|\+60\d{9,10})$/,
+      /^(\+91\d{10}|\+60\d{6,10})$/,
       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
     ),
   email: z.string().email('Invalid email address.'),
@@ -48,7 +48,7 @@ export const PatientFormSchema = z.object({
   emergency_contact_number: z
     .string()
     .regex(
-      /^(\+91\d{10}|\+60\d{9,10})$/,
+      /^(\+91\d{10}|\+60\d{6,10})$/,
       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
     ),
   relation: z.enum(['mother', 'father', 'husband', 'wife', 'other'], {
@@ -105,7 +105,7 @@ export const DoctorSchema = z.object({
   phone: z
     .string()
     .regex(
-      /^(\+91\d{10}|\+60\d{9,10})$/,
+      /^(\+91\d{10}|\+60\d{6,10})$/,
       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
     ),
   email: z.string().email('Invalid email address.'),
@@ -139,7 +139,7 @@ export const StaffSchema = z.object({
   phone: z
     .string()
     .regex(
-      /^(\+91\d{10}|\+60\d{9,10})$/,
+      /^(\+91\d{10}|\+60\d{6,10})$/,
       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
     ),
   email: z.string().email('Invalid email address.'),
@@ -171,7 +171,7 @@ export const ProfileSchema = z.object({
   phone: z
     .string()
     .regex(
-      /^(\+91\d{10}|\+60\d{9,10})$/,
+      /^(\+91\d{10}|\+60\d{6,10})$/,
       'Enter a valid phone number with country code (EX: +60 for Malaysia)',
     ),
   email: z.string().email('Invalid email'),
