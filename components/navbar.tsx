@@ -1,7 +1,6 @@
 import { GetLabel } from "./get-label";
 import { NotificationPanel } from './notification-panel';
 import { LogoutButtonNav } from '@/components/logout-button-nav';
-import { ThemeToggle } from "./theme-switcher";
 import { currentUser } from '@/lib/auth';
 
 export const Navbar = async () => {
@@ -11,7 +10,6 @@ export const Navbar = async () => {
       <GetLabel />
       <div className="flex items-center gap-2 py-2">
         <NotificationPanel />
-        <ThemeToggle />
         <LogoutButtonNav user={user} />
       </div>
     </div>

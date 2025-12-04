@@ -34,10 +34,6 @@ const columns = [
     key: "details",
     className: "hidden xl:table-cell",
   },
-  // {
-  //   header: "Actions",
-  //   key: "action1",
-  // },
 ];
 
 const AuditLogPage = async (props: {
@@ -60,7 +56,7 @@ const AuditLogPage = async (props: {
       className="border-b border-gray-200 dark:border-gray-800 even:bg-blue-50  dark:even:bg-transparent text-sm hover:bg-slate-50 dark:hover:bg-gray-900 cursor-pointer"
     >
       <td className="flex items-center gap-2 md:gap-4 py-2 xl:py-4">
-        {item?.user_id}
+        {item?.user?.name}
       </td>
 
       <td className="hidden md:table-cell">{item?.action}</td>
@@ -71,28 +67,15 @@ const AuditLogPage = async (props: {
       <td className="hidden xl:table-cell w-[50%]">
         <p className="line-clamp-1">{item?.details!}</p>
       </td>
-      {/* <td>
-        <div className="flex items-center gap-2">
-          <Link href={`/list/teachers/${item?.id}`}>
-            <button className="w-7 h-7 flex items-center justify-center rounded-full bg-lamaSky">
-              View
-            </button>
-          </Link>
-
-          {isAdmin && (
-            <ActionDialog
-              type="delete"
-              id={item?.id.toString()}
-              deleteType="auditLog"
-            />
-          )}
-        </div>
-      </td> */}
     </tr>
   );
 
   return (
-    <Card className="rounded-xl p-2 md:p-4 2xl:p-6">
+    <div className="bg-white rounded-lg">
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-semibold">Logs</h1>
+      </div>
+    <div className="rounded-xl ">
       <div className="flex items-center justify-between">
         <div className="hidden lg:flex items-center gap-1">
           <BriefcaseBusiness size={20} className="text-gray-500" />
@@ -101,13 +84,9 @@ const AuditLogPage = async (props: {
             total logs
           </span>
         </div>
-
-        {/* <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
-          <SearchInput />
-        </div> */}
       </div>
 
-      <div className="mt-6">
+        <div className="border rounded-md px-2 mt-4">
         <Table columns={columns} renderRow={renderRow} data={data!} />
         <Pagination
           totalRecords={totalRecord!}
@@ -115,8 +94,9 @@ const AuditLogPage = async (props: {
           totalPages={totalPages!}
           limit={DATA_LIMIT}
         />
+        </div>
       </div>
-    </Card>
+    </div>
   );
 };
 

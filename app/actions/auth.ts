@@ -56,8 +56,7 @@ export const login = async (data: any) => {
     const cookieStore = await cookies();
     cookieStore.set('token', token, {
       httpOnly: true,
-      // secure: process.env.NODE_ENV === 'production',
-      secure: false,
+      secure: process.env.NODE_ENV === 'production',
       path: '/',
       maxAge: 7 * 24 * 60 * 60, // 7 days
     });

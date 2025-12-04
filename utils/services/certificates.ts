@@ -179,12 +179,15 @@ export async function getReferralLetters({
               last_name: true,
               gender: true,
               date_of_birth: true,
+              phone: true,
             },
           },
           fromDoctor: {
             select: {
-              id: true,
+              id: true, 
               name: true,
+              phone:true,
+              details:true,
             },
           },
           appointment: {
@@ -202,9 +205,31 @@ export async function getReferralLetters({
       db.referralLetter.count({ where: finalWhere }),
     ]);
 
+    const enrichedLetters = await Promise.all(
+      letters.map(async (letter) => {
+        const diagnoses = letter.diagnosis_ids.length
+          ? await db.diagnosis.findMany({
+            where: { id: { in: letter.diagnosis_ids } },
+          })
+          : [];
+
+        const vitals = letter.vitals_ids.length
+          ? await db.vitalSigns.findMany({
+            where: { id: { in: letter.vitals_ids } },
+          })
+          : [];
+
+        return {
+          ...letter,
+          diagnoses,
+          vitals,
+        };
+      })
+    );
+
     return {
       success: true,
-      data: letters,
+      data: enrichedLetters,
       totalRecords,
       totalPages: Math.ceil(totalRecords / LIMIT),
       currentPage: PAGE,

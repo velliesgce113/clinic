@@ -34,7 +34,10 @@ const Page = async (props: SearchParamsProps) => {
   if (!data) return null;
 
   return (
-    <Card>
+    <div className="bg-white rounded-lg">
+      <div className="flex justify-between items-center">
+        <h1 className="text-3xl font-semibold">Payments</h1>
+      </div>
       <div className="flex items-center justify-between p-4">
         <div className="hidden lg:flex items-center gap-1">
           <BriefcaseBusiness size={20} className="text-gray-500" />
@@ -60,6 +63,13 @@ const Page = async (props: SearchParamsProps) => {
             </TableRow>
           </TableHeader>
           <TableBody>
+            {data?.length < 1 && (
+              <tr className="">
+                <td className="text-gray-400 text-base py-4 pl-2">
+                  No Data found
+                </td>
+              </tr>
+            )}
             {data?.map((el, index) => (
               <TableRow key={el.id}>
                 <TableCell>{el?.id}</TableCell>
@@ -87,7 +97,7 @@ const Page = async (props: SearchParamsProps) => {
           limit={DATA_LIMIT}
         />
       </div>
-    </Card>
+    </div>
   );
 };
 

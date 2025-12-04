@@ -2,13 +2,20 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Plus,FileText } from 'lucide-react';
+import { X, FileText } from 'lucide-react';
 import { Table } from '@/components/tables/table';
 import { Pagination } from '@/components/pagination';
 import SearchInput from '@/components/search-input';
 import { DATA_LIMIT } from '@/utils/settings';
 import { format } from 'date-fns';
-import { Card } from '@/components/ui/card';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { PDFViewer } from "@react-pdf/renderer";
+import MedicalCertificatePDF from "@/components/pdf/MedicalCertificatePDF";
 
 const columns = [
   { header: 'Patient', key: 'patient' },
@@ -20,6 +27,11 @@ const columns = [
     key: 'created_at',
     className: 'hidden lg:table-cell',
   },
+  {
+    header: "Actions",
+    key: "actions",
+    className: "text-right",
+  }
 ];
 
 export default function MedicalCertificateListClient({
@@ -31,19 +43,38 @@ export default function MedicalCertificateListClient({
   isAdmin = false,
 }: any) {
   const [open, setOpen] = useState(false);
-  const [type, setType] = useState<'create' | 'update'>('create');
-  const [selected, setSelected] = useState<any>(null);
+  const [type, setType] = useState('view');
+  const [previewData, setPreviewData] = useState<any>(null);
 
-  const openForm = (mode: 'create' | 'update', item?: any) => {
+  const openMedicatlCertificateModal = (mode: 'view', item?: any) => {
     setType(mode);
-    setSelected(item || null);
+
+    let patient = item?.patient
+    const totalRestDays =
+      item?.rest_from && item?.rest_to
+        ? Math.ceil(
+          (new Date(item?.rest_to).getTime() -
+            new Date(item?.rest_from).getTime()) /
+          (1000 * 60 * 60 * 24),
+        ) + 1
+        : 0;
+    const icNo = String(patient?.id).padStart(10, '0');
+    let pdfData = {
+      patient_name: patient?.first_name + " " + patient?.last_name || '',
+      icNo: icNo || '',
+      sickness: item?.sickness || '',
+      totalRestDays: totalRestDays || '',
+      rest_from: format(item?.rest_from, 'yyyy-MM-dd') || '',
+      rest_to:
+        format(item?.rest_to, 'yyyy-MM-dd') || '',
+      description: item?.description || '',
+      issued_date: format(item?.created_at, 'yyyy-MM-dd') || '',
+      doctorDetails: item?.doctor
+    }
+    setPreviewData(pdfData);
     setOpen(true);
   };
 
-  const closeForm = () => {
-    setOpen(false);
-    setSelected(null);
-  };
 
   const renderRow = (item: any) => {
 
@@ -63,16 +94,22 @@ export default function MedicalCertificateListClient({
         <td className="hidden lg:table-cell py-3">
           {format(new Date(item.created_at), 'dd MMM yyyy')}
         </td>
+        <td className="py-3 text-right">
+          <Button size="sm" variant="outline"
+            onClick={() => openMedicatlCertificateModal('view', item)}
+          >
+            View
+          </Button>
+        </td>
       </tr>
     );
   };
 
   return (
-    <Card className="bg-white rounded-lg p-6 space-y-4">
+    <div className="bg-white rounded-lg">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Medical Certificates</h2>
+        <h1 className="text-3xl font-semibold">Medical Certificates</h1>
       </div>
-
       <div className="flex items-center justify-between">
         <div className="hidden md:flex items-center gap-2">
           <FileText size={20} className="text-gray-500" />
@@ -82,26 +119,45 @@ export default function MedicalCertificateListClient({
 
         <div className="flex w-full md:w-fit justify-between md:justify-end gap-2">
           <SearchInput />
-
-          {/* {isAdmin && (
-            <Button onClick={() => openForm('create')}>
-              <Plus size={16} className="mr-1" /> New Certificate
-            </Button>
-          )} */}
         </div>
       </div>
+      <div className="border rounded-md px-2 mt-4">
+        <Table columns={columns} data={data} renderRow={renderRow} />
 
-      <Table columns={columns} data={data} renderRow={renderRow} />
+        {totalPages > 0 && (
+          <Pagination
+            totalPages={totalPages}
+            currentPage={currentPage}
+            totalRecords={totalRecords}
+            limit={DATA_LIMIT}
+          />
+        )}
+      </div>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:w-[50%] overflow-y-hidden mx-[25%] flex flex-col"
+          side="top"
+          onPointerDownOutside={(e) => e.preventDefault()}
+        >
+          <div className="flex justify-between mb-4">
+            <SheetHeader>
+              <SheetTitle>
+                Medrical Certificate
+              </SheetTitle>
+            </SheetHeader>
+            <div onClick={() => setOpen(false)}>
+              <X className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </div>
+          </div>
 
-      {totalPages > 0 && (
-        <Pagination
-          totalPages={totalPages}
-          currentPage={currentPage}
-          totalRecords={totalRecords}
-          limit={DATA_LIMIT}
-        />
-      )}
-
-    </Card>
+          <div className="flex-1 mt-4 overflow-hidden">
+            <PDFViewer width="100%" height="100%" showToolbar>
+              <MedicalCertificatePDF data={previewData} />
+            </PDFViewer>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
   );
 }

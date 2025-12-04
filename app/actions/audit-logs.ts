@@ -7,7 +7,7 @@ export async function createAuditLog({
   model,
   details,
 }: {
-  userId: string;
+  userId: Number;
   recordId: string;
   action: string;
   model: string;
@@ -15,7 +15,7 @@ export async function createAuditLog({
 }) {
   return db.auditLog.create({
     data: {
-      user_id: String(userId),
+      user_id: Number(userId),
       record_id: String(recordId),
       action,
       model,

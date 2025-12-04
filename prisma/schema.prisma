@@ -150,6 +150,7 @@ model User {
   AutoConsultation   AutoConsultation?
   ReferralLetter     ReferralLetter[]
   MedicalCertificate MedicalCertificate[]
+  AuditLog           AuditLog[]
 }
 
 model Patient {
@@ -377,11 +378,13 @@ model Diagnosis {
 
 model AuditLog {
   id        Int     @id @default(autoincrement())
-  user_id   String
+  user_id   Int
   record_id String
   action    String
   details   String?
   model     String
+
+  user User @relation(fields: [user_id], references: [id])
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
@@ -614,6 +617,7 @@ model ReferralLetter {
 
   appointment Appointment @relation(fields: [appointment_id], references: [id])
   patient     Patient     @relation(fields: [patient_id], references: [id])
+  
 }
 
 model MedicalCertificate {

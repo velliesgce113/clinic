@@ -46,15 +46,7 @@ export async function clerkClient() {
   return await verifyToken(token);
 }
 
-// export async function auth() {
-//   const cookieStore = await cookies();
-//   const token = cookieStore.get('token')?.value;
-//   if (!token) return { user: null };
 
-//   const user = await verifyToken(token);
-
-//   return user;
-// }
 export async function auth() {
   const cookieStore = await cookies();
   const token = cookieStore.get('token')?.value;

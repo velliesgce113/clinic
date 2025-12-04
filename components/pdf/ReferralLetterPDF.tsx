@@ -66,6 +66,7 @@ const styles = StyleSheet.create({
 });
 
 export default function ReferralLetterPDF({ data }: { data: any }) {
+
   const p = data;
 
   const patient = p.patient;

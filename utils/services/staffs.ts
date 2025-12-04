@@ -46,7 +46,7 @@ export async function getAllStaffs({
         orderBy: { id: 'desc' },
       }),
       db.user.count({
-        where: { NOT: [{ role: 'DOCTOR' }, { role: 'ADMIN' }] },
+        where: whereCondition,
       }),
     ]);
 

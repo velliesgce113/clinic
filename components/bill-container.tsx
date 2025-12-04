@@ -170,7 +170,6 @@ export const BillsContainer = async ({ id }: BillProps) => {
     );
   };
 
-  console.log({ data });
   return (
     <>
       <div className="bg-background rounded-xl p-2 2xl:p-4">

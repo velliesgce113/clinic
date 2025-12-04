@@ -186,11 +186,7 @@ export default function PurchaseInvoiceDocument({ data }) {
             <Text style={styles.label}>Created At: </Text>
             {new Date(invoice.created_at).toLocaleString()}
           </Text>
-
-          <Text>
-            <Text style={styles.label}>Status: </Text>
-            {invoice.status}
-          </Text>
+          
         </View>
 
         {/* TABLE */}

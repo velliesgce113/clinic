@@ -160,9 +160,6 @@ export default function DoctorListClient({
                 <Edit size={16} className="mr-1" /> Edit
               </Button>
             )}
-            {/* {isAdmin && (
-              <ActionDialog type="delete" id={item.id} deleteType="doctor" />
-            )} */}
           </div>
         </td>
       </tr>

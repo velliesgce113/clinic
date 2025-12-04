@@ -2,13 +2,20 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Plus, FileText } from 'lucide-react';
+import { X, FileText } from 'lucide-react';
 import { Table } from '@/components/tables/table';
 import { Pagination } from '@/components/pagination';
 import SearchInput from '@/components/search-input';
 import { DATA_LIMIT } from '@/utils/settings';
 import { format } from 'date-fns';
-import { Card } from '@/components/ui/card';
+import { PDFViewer } from "@react-pdf/renderer";
+import ReferralLetterPDF from "@/components/pdf/ReferralLetterPDF";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 
 const columns = [
   { header: 'Patient', key: 'patient' },
@@ -24,6 +31,11 @@ const columns = [
     className: 'hidden lg:table-cell',
   },
   { header: 'Created', key: 'created_at', className: 'hidden lg:table-cell' },
+  {
+    header: "Actions",
+    key: "actions",
+    className: "text-right",
+  }
 ];
 
 export default function ReferralListClient({
@@ -35,19 +47,31 @@ export default function ReferralListClient({
   isAdmin = false,
 }: any) {
   const [open, setOpen] = useState(false);
-  const [type, setType] = useState<'create' | 'update'>('create');
-  const [selected, setSelected] = useState<any>(null);
+  const [type, setType] = useState('view');
+  const [previewData, setPreviewData] = useState<any>(null);
 
-  const openForm = (mode: 'create' | 'update', item?: any) => {
+  const openReferalModal = (mode: 'view', item?: any) => {
     setType(mode);
-    setSelected(item || null);
+    let pdfData = {
+      patient: item?.patient,
+      diagnosisHistory: item?.diagnoses,
+      fromDoctor: item?.fromDoctor,
+      referralResponse: {
+        detailed_description: item?.detailed_description || "",
+        hospital_address: item?.hospital_address || "",
+        hospital_name: item?.hospital_name || "",
+        hospital_phone: item?.hospital_phone || "",
+        notes: item?.notes || "",
+        speciality: item?.speciality || "",
+        to_doctor_name: item?.to_doctor_name || "",
+      },
+      vitalsHistory: item?.vitals
+    }
+    setPreviewData(pdfData);
     setOpen(true);
   };
 
-  const closeForm = () => {
-    setOpen(false);
-    setSelected(null);
-  };
+
 
   const renderRow = (item: any) => {
     return (
@@ -69,16 +93,22 @@ export default function ReferralListClient({
         <td className="hidden lg:table-cell py-3">
           {format(new Date(item.created_at), 'dd MMM yyyy')}
         </td>
+        <td className="py-3 text-right">
+          <Button size="sm" variant="outline"
+            onClick={() => openReferalModal('view', item)}
+          >
+            View
+          </Button>
+        </td>
       </tr>
     );
   };
 
   return (
-    <Card className="bg-white rounded-lg p-6 space-y-4">
+    <div className="bg-white rounded-lg">
       <div className="flex justify-between items-center">
-        <h2 className="text-xl font-semibold">Referral Letters</h2>
+        <h1 className="text-3xl font-semibold">Referral Letters</h1>
       </div>
-
       <div className="flex items-center justify-between">
         <div className="hidden md:flex items-center gap-2">
           <FileText size={20} className="text-gray-500" />
@@ -89,20 +119,47 @@ export default function ReferralListClient({
         <div className="flex w-full md:w-fit justify-between md:justify-end gap-2">
           <SearchInput />
 
-         
+
         </div>
       </div>
+      <div className="border rounded-md px-2 mt-4">
+        <Table columns={columns} data={data} renderRow={renderRow} />
 
-      <Table columns={columns} data={data} renderRow={renderRow} />
+        {totalPages > 0 && (
+          <Pagination
+            totalPages={totalPages}
+            currentPage={currentPage}
+            totalRecords={totalRecords}
+            limit={DATA_LIMIT}
+          />
+        )}
+      </div>
 
-      {totalPages > 0 && (
-        <Pagination
-          totalPages={totalPages}
-          currentPage={currentPage}
-          totalRecords={totalRecords}
-          limit={DATA_LIMIT}
-        />
-      )}
-    </Card>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:w-[50%] overflow-y-hidden mx-[25%] flex flex-col"
+          side="top"
+          onPointerDownOutside={(e) => e.preventDefault()}
+        >
+          <div className="flex justify-between mb-4">
+            <SheetHeader>
+              <SheetTitle>
+                Medrical Certificate
+              </SheetTitle>
+            </SheetHeader>
+            <div onClick={() => setOpen(false)}>
+              <X className="h-4 w-4" />
+              <span className="sr-only">Close</span>
+            </div>
+          </div>
+
+          <div className="flex-1 mt-4 overflow-hidden">
+            <PDFViewer width="100%" height="100%" showToolbar>
+              <ReferralLetterPDF data={previewData} />
+            </PDFViewer>
+          </div>
+        </SheetContent>
+      </Sheet>
+    </div>
   );
 }

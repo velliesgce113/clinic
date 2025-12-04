@@ -25,7 +25,16 @@ export async function getAuditLogs({
         skip: SKIP,
         take: LIMIT,
         orderBy: { created_at: "desc" },
+        include: {
+          user: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
       }),
+
       db.auditLog.count(),
     ]);
 

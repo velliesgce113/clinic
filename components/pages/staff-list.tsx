@@ -144,9 +144,6 @@ export default function StaffListClient({
                 <Edit size={16} className="mr-1" /> Edit
               </Button>
             )}
-            {/* {isAdmin && (
-              <ActionDialog type="delete" id={item.id} deleteType="staff" />
-            )} */}
           </div>
         </td>
       </tr>

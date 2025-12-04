@@ -17,16 +17,6 @@ const styles = StyleSheet.create({
     lineHeight: 1.5,
   },
 
-  // page: {
-  //   paddingTop: 35,
-  //   paddingLeft: 35,
-  //   paddingRight: 35,
-  //   paddingBottom: 70, // ← ADDED
-  //   fontSize: 13,
-  //   fontFamily: 'Helvetica',
-  //   lineHeight: 1.5,
-  // },
-
   headerImage: {
     width: '100%',
     marginBottom: 25,
@@ -82,6 +72,8 @@ const styles = StyleSheet.create({
 // ---------------- COMPONENT ----------------
 
 export default function MedicalCertificatePDF({ data }: { data: any }) {
+
+  console.log({ data });
   const patient_name = data.patient_name || '';
   const icNo = data.icNo || '';
   const sickness = data.sickness || '';
@@ -164,7 +156,7 @@ export default function MedicalCertificatePDF({ data }: { data: any }) {
             ______________________________
           </Text>
 
-          <Text style={styles.doctorText}>Name: Dr. {doctorDetails?.name}</Text>
+          <Text style={styles.doctorText}>Name: {doctorDetails?.name}</Text>
           <Text style={styles.doctorText}>
             Specialization: {doctorDetails?.details?.specialization}
           </Text>

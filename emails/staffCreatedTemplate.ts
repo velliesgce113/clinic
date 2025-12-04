@@ -45,6 +45,21 @@ export const staffCreatedTemplate = `
         margin-top: 15px;
       }
 
+      .verify-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+      .verify-btn {
+            display: inline-block;
+            background-color: #0b5394;
+            color: #ffffff !important;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+     }
+
       .footer {
         margin-top: 30px;
         font-size: 13px;
@@ -78,10 +93,13 @@ export const staffCreatedTemplate = `
       </p>
 
       <div class="credentials">
-        <p><strong>App Link:</strong> <a href="{{appUrl}}">Verify</a></p>
         <p><strong>Username:</strong> {{email}}</p>
         <p><strong>Password:</strong> {{password}}</p>
       </div>
+
+       <div class="verify-container">
+            <a class="verify-btn" href="{{appUrl}}">Verify Account</a>
+        </div>
 
       <p>
         For your security, please change your password after your first login.

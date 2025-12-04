@@ -53,7 +53,7 @@ export async function getAllDoctors({
         take: LIMIT,
         orderBy: { id: 'desc' },
       }),
-      db.user.count({ where: { role: 'DOCTOR' } }),
+      db.user.count({ where: whereCondition }),
     ]);
 
     if (!doctors) {
