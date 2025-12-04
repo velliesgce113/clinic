@@ -9,7 +9,7 @@ export const FinancialChartContainer = async ({
   category?: string;
 }) => {
   const { revenueData } = await getRevenueChartData(category);
-
+  
   return (
     <div>
       <Tabs defaultValue="bar-chart">

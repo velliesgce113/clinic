@@ -11,7 +11,13 @@ import {
   subMonths,
   subWeeks,
   subYears,
+
+  addDays,
+  addWeeks,
+  addMonths,
 } from "date-fns";
+
+
 import { isAuthenticatedUser } from "../is-authenticated";
 
 export const getAccountDashboard = async (category = "monthly") => {
@@ -176,63 +182,110 @@ export const getRevenueChartData = async (grouping = "monthly") => {
     throw new Error("Unauthorized");
   }
 
-  let currentPeriodStart, currentPeriodEnd;
-  let periodFormat: string;
+  const today = new Date();
+  let startDate, endDate, periods = [];
 
-  if (grouping === "yearly") {
-    currentPeriodStart = startOfYear(new Date());
-    currentPeriodEnd = endOfYear(new Date());
-    periodFormat = "MMM";
-  } else if (grouping === "weekly") {
-    currentPeriodStart = startOfWeek(new Date(), { weekStartsOn: 1 }); // Monday start
-    currentPeriodEnd = endOfWeek(new Date(), { weekStartsOn: 1 });
-    periodFormat = "EEE";
-  } else if (grouping === "monthly") {
-    currentPeriodStart = startOfMonth(new Date());
-    currentPeriodEnd = endOfMonth(new Date());
-    periodFormat = "MMM dd";
-  } else {
-    throw new Error(
-      "Invalid grouping category. Use 'monthly', 'weekly', or 'yearly'."
-    );
+  // ────────────────────────────────────────────────
+  // 1️⃣ MONTHLY → Jan to Dec (12 months)
+  // ────────────────────────────────────────────────
+  if (grouping === "monthly") {
+    const year = today.getFullYear();
+
+    for (let i = 0; i < 12; i++) {
+      const d = new Date(year, i, 1);
+      periods.push(format(d, "MMM")); // Jan, Feb, Mar...
+    }
+
+    startDate = startOfYear(today);
+    endDate = endOfYear(today);
   }
 
-  const [currentRevenueData] = await Promise.all([
-    db.payment.findMany({
-      where: {
-        payment_date: {
-          gte: currentPeriodStart,
-          lte: currentPeriodEnd,
-        },
-      },
-      select: {
-        total_amount: true,
-        amount_paid: true,
-        payment_date: true,
-      },
-      orderBy: { payment_date: "asc" },
-    }),
-  ]);
+  // ────────────────────────────────────────────────
+  // 2️⃣ YEARLY → Last 5 years
+  // ────────────────────────────────────────────────
+  else if (grouping === "yearly") {
+    const year = today.getFullYear();
 
-  const revenueByPeriod = currentRevenueData.reduce<
-    { name: string; value: number }[]
-  >((acc, payment) => {
-    let period = null;
+    for (let y = year - 4; y <= year; y++) {
+      periods.push(`${y}`);
+    }
+
+    startDate = new Date(year - 4, 0, 1);
+    endDate = new Date(year, 11, 31);
+  }
+
+  // ────────────────────────────────────────────────
+  // 3️⃣ WEEKLY → Last 10 weeks (Monday–Sunday)
+  // ────────────────────────────────────────────────
+  else if (grouping === "weekly") {
+    let currentMonday = startOfWeek(today, { weekStartsOn: 1 });
+
+    // Generate last 10 weeks
+    for (let i = 0; i < 10; i++) {
+      const weekStart = subWeeks(currentMonday, i);
+      const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
+
+      periods.unshift(
+        `${format(weekStart, "MMM dd")} - ${format(weekEnd, "MMM dd")}`
+      );
+    }
+
+    startDate = subWeeks(currentMonday, 9); // start 10 weeks ago
+    endDate = endOfWeek(currentMonday, { weekStartsOn: 1 });
+  }
+
+  else {
+    throw new Error("Invalid grouping");
+  }
+
+  // ────────────────────────────────────────────────
+  // Fetch revenue from database
+  // ────────────────────────────────────────────────
+  const payments = await db.payment.findMany({
+    where: {
+      payment_date: {
+        gte: startDate,
+        lte: endDate,
+      },
+    },
+    select: {
+      amount_paid: true,
+      payment_date: true,
+    },
+  });
+
+  // ────────────────────────────────────────────────
+  // Initialize response with 0 values
+  // ────────────────────────────────────────────────
+  const revenueByPeriod = periods.map((p) => ({
+    name: p,
+    value: 0,
+  }));
+
+  // ────────────────────────────────────────────────
+  // Fill values
+  // ────────────────────────────────────────────────
+  payments.forEach((payment) => {
+    let key = "";
+
     if (grouping === "monthly") {
+      key = format(payment.payment_date, "MMM");
+    }
+
+    if (grouping === "yearly") {
+      key = format(payment.payment_date, "yyyy");
+    }
+
+    if (grouping === "weekly") {
       const weekStart = startOfWeek(payment.payment_date, { weekStartsOn: 1 });
       const weekEnd = endOfWeek(payment.payment_date, { weekStartsOn: 1 });
 
-      period = `${format(weekStart, "MMM dd")} - ${format(weekEnd, "MMM dd")}`;
-    } else period = format(payment.payment_date, periodFormat);
-
-    const existing = acc.find((item) => item.name === period);
-    if (existing) {
-      existing.value += payment.amount_paid;
-    } else {
-      acc.push({ name: period, value: payment.amount_paid });
+      key = `${format(weekStart, "MMM dd")} - ${format(weekEnd, "MMM dd")}`;
     }
-    return acc;
-  }, []);
+
+    const bucket = revenueByPeriod.find((b) => b.name === key);
+    if (bucket) bucket.value += payment.amount_paid;
+  });
 
   return {
     category: grouping,
