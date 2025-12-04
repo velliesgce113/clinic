@@ -34,7 +34,6 @@ const columns = [
   {
     header: "Actions",
     key: "actions",
-    className: "text-right",
   }
 ];
 
@@ -93,7 +92,7 @@ export default function ReferralListClient({
         <td className="hidden lg:table-cell py-3">
           {format(new Date(item.created_at), 'dd MMM yyyy')}
         </td>
-        <td className="py-3 text-right">
+        <td >
           <Button size="sm" variant="outline"
             onClick={() => openReferalModal('view', item)}
           >
