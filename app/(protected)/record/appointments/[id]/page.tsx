@@ -26,31 +26,6 @@ const Page = async (props: ParamsProps) => {
   const { id } = params;
   const { data } = await getAppointmentWithMedicalRecordById(Number(id));
   const cat = (searchParams?.cat || 'charts') as String;
-  const prefill = {
-    patient: {
-      id: 'PID-123',
-      name: 'John Doe',
-      age: 32,
-      gender: 'Male',
-      phone: '+91...',
-      address: '...',
-    },
-    referringDoctor: {
-      name: 'Dr. Priya Sharma',
-      qualification: 'MBBS',
-      department: 'General',
-      phone: '+91...',
-    },
-    hospital: {
-      name: 'CityCare Clinic',
-      address: '...',
-      phone: '...',
-      logoUrl: '/logo.png',
-    },
-    diagnosis: 'Viral fever with mild dehydration',
-    symptoms: 'Fever, body ache, cough',
-    vitals: { bp: '120/80', pulse: 78, temperature: 101.5, spo2: 98 },
-  };
 
   return (
     <div className="px-0 md:p-2 flex flex-col-reverse lg:flex-row w-full min-h-screen gap-4">

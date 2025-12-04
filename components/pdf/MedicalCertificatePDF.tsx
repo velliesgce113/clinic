@@ -156,7 +156,7 @@ export default function MedicalCertificatePDF({ data }: { data: any }) {
             ______________________________
           </Text>
 
-          <Text style={styles.doctorText}>Name: {doctorDetails?.name}</Text>
+          <Text style={styles.doctorText}>Name: Dr.{doctorDetails?.name}</Text>
           <Text style={styles.doctorText}>
             Specialization: {doctorDetails?.details?.specialization}
           </Text>
