@@ -146,9 +146,9 @@ export default function DoctorDashboardClient({
       } else if (!isActive) {
         toast.success(
           res.message ||
-            (isActive
-              ? 'Consultation stopped successfully'
-              : 'Consultation started successfully'),
+          (isActive
+            ? 'Consultation stopped successfully'
+            : 'Consultation started successfully'),
         );
       }
     } else {
@@ -163,9 +163,9 @@ export default function DoctorDashboardClient({
     if (res?.success) {
       toast.success(
         res.message ||
-          (isActive
-            ? 'Consultation stopped successfully'
-            : 'Consultation started successfully'),
+        (isActive
+          ? 'Consultation stopped successfully'
+          : 'Consultation started successfully'),
       );
       fetchConsultationStatus();
       router.refresh();
@@ -173,9 +173,9 @@ export default function DoctorDashboardClient({
       fetchConsultationStatus();
       toast.error(
         res?.message ||
-          (isActive
-            ? 'Failed to stop consultation'
-            : 'Failed to start consultation'),
+        (isActive
+          ? 'Failed to stop consultation'
+          : 'Failed to start consultation'),
       );
     }
   };
@@ -262,50 +262,59 @@ export default function DoctorDashboardClient({
             </CardHeader>
 
             <CardContent className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-green-600/25 flex items-center justify-center text-green-600">
-                  <CardIcon icon={ListOrdered} />
-                </div>
-                <div>
-                  <p className="font-semibold">
-                    {upcomingToken?.patient?.first_name}{' '}
-                    {upcomingToken?.patient?.last_name}
-                  </p>
-                  <p className="text-xs text-gray-500 capitalize">
-                    {upcomingToken?.patient?.gender}
-                  </p>
-                </div>
-              </div>
+              {
+                upcomingToken ? <>
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-full bg-green-600/25 flex items-center justify-center text-green-600">
+                      <CardIcon icon={ListOrdered} />
+                    </div>
+                    <div>
+                      <p className="font-semibold">
+                        {upcomingToken?.patient?.first_name}{' '}
+                        {upcomingToken?.patient?.last_name}
+                      </p>
+                      <p className="text-xs text-gray-500 capitalize">
+                        {upcomingToken?.patient?.gender}
+                      </p>
+                    </div>
+                  </div>
 
-              <div className="grid grid-cols-2 gap-2 text-sm">
-                <div className="flex items-center gap-2">
-                  <Hash className="w-4 h-4 text-green-600" />
-                  <span>Token: {upcomingToken?.token_number}</span>
-                </div>
-                <div className="flex items-center gap-2 col-span-2">
-                  <CalendarDays className="w-4 h-4 text-green-600" />
-                  <span>
-                    {new Date(
-                      upcomingToken?.appointment?.appointment_date ?? '',
-                    ).toLocaleDateString('en-IN', {
-                      day: '2-digit',
-                      month: 'short',
-                      year: 'numeric',
-                    })}
-                  </span>
-                </div>
-              </div>
+                  <div className="grid grid-cols-2 gap-2 text-sm">
+                    <div className="flex items-center gap-2">
+                      <Hash className="w-4 h-4 text-green-600" />
+                      <span>Token: {upcomingToken?.token_number || "-"}</span>
+                    </div>
+                    <div className="flex items-center gap-2 col-span-2">
+                      <CalendarDays className="w-4 h-4 text-green-600" />
+                      <span>
+                        {new Date(
+                          upcomingToken?.appointment?.appointment_date ?? '',
+                        ).toLocaleDateString('en-IN', {
+                          day: '2-digit',
+                          month: 'short',
+                          year: 'numeric',
+                        })}
+                      </span>
+                    </div>
+                  </div>
+                </> : <p className="text-lg text-gray-500 capitalize">
+                  No Tokens
+                </p>
+              }
+
             </CardContent>
+            {
+              upcomingToken && <CardFooter className="pb-3 flex items-center justify-between text-sm text-gray-500">
+                <p>
+                  Status:{' '}
+                  <span className="font-semibold text-green-600">
+                    {upcomingToken?.status}
+                  </span>
+                </p>
+                <p>{upcomingToken?.appointment?.type}</p>
+              </CardFooter>
+            }
 
-            <CardFooter className="pb-3 flex items-center justify-between text-sm text-gray-500">
-              <p>
-                Status:{' '}
-                <span className="font-semibold text-green-600">
-                  {upcomingToken?.status}
-                </span>
-              </p>
-              <p>{upcomingToken?.appointment?.type}</p>
-            </CardFooter>
           </Card>
         </div>
       </div>

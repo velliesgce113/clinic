@@ -85,9 +85,9 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
       type === 'create'
         ? await createNewPatient({ ...values, img: imgURL?.secure_url || '' })
         : await updatePatient(
-            { ...values, img: imgURL?.secure_url || '' },
-            userId!,
-          );
+          { ...values, img: imgURL?.secure_url || '' },
+          userId!,
+        );
 
     setLoading(false);
     if (res?.success) {
@@ -198,7 +198,7 @@ export const NewPatientForm = ({ data, type, physiciansData }: DataProps) => {
                   type="input"
                   control={form.control}
                   name="phone"
-                  placeholder="9225600735"
+                  placeholder="+609876543234"
                   label="Contact Number"
                 />
                 <CustomInput
