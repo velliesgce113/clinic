@@ -121,7 +121,7 @@ export default function PatientListClient({
         <td className="hidden md:table-cell">{item?.gender}</td>
         <td className="hidden md:table-cell">{item?.phone}</td>
         <td className="hidden lg:table-cell">{item?.email}</td>
-        <td className="hidden xl:table-cell">{item?.address}</td>
+        <td className="hidden xl:table-cell max-w-[200px] whitespace-normal break-words">{item?.address}</td>
       
         <td>
           <div className="flex items-center gap-2">
