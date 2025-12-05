@@ -122,7 +122,7 @@ export default function AppointmentListClient({
     return (
       <tr
         key={item?.id}
-        className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
+        className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50 [&>td]:px-2"
       >
         <td className="flex items-center gap-2 md:gap-4 py-2 xl:py-4">
           <ProfileImage

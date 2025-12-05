@@ -126,15 +126,7 @@ export default function PurchaseInvoiceDocument({ data }) {
     <Document>
       <Page size="A4" style={styles.page}>
         {/* HEADER */}
-        <View style={styles.header}>
-          <Image style={styles.logo} src="/logo.png" />
-          <View style={styles.companyInfo}>
-            <Text style={styles.companyName}>Your Hospital Name</Text>
-            <Text style={styles.companyDetails}>123 Main Road, Chennai</Text>
-            <Text style={styles.companyDetails}>+91 98765 43210</Text>
-            <Text style={styles.companyDetails}>info@hospital.com</Text>
-          </View>
-        </View>
+         <Image src="/certificate_header.png" style={styles.headerImage} />
 
         {/* TITLE */}
         <Text style={styles.title}>Invoice</Text>

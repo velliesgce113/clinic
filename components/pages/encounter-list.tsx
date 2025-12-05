@@ -132,7 +132,7 @@ export default function EncounterListClient({
     return (
       <tr
         key={item?.id}
-        className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
+        className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50 [&>td]:px-2"
       >
         <td className="flex items-center gap-4 p-4">
           <ProfileImage

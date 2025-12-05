@@ -8,7 +8,7 @@ export const Table = ({ columns, renderRow, data }: TableProps) => {
   return (
     <table className="w-full mt-4 ">
       <thead>
-        <tr className="text-left text-sm lg:uppercase">
+        <tr className="text-left text-sm lg:uppercase [&>th]:px-2">
           {columns?.map((col) => (
             <th key={col.key} className={col?.className}>
               {col.header}
