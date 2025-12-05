@@ -1,21 +1,15 @@
 import { BriefcaseBusiness } from "lucide-react";
-import Link from "next/link";
-
-import ActionDialog from "@/components/dialogs/action-dialog";
 import { Pagination } from "@/components/pagination";
-import SearchInput from "@/components/search-input";
 import { Table } from "@/components/tables/table";
-import { Card } from "@/components/ui/card";
 import { getFormatTime } from "@/utils";
 import { isAuthenticatedUser } from "@/utils/is-authenticated";
-import { checkRole } from "@/utils/roles";
 import { getAuditLogs } from "@/utils/services/audit-logs";
 import { DATA_LIMIT } from "@/utils/settings";
 import { AuditLog } from "@prisma/client";
 
 const columns = [
   {
-    header: "User ID",
+    header: "User Name",
     key: "user_id",
     className: "hidden md:table-cell",
   },
@@ -43,7 +37,6 @@ const AuditLogPage = async (props: {
 
   const searchParams = await props.searchParams;
   const page = (searchParams?.p || "1") as string;
-  const isAdmin = await checkRole("ADMIN");
 
   const { data, totalRecord, currentPage, totalPages } = await getAuditLogs({
     page,

@@ -17,11 +17,10 @@ import { ProfileImage } from '@/components/profile-image';
 import SearchInput from '@/components/search-input';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ENCOUNTER_STATUS } from '@/utils';
-import { formatDate, formatPhoneNumber } from '@/utils';
+import { formatDate } from '@/utils';
 import { UserStatus } from '@/components/status';
 import { formatDateTime } from '@/utils';
 import ActionDialog from '@/components/dialogs/action-dialog';
-import { Card } from '@/components/ui/card';
 
 const columns = [
   {
@@ -134,7 +133,7 @@ export default function StaffListClient({
         </td>
         <td>
           <div className="flex items-center gap-2">
-            <ActionDialog type="staff" data={item} />
+            <ActionDialog type="staff" data={{...item, isAdmin}} />
             {isAdmin && (
               <Button
                 variant="outline"

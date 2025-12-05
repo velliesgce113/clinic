@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8" />
-    <title>Welcome to IHIS</title>
+    <title>Password Reset - IHIS</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -31,13 +31,6 @@
             line-height: 1.6;
         }
 
-        a {
-            color: #0b5394;
-            text-decoration: none;
-            font-weight: 500;
-        }
-
-
         .credentials {
             background-color: #f0f7ff;
             border-left: 4px solid #0b5394;
@@ -45,26 +38,6 @@
             border-radius: 6px;
             margin-top: 15px;
         }
-
-        .verify-container {
-            text-align: center;
-            margin: 20px 0;
-        }
-
-        .verify-btn {
-            display: inline-block;
-            background-color: #0b5394;
-            color: #ffffff !important;
-            padding: 12px 24px;
-            border-radius: 6px;
-            font-weight: 600;
-            text-decoration: none;
-        }
-
-        .verify-btn:hover {
-            opacity: 0.9;
-        }
-
 
         .footer {
             margin-top: 30px;
@@ -83,39 +56,31 @@
 
 <body>
     <div class="container">
-        <h2>Welcome to IHIS</h2>
+        <h2>Password Reset Successful</h2>
 
         <p>Hi <strong>{{fullName}}</strong>,</p>
 
         <p>
-            Welcome aboard! Your staff account has been successfully created in the
-            <strong>Clinic Hospital Management System</strong>.
+            Your password for the <strong>IHIS Hospital Management System</strong> has been
+            successfully reset by the administrator.
         </p>
 
-        <p>
-            You can now log in to manage your daily tasks, appointments, and other
-            hospital operations. Please use the credentials below to access your
-            account:
-        </p>
+        <p>Please use the new temporary password below to log in:</p>
 
         <div class="credentials">
-            <p><strong>Username:</strong> {{email}}</p>
-            <p><strong>Password:</strong> {{password}}</p>
-        </div>
-
-        <div class="verify-container">
-            <a class="verify-btn" href="{{appUrl}}">Verify Account</a>
+            <p><strong>Email:</strong> {{email}}</p>
+            <p><strong>New Password:</strong> {{password}}</p>
         </div>
 
         <p>
-            For your security, please change your password after your first login.
+            For security reasons, please change this password immediately after logging in.
         </p>
 
-        <p>Warm regards,<br /><strong>The IHIS Admin Team</strong></p>
+        <p>Regards,<br /><strong>IHIS Admin Team</strong></p>
 
         <div class="footer">
             <p>
-                Need help? <a href="mailto:support@geto.ai">support@geto.ai</a>
+                Need help? <a href="mailto:support@ihis.com">support@ihis.com</a>
             </p>
         </div>
     </div>

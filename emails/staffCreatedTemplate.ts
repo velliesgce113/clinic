@@ -109,7 +109,7 @@ export const staffCreatedTemplate = `
 
       <div class="footer">
         <p>
-          Need help? <a href="mailto:support@geto.ai">support@geto.ai</a>
+          Need help? <a href="mailto:support@ihis.com">support@ihis.com</a>
         </p>
       </div>
     </div>

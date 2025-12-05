@@ -78,8 +78,7 @@ export const medicalCertificateTemplate = `
       <p>Regards,<br><strong>IHIS Team</strong></p>
 
       <div class="footer">
-        Need help? Contact us at 
-        <a href="mailto:support@geto.ai">support@geto.ai</a>
+          Need help? <a href="mailto:support@ihis.com">support@ihis.com</a>
       </div>
 
     </div>

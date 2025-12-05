@@ -6,9 +6,8 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { FaQuestion } from 'react-icons/fa6';
 import { toast } from 'sonner';
-
 import { deleteDataById } from '@/app/actions/general-actions';
-
+import ResendPasswordButton from "@/components/dialogs/resend-password-button";
 import { SmallCard } from '../cards/small-card';
 import { ProfileImage } from '../profile-image';
 import { Table } from '../tables/table';
@@ -20,7 +19,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '../ui/dialog';
-import { deletePrescription } from '@/app/actions/medical';
 
 interface BaseActionDialogProps {
   data?: any;
@@ -30,15 +28,15 @@ interface BaseActionDialogProps {
 
 type ActionDialogProps =
   | (BaseActionDialogProps & {
-      type: 'doctor' | 'staff' | 'bill' | 'patientBills';
-      deleteType?: never;
-      onActionComplete?: () => void; // 👈 new
-    })
+    type: 'doctor' | 'staff' | 'bill' | 'patientBills';
+    deleteType?: never;
+    onActionComplete?: () => void; // 👈 new
+  })
   | (BaseActionDialogProps & {
-      type: 'delete';
-      deleteType: DeleteType;
-      onActionComplete?: () => void;
-    });
+    type: 'delete';
+    deleteType: DeleteType;
+    onActionComplete?: () => void;
+  });
 
 const columns = [
   {
@@ -192,6 +190,11 @@ const ActionDialog = ({
                 <span className="capitalize text-blue-500 text-sm">
                   Full-Time
                 </span>
+                {data?.isAdmin && (
+                  <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2 border-red-400">
+                    <ResendPasswordButton userId={data?.id} />
+                  </div>
+                )}
               </div>
             </div>
           </div>

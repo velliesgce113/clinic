@@ -8,10 +8,13 @@ import { RecentAppointments } from "@/components/tables/recent-appointment";
 import { Card } from "@/components/ui/card";
 import { isAuthenticatedUser } from "@/utils/is-authenticated";
 import { getDoctorById } from "@/utils/services/doctor";
+import { checkRole } from '@/utils/roles';
+import ResendPasswordButton from "@/components/dialogs/resend-password-button";
 
 const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
   await isAuthenticatedUser();
 
+  const isAdmin = await checkRole('ADMIN');
   const params = await props.params;
   const { data, totalAppointment } = await getDoctorById(params.id);
 
@@ -56,6 +59,13 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
                   <MdLocalPhone className="text-lg" />
                   <span className="flex-1">{data?.phone || '-'}</span>
                 </div>
+                
+
+                {isAdmin && (
+                  <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2 border-red-400">
+                    <ResendPasswordButton userId={data?.id} />
+                  </div>
+                )}
               </div>
             </div>
           </Card>

@@ -8,9 +8,10 @@ import db from '@/lib/db';
 import { LoginSchema } from '@/lib/schema';
 import { UserStatus } from '@prisma/client';
 import { auth } from '@/lib/auth';
-import { passwordBcrypt } from '@/lib/bcrypt';
 import { compare } from 'bcryptjs';
 import { createAuditLog } from '@/app/actions/audit-logs';
+import { passwordBcrypt, generateStrongPassword } from '@/lib/bcrypt';
+import { resendPasswordEmail } from '@/lib/mailer';
 
 export const login = async (data: any) => {
   try {
@@ -216,5 +217,52 @@ export async function updatePassword(formData: {
   } catch (error) {
     console.error('Error updating password:', error);
     return { status: 500, message: 'Failed to update password' };
+  }
+}
+
+export async function resendPassword(userId: number) {
+  try {
+    const { userId: performedBy } = await auth();
+    // 1️⃣ Find User
+    const user = await db.user.findUnique({
+      where: { id: userId },
+      select: { id: true, email: true, name: true }
+    });
+
+    if (!user) {
+      return { status: 404, message: "User not found" };
+    }
+
+    // 2️⃣ Create new password
+    const password = await generateStrongPassword();
+    const hashedPassword = await passwordBcrypt(password);
+
+    // 3️⃣ Update database
+    await db.user.update({
+      where: { id: userId },
+      data: { password: hashedPassword }
+    });
+
+    // 4️⃣ Send email
+    await resendPasswordEmail({
+      name: user.name,
+      email: user.email,
+      password: password
+    });
+
+    // 5️⃣ Add Audit Log
+    await createAuditLog({
+      userId: performedBy,      // who performed the action (ADMIN)
+      recordId: String(user?.id),        // whose password was reset
+      action: "UPDATE",
+      model: "USER",
+      details: `Password resent to ${user.email}`
+    });
+
+    return { success: true, message: "New password sent to email" };
+  } catch (err) {
+    console.error("Resend password error:", err);
+
+    return { success: false, message: "Failed to reset password" };
   }
 }

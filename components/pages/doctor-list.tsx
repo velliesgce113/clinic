@@ -8,7 +8,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from '@/components/ui/sheet';
-import { Plus, Edit, X, Users, UserPlus } from 'lucide-react';
+import { Plus, Edit, X, Users } from 'lucide-react';
 import DoctorForm from '@/components/forms/doctor-form'
 import { Table } from '@/components/tables/table';
 import { Pagination } from '@/components/pagination';
@@ -21,7 +21,6 @@ import { ENCOUNTER_STATUS } from '@/utils';
 import { formatDate, formatPhoneNumber } from '@/utils';
 import { UserStatus } from '@/components/status';
 import { formatDateTime } from '@/utils';
-import { Card } from '@/components/ui/card';
 
 const columns = [
   {

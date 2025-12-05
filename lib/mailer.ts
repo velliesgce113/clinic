@@ -5,6 +5,7 @@ import Hogan from 'hogan.js';
 import dotenv from 'dotenv';
 
 import { staffCreatedTemplate } from '@/emails/staffCreatedTemplate';
+import { resendPasswordTemplate } from '@/emails/resendPasswordTemplate';
 import { medicalCertificateTemplate } from '@/emails/medicalCertificateTemplate';
 
 dotenv.config();
@@ -89,5 +90,26 @@ export async function sendMedicalCertificateFormEmail(payload: any) {
   } catch (error) {
     console.error('❌ Error sending medical certificate:', error);
     return { success: false, error };
+  }
+}
+
+export async function resendPasswordEmail(htmlData: any) {
+  try {
+
+    const compiledTemplate = Hogan.compile(resendPasswordTemplate);
+    const htmlToSend = compiledTemplate.render({
+      fullName: htmlData.name,
+      email: htmlData.email,
+      password: htmlData.password,
+    });
+
+    await transporter.sendMail({
+      from: `${SMTP_FROM_NAME} <${SMTP_FROM_EMAIL}>`,
+      to: htmlData.email.toLowerCase(),
+      subject: 'Your password has been reset',
+      html: htmlToSend,
+    });
+  } catch (error) {
+    console.error('❌ Error sending staff created email:', error);
   }
 }
