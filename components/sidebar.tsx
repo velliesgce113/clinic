@@ -1,7 +1,6 @@
 'use client';
 
 import {
-  Bell,
   ClipboardPlus,
   LayoutDashboard,
   List,
@@ -16,16 +15,12 @@ import {
   UserRound,
   Users,
   UsersRound,
-  Airplay,
   Stethoscope,
   BookOpen,
   FileText,
-  ScrollText,
-  HeartHandshake
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LogoutButton } from './logout-button';
 import { Card } from './ui/card';
 import Image from 'next/image';
 
@@ -35,16 +30,6 @@ const ACCESS_LEVELS_ALL = [
   'nurse',
   'laboratory',
   'patient',
-  'pharmacy',
-  'account',
-  'reception',
-];
-
-const STAFF_ONLY = [
-  'admin',
-  'doctor',
-  'nurse',
-  'laboratory',
   'pharmacy',
   'account',
   'reception',
@@ -98,12 +83,6 @@ export const Sidebar = (userRole: any) => {
     {
       label: 'Manage',
       links: [
-        // {
-        //   name: 'Users',
-        //   href: '/record/users',
-        //   access: ['admin'],
-        //   icon: Users,
-        // },
         {
           name: 'Doctors',
           href: '/record/doctors',
@@ -143,13 +122,6 @@ export const Sidebar = (userRole: any) => {
           access: ['admin', 'reception', 'doctor', 'nurse'],
           icon: Stethoscope,
         },
-        // {
-        //   name: 'Prescriptions',
-        //   href: '/pharmacy/prescriptions',
-        //   activePaths: ['/pharmacy/prescriptions'],
-        //   access: ['admin', 'pharmacy'],
-        //   icon: ClipboardPlus,
-        // },
         {
           name: 'Appointments',
           href: '/pharmacy/appointment',
@@ -163,12 +135,6 @@ export const Sidebar = (userRole: any) => {
           access: ['admin', 'pharmacy'],
           icon: Pill,
         },
-        // {
-        //   name: 'Drugs Issued',
-        //   href: '/pharmacy/drug-issuance',
-        //   access: ['admin', 'pharmacy'],
-        //   icon: HeartHandshake,
-        // },
         {
           name: 'Medical Records',
           href: '/record/medical-records',
@@ -249,18 +215,6 @@ export const Sidebar = (userRole: any) => {
           access: ['patient'],
           icon: Receipt,
         },
-        // {
-        //   name: 'Leaves',
-        //   href: '/admin/leaves',
-        //   access: ['admin'],
-        //   icon: List,
-        // },
-        // {
-        //   name: 'Leaves',
-        //   href: '/record/leaves',
-        //   access: STAFF_ONLY.slice(1),
-        //   icon: List,
-        // },
         {
           name: 'Invoices',
           href: '/pharmacy/invoices',
@@ -281,29 +235,6 @@ export const Sidebar = (userRole: any) => {
         },
       ],
     },
-    // {
-    //   label: 'System',
-    //   links: [
-    //     {
-    //       name: 'Notifications',
-    //       href: '/notifications',
-    //       access: ACCESS_LEVELS_ALL,
-    //       icon: Bell,
-    //     },
-    //     {
-    //       name: 'Audit Logs',
-    //       href: '/admin/audit-logs',
-    //       access: ['admin'],
-    //       icon: Logs,
-    //     },
-    //     {
-    //       name: 'Settings',
-    //       href: '/admin/system-settings',
-    //       access: ['admin'],
-    //       icon: Settings,
-    //     },
-    //   ],
-    // },
   ];
 
   return (
@@ -318,12 +249,6 @@ export const Sidebar = (userRole: any) => {
               </span>
               {section.links.map((item) => {
                 if (item.access.includes(role)) {
-                  // const isActive = pathname === item.href;
-                  // const isActive = item.activePaths
-                  //   ? item.activePaths.some((path: string) =>
-                  //       pathname.startsWith(path),
-                  //     )
-                  //   : pathname === item.href;
 
                   const isActive = item.activePaths
                     ? item.activePaths.some(
@@ -353,7 +278,6 @@ export const Sidebar = (userRole: any) => {
           ))}
         </div>
       </div>
-      {/* <LogoutButton /> */}
     </Card>
   );
 };
