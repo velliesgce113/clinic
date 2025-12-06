@@ -100,7 +100,7 @@ export async function appointmentAction(
           appointment_id: appointment.id,
         },
         data: {
-          status: 'COMPLETED',
+          status: status === AppointmentStatus.CANCELLED ? "CANCELLED" : 'COMPLETED',
         },
       });
       const encounter: any = await db.queueToken.findFirst({

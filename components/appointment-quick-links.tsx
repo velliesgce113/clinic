@@ -58,6 +58,22 @@ export const AppointmentQuickLinks = ({
 
   return (
     <Card className="w-full rounded-xl shadow-none">
+
+      {userRole.toUpperCase() === 'DOCTOR' && (
+        <div className="flex justify-center mt-4">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              viewAppointmentModal('view', appointmentId?.toString());
+            }}
+            className="bg-green-500 text-white hover:bg-green-600 px-4 py-2 rounded-lg shadow-md"
+          >
+            Complete Appointment
+          </Button>
+        </div>
+      )}
+
       <CardHeader>
         <CardTitle className="text-lg text-gray-500">Quick Links</CardTitle>
       </CardHeader>
@@ -79,18 +95,7 @@ export const AppointmentQuickLinks = ({
           </Link>
         )}
 
-        {userRole.toUpperCase() === 'DOCTOR' && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              viewAppointmentModal('view', appointmentId?.toString());
-            }}
-            className="bg-green-200"
-          >
-            Complete Appointment
-          </Button>
-        )}
+
 
         <Link
           href="?cat=medical-history"
@@ -141,23 +146,23 @@ export const AppointmentQuickLinks = ({
         )}
         {(userRole.toUpperCase() === 'NURSE' ||
           userRole.toUpperCase() === 'RECEPTION') && (
-          <>
+            <>
 
-            <Link
-              href="?cat=bills"
-              className="px-2 md:px-4 py-2 rounded-lg bg-sky-600/10 text-sky-600"
-            >
-              Medical Bills
-            </Link>
+              <Link
+                href="?cat=bills"
+                className="px-2 md:px-4 py-2 rounded-lg bg-sky-600/10 text-sky-600"
+              >
+                Medical Bills
+              </Link>
 
-            <Link
-              href="?cat=payments"
-              className="px-2 md:px-4 py-2 rounded-lg bg-pink-600/10 text-pink-600"
-            >
-              Payments
-            </Link>
-          </>
-        )}
+              <Link
+                href="?cat=payments"
+                className="px-2 md:px-4 py-2 rounded-lg bg-pink-600/10 text-pink-600"
+              >
+                Payments
+              </Link>
+            </>
+          )}
 
         {isPatient && <ReviewForm staffId={staffId!} />}
         <Sheet open={openAppointment} onOpenChange={setOpenAppointment}>

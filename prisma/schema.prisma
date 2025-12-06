@@ -50,6 +50,7 @@ enum QueueStatus {
   WAITING
   IN_PROGRESS
   COMPLETED
+  CANCELLED
 }
 
 enum PaymentMethod {
@@ -617,7 +618,6 @@ model ReferralLetter {
 
   appointment Appointment @relation(fields: [appointment_id], references: [id])
   patient     Patient     @relation(fields: [patient_id], references: [id])
-  
 }
 
 model MedicalCertificate {
