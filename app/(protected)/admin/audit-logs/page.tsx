@@ -1,11 +1,12 @@
 import { BriefcaseBusiness } from "lucide-react";
 import { Pagination } from "@/components/pagination";
 import { Table } from "@/components/tables/table";
-import { getFormatTime } from "@/utils";
+import {  formatDateTime } from "@/utils";
 import { isAuthenticatedUser } from "@/utils/is-authenticated";
 import { getAuditLogs } from "@/utils/services/audit-logs";
 import { DATA_LIMIT } from "@/utils/settings";
 import { AuditLog } from "@prisma/client";
+
 
 const columns = [
   {
@@ -46,7 +47,7 @@ const AuditLogPage = async (props: {
   const renderRow = (item: AuditLog) => (
     <tr
       key={item?.id}
-      className="border-b border-gray-200 dark:border-gray-800 even:bg-blue-50  dark:even:bg-transparent text-sm hover:bg-slate-50 dark:hover:bg-gray-900 cursor-pointer"
+      className="border-b border-gray-200 dark:border-gray-800 even:bg-blue-50  dark:even:bg-transparent text-sm hover:bg-slate-50 dark:hover:bg-gray-900 cursor-pointer [&>td]:px-2"
     >
       <td className="flex items-center gap-2 md:gap-4 py-2 xl:py-4">
         {item?.user?.name}
@@ -54,7 +55,7 @@ const AuditLogPage = async (props: {
 
       <td className="hidden md:table-cell">{item?.action}</td>
       <td className="hidden md:table-cell capitalize">
-        {getFormatTime(item?.created_at)}
+        {formatDateTime(String(item?.created_at))}
       </td>
 
       <td className="hidden xl:table-cell w-[50%]">

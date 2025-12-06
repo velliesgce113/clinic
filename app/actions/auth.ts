@@ -32,6 +32,9 @@ export const login = async (data: any) => {
 
     if (user.status === 'PENDING') {
       return { success: false, error: true, msg: 'Please verify your email.' };
+    } 
+    if (user.status === 'INACTIVE') {
+      return { success: false, error: true, msg: 'Your account inactive. Please contact admin.' };
     }
 
     // 3️⃣ Compare password

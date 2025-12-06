@@ -32,6 +32,7 @@ export const createDoctor = async (data: any) => {
     const hashedPassword = await passwordBcrypt(password);
     let userData = validatedData;
     delete userData.password;
+
     const user = await db.user.create({
       data: {
         name: userData.name,
@@ -39,6 +40,7 @@ export const createDoctor = async (data: any) => {
         phone: userData.phone,
         email: userData.email,
         password: hashedPassword,
+        status: validatedData.status as UserStatus,
         details: userData,
         colorCode: generateRandomColor(),
       },

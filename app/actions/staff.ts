@@ -35,6 +35,7 @@ export const createStaff = async (data: any) => {
         phone: userData.phone,
         email: userData.email,
         password: hashedPassword,
+        status: validatedData.status as UserStatus, // ensure enum
         details: userData,
         colorCode: generateRandomColor(),
       },

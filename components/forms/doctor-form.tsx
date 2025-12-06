@@ -61,7 +61,7 @@ export default function DoctorForm({
       address: data?.details?.address || '',
       department: data?.department || '',
       img: data?.img || '',
-      status: data?.status || 'INACTIVE',
+      status: data?.status || 'ACTIVE',
     },
   });
 
@@ -206,9 +206,11 @@ export default function DoctorForm({
             />
           </div>
 
-          <Button type="submit" className="w-full" disabled={isLoading}>
-            {type === 'create' ? 'Create Doctor' : 'Update Doctor'}
-          </Button>
+          <div className="flex justify-end ">
+            <Button type="submit" className="" disabled={isLoading}>
+              {type === 'create' ? 'Create Doctor' : 'Update Doctor'}
+            </Button>
+          </div>
         </form>
       </Form>
     </div>

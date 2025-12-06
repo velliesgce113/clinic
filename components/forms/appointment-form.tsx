@@ -54,7 +54,7 @@ export default function AppointmentForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [physicians, setPhysicians] = useState<Doctor[] | undefined>(doctors);
 
-  const appointmentTimes = generateTimes(8, 17, 30);
+  const appointmentTimes = generateTimes(8, 23.30, 30);
 
   const patientName = `${data?.first_name} ${data?.last_name}`;
 

@@ -179,6 +179,7 @@ export const AddBills = ({ isAdd, editData, id, appId, servicesData }: DataProps
                   name="unit_cost"
                   placeholder=""
                   label="Unit Cost"
+                  disabled={true}
                 />
               </div>
 
@@ -196,6 +197,7 @@ export const AddBills = ({ isAdd, editData, id, appId, servicesData }: DataProps
                   name="total_cost"
                   placeholder="0.00"
                   label="Total Cost"
+                  disabled={true}
                 />
               </div>
 

@@ -4,6 +4,16 @@ export const DATA_LIMIT = 10;
 
 export const SPECIALIZATION = [
   {
+    label: "General Physician",
+    value: "general physician",
+    department: "General Physician",
+  },
+  {
+    label: "Cardiologist",
+    value: "cardiologist",
+    department: "Cardiovascular",
+  },
+  {
     label: "Cardiologist",
     value: "cardiologist",
     department: "Cardiovascular",
@@ -97,6 +107,11 @@ export const SPECIALIZATION = [
     label: "Geriatrician",
     value: "geriatrician",
     department: "Geriatrics",
+  },
+  {
+    label: "Others",
+    value: "others",
+    department: "Others",
   },
 ];
 

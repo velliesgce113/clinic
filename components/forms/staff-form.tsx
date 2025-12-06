@@ -46,7 +46,7 @@ export default function StaffForm({
       department: data?.department || '',
       img: data?.img || '',
       password: '',
-      status: data?.status || UserStatus.PENDING,
+      status: data?.status || UserStatus.ACTIVE,
     },
   });
 
@@ -60,14 +60,14 @@ export default function StaffForm({
       const res =
         type === 'update'
           ? await updateStaff(data?.id, {
-              ...values,
-            })
+            ...values,
+          })
           : await createStaff({ ...values });
 
       if (res.success) {
         toast.success(
           res.msg ||
-            `${type === 'update' ? 'Updated' : 'Created'} successfully`,
+          `${type === 'update' ? 'Updated' : 'Created'} successfully`,
         );
         form.reset();
         onSuccess?.();
@@ -150,9 +150,11 @@ export default function StaffForm({
             selectList={STATUS}
           />
 
-          <Button type="submit" disabled={isLoading} className="w-full">
-            Submit
-          </Button>
+          <div className="flex justify-end ">
+            <Button type="submit" disabled={isLoading} className="">
+              {type === 'create' ? 'Create Staff' : 'Update Staff'}
+            </Button>
+          </div>
         </form>
       </Form>
     </div>
