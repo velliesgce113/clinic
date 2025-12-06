@@ -98,7 +98,7 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
         <td className="md:px-2 md:table-cell font-medium py-4">{drug?.drug?.name}</td>
         <td className="md:px-2 md:table-cell">{drug?.quantity}</td>
         <td className="md:px-2 lg:table-cell">{drug?.frequency}</td>
-        <td className="md:px-2 lg:table-cell">{drug?.duration}</td>
+        <td className="md:px-2 lg:table-cell">{drug?.duration} {drug?.durationUnit}</td>
         <td className="md:px-2 hidden lg:table-cell py-1">{drug?.instructions}</td>
 
       </tr>

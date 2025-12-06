@@ -18,6 +18,7 @@ export const ViewPrescription = ({ prescriptionData, appointment }: any) => {
       quantity: d.quantity,
       frequency: d.frequency,
       duration: d.duration,
+      durationUnit: d.durationUnit,
       instructions: d.instructions,
       description: d.drug.description,
       expiryDate: d.drug.expiryDate,

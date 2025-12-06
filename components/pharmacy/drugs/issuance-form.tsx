@@ -190,7 +190,7 @@ export const IssuanceForm = ({ prescription }: { prescription: any }) => {
                       )}
                     </TableCell>
                     <TableCell>{item?.frequency}</TableCell>
-                    <TableCell>{item?.duration} days</TableCell>
+                    <TableCell>{item?.duration} {item?.durationUnit}</TableCell>
                     <TableCell>{item?.instructions || "N/A"}</TableCell>
                   </TableRow>
                 ))}

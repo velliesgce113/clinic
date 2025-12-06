@@ -46,7 +46,7 @@ export const AppointmentAction = ({
       if (res.success) {
         let response = res?.data;
         let status = response?.status;
-        if (userRole === 'doctor' && status === 'BILLING') {
+        if (userRole === 'doctor' && (status === 'BILLING' || status === 'CANCELLED')) {
           checkAndMaintainConsultation(response?.doctor_id);
         } else if (status === 'ARRIVED') {
           const availableDoctor = await getAvailableDoctorForConsultation();

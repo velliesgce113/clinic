@@ -102,6 +102,7 @@ export const IssueAppointmentDrugs = ({
         pricePerUnit: d.drug.pricePerUnit,
         frequency: d.frequency || '',
         duration: d.duration || '',
+        durationUnit: d.durationUnit || '',
         instructions: d.instructions || '',
       })),
     );

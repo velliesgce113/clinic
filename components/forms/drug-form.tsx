@@ -39,6 +39,7 @@ const diagnosisSchema = z.object({
       instructions: z.string().optional(),
       frequency: z.string().optional(),
       duration: z.number().optional(),
+      durationUnit: z.enum(["days", "months"]).optional(),
     }),
   ),
 });
@@ -80,6 +81,7 @@ export function DrugForm({
         instructions: d.instructions || '',
         frequency: d.frequency || '',
         duration: d.duration || undefined,
+        durationUnit: d.durationUnit || "",
       })) ?? [
           {
             drugId: '',
@@ -87,6 +89,7 @@ export function DrugForm({
             instructions: '',
             frequency: '',
             duration: undefined,
+            durationUnit: "days",
           },
         ],
     },
@@ -112,9 +115,10 @@ export function DrugForm({
 
       const updatedFormData = { ...formData, drugs: updatedDrugs };
 
+      console.log({ updatedFormData });
       let result =
         isEditing ?
-          await updatePrescription(prescription?.id,updatedFormData) :
+          await updatePrescription(prescription?.id, updatedFormData) :
           await createPrescription(updatedFormData);
 
       if (result?.pres) {
@@ -170,7 +174,7 @@ export function DrugForm({
         {/* Dynamic drug fields */}
         <div className="space-y-4">
           <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold">Drug Prescription</h3>
+            <h3 className="text-lg font-semibold">Drug</h3>
             <Button
               variant="outline"
               type="button"
@@ -255,17 +259,36 @@ export function DrugForm({
                 </FormControl>
               </FormItem>
 
-              <FormItem>
-                <FormLabel>Duration</FormLabel>
-                <FormControl>
-                  <Input
-                    type="number"
-                    {...form.register(`drugs.${index}.duration`, {
-                      valueAsNumber: true,
-                    })}
-                  />
-                </FormControl>
-              </FormItem>
+              <div className="flex gap-2">
+                <FormItem className="w-full">
+                  <FormLabel>Duration</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      {...form.register(`drugs.${index}.duration`, {
+                        valueAsNumber: true,
+                      })}
+                    />
+                  </FormControl>
+                </FormItem>
+                <FormItem className="w-1/2">
+                  <FormLabel>Unit</FormLabel>
+                  <Select
+                    value={form.watch(`drugs.${index}.durationUnit`)}
+                    onValueChange={(value: any) =>
+                      form.setValue(`drugs.${index}.durationUnit`, value)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="days">Days</SelectItem>
+                      <SelectItem value="months">Months</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FormItem>
+              </div>
 
               <div className="col-span-4 mt-2 flex justify-between items-center">
                 <FormItem className="w-full">

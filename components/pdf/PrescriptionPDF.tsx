@@ -239,7 +239,7 @@ export default function PrescriptionPDF({ data }: { data: any }) {
               </View>
 
               <View style={styles.tableDuration}>
-                <Text style={styles.tableCell}>{drug.duration || '-'}</Text>
+                <Text style={styles.tableCell}>{drug.duration || '-'} {drug.durationUnit || '-'}</Text>
               </View>
 
               <View style={styles.tableInstruction}>

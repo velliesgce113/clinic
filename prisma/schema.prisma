@@ -483,6 +483,7 @@ model PrescribedDrug {
   instructions   String?
   frequency      String? // e.g., "twice daily", "after meals"
   duration       Int? // in days
+  durationUnit   String? // in days
 
   @@index([prescriptionId])
   @@index([drugId])

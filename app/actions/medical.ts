@@ -502,6 +502,7 @@ export async function createPrescription(data: {
     instructions?: string;
     frequency?: string;
     duration?: number;
+    durationUnit: string;
     pricePerUnit?: number;
   }[];
 }) {
@@ -535,6 +536,7 @@ export async function createPrescription(data: {
             instructions: d.instructions,
             frequency: d.frequency,
             duration: d.duration,
+            durationUnit: d.durationUnit,
           })),
         },
       },
@@ -575,6 +577,7 @@ export async function updatePrescription(
       instructions?: string;
       frequency?: string;
       duration?: number;
+      durationUnit:string,
       pricePerUnit?: number;
     }[];
   }
@@ -625,6 +628,7 @@ export async function updatePrescription(
         instructions: d.instructions,
         frequency: d.frequency,
         duration: d.duration,
+        durationUnit: d.durationUnit,
       })),
     });
 
