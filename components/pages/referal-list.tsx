@@ -51,6 +51,8 @@ export default function ReferralListClient({
 
   const openReferalModal = (mode: 'view', item?: any) => {
     setType(mode);
+    
+    console.log({ item });
     let pdfData = {
       patient: item?.patient,
       diagnosisHistory: item?.diagnoses,
@@ -63,6 +65,7 @@ export default function ReferralListClient({
         notes: item?.notes || "",
         speciality: item?.speciality || "",
         to_doctor_name: item?.to_doctor_name || "",
+        created_at: item.created_at,
       },
       vitalsHistory: item?.vitals
     }
@@ -76,7 +79,7 @@ export default function ReferralListClient({
     return (
       <tr
         key={item.id}
-        className="border-b border-gray-200 even:bg-slate-50 py-3"
+        className="border-b border-gray-200 even:bg-slate-50 py-3 [&>td]:px-2"
       >
         <td className=" py-3">
           {item.patient?.first_name} {item.patient?.last_name}
@@ -117,13 +120,10 @@ export default function ReferralListClient({
 
         <div className="flex w-full md:w-fit justify-between md:justify-end gap-2">
           <SearchInput />
-
-
         </div>
       </div>
       <div className="border rounded-md px-2 mt-4">
         <Table columns={columns} data={data} renderRow={renderRow} />
-
         {totalPages > 0 && (
           <Pagination
             totalPages={totalPages}
@@ -143,7 +143,7 @@ export default function ReferralListClient({
           <div className="flex justify-between mb-4">
             <SheetHeader>
               <SheetTitle>
-                Medrical Certificate
+                Referal Letter
               </SheetTitle>
             </SheetHeader>
             <div onClick={() => setOpen(false)}>

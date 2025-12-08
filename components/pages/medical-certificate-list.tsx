@@ -79,7 +79,7 @@ export default function MedicalCertificateListClient({
   const renderRow = (item: any) => {
 
     return (
-      <tr key={item.id} className="border-b border-gray-200 even:bg-slate-50">
+      <tr key={item.id} className="border-b border-gray-200 even:bg-slate-50 [&>td]:px-2">
         <td className="py-3">
           {item.patient?.first_name} {item.patient?.last_name}
         </td>

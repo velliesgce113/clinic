@@ -19,7 +19,7 @@ export const Table = ({ columns, renderRow, data }: TableProps) => {
       <tbody>
         {data?.length < 1 && (
           <tr className="">
-            <td className="text-gray-400 text-base py-10">No Data found</td>
+            <td className="text-gray-400 text-base py-10 px-2">No Data found</td>
           </tr>
         )}
 

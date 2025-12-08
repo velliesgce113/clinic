@@ -142,7 +142,7 @@ export default function ReferralLetterPDF({ data }: { data: any }) {
             <Text style={styles.longText}>
               Diagnosis: {diagnosis.diagnosis}
             </Text>
-            <Text style={styles.longText}>Symptoms: {diagnosis.symptoms}</Text>
+            <Text style={styles.longText}>Notes: {diagnosis.notes}</Text>
           </View>
         )}
 
