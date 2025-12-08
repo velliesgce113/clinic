@@ -115,7 +115,6 @@ export function DrugForm({
 
       const updatedFormData = { ...formData, drugs: updatedDrugs };
 
-      console.log({ updatedFormData });
       let result =
         isEditing ?
           await updatePrescription(prescription?.id, updatedFormData) :
