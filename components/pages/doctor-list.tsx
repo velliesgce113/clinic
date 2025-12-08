@@ -130,7 +130,7 @@ export default function DoctorListClient({
           <div>
             <h3 className="font-semibold uppercase flex items-center gap-2">
               <span
-                className={`h-2 w-2 rounded-full ${activeDoctor ? "bg-green-500" : "bg-gray-500"
+                className={`h-2 w-2 rounded-full ${activeDoctor ? "bg-green-500" : "bg-gray-300"
                   }`}
               ></span>
               {item?.name}
