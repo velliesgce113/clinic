@@ -34,6 +34,7 @@ interface DataProps {
 
 interface MedicalProps extends MedicalRecords {
   vital_signs: VitalSigns[];
+  appointment: any
 }
 export const VitalSignsCard = async ({
   id,
@@ -45,6 +46,12 @@ export const VitalSignsCard = async ({
       appointment_id: Number(id),
     },
     include: {
+      appointment: {
+        select: {
+          status: true,
+          id: true,          // optional
+        },
+      },
       vital_signs: {
         orderBy: { created_at: "desc" },
       },
@@ -70,6 +77,7 @@ export const VitalSignsCard = async ({
               doctor_id={doctor_id}
               appointment_id={id}
               medicalId={data ? data?.id.toString() : ""}
+              appointmentStatus={data?.appointment?.status}
             />
           )}
         </CardHeader>

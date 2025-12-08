@@ -46,6 +46,7 @@ if (!data) {
   );
 }
 
+  console.log({ data });
   return (
     <div>
       <div className="max-w-[425px] max-h-[95%] md:max-w-2xl 2xl:max-w-3xl p-2 overflow-y-auto">
@@ -153,7 +154,7 @@ if (!data) {
                       {data?.doctor?.name}
                     </h2>
                     <p className="flex items-center gap-2 text-gray-600 capitalize">
-                      {data?.doctor?.specialization}
+                      {data?.doctor?.details?.specialization}
                     </p>
                   </div>
                 </div>

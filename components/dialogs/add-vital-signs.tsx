@@ -26,12 +26,14 @@ interface DataProps {
   medicalId: string;
   doctor_id: string | number;
   appointment_id: string | number;
+  appointmentStatus: string
 }
 export const AddVitalSigns = ({
   patientId,
   medicalId,
   doctor_id,
   appointment_id,
+  appointmentStatus
 }: DataProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
@@ -52,19 +54,19 @@ export const AddVitalSigns = ({
       oxygen_saturation: 0,
     },
   });
-    useEffect(() => {
-      const fetchAll = async () => {
-        const session = await auth();
-        setUserId(session?.userId || null);
-      };
+  useEffect(() => {
+    const fetchAll = async () => {
+      const session = await auth();
+      setUserId(session?.userId || null);
+    };
 
-      fetchAll();
-    }, [appointment_id]);
+    fetchAll();
+  }, [appointment_id]);
 
   const handleOnSubmit = async (values: z.infer<typeof VitalSignsSchema>) => {
     try {
       setIsLoading(true);
-      const res= await addNewVitalSigns({
+      const res = await addNewVitalSigns({
         ...values,
         doctor_id: doctor_id,
         appointment_id: appointment_id,
@@ -90,15 +92,17 @@ export const AddVitalSigns = ({
     <>
       <Dialog>
         <DialogTrigger asChild>
-           {/* { doctor_id === userId && ( */}
-          <Button
-            size="sm"
-            variant="outline"
-            className="text-[14px] font-light"
-          >
-            <Plus size={22} className="text-gray-500" /> Add Vital Signs
-          </Button>
-           {/* )} */}
+          {
+            (appointmentStatus === "ARRIVED" || appointmentStatus==="SCHEDULED")?
+              <Button
+                size="sm"
+                variant="outline"
+                className="text-[14px] font-light"
+              >
+                <Plus size={22} className="text-gray-500" /> Add Vital Signs
+              </Button>
+            :<></>
+          }
         </DialogTrigger>
         <DialogContent>
           <CardHeader className="px-0">
