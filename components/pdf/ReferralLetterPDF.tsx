@@ -9,13 +9,7 @@ import {
 } from '@react-pdf/renderer';
 
 const styles = StyleSheet.create({
-  // page: { padding: 30, fontSize: 11, fontFamily: 'Helvetica' },
-  // page: {
-  //   padding: 35,
-  //   fontSize: 11,
-  //   fontFamily: 'Helvetica',
-  //   lineHeight: 1,
-  // },
+ 
   page: {
     paddingTop: 35,
     paddingLeft: 35,

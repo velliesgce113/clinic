@@ -105,12 +105,6 @@ export const AppointmentQuickLinks = ({
         </Link>
 
         <Link
-          href="?cat=lab-test"
-          className="px-2 md:px-4 py-2 rounded-lg bg-yellow-600/10 text-yellow-600"
-        >
-          Lab Tests
-        </Link>
-        <Link
           href="?cat=appointment#vital-signs"
           className="px-2 md:px-4 py-2 rounded-lg bg-green-600/10 text-green-600"
         >
@@ -127,6 +121,13 @@ export const AppointmentQuickLinks = ({
           className="px-2 md:px-4 py-2 rounded-lg bg-gray-600/10 text-gray-600"
         >
           Prescription
+        </Link>
+
+        <Link
+          href="?cat=lab-test"
+          className="px-2 md:px-4 py-2 rounded-lg bg-yellow-600/10 text-yellow-600"
+        >
+          Lab Tests
         </Link>
         {userRole.toUpperCase() === 'DOCTOR' && (
           <>
