@@ -6,7 +6,14 @@ import {
   View,
   StyleSheet,
   Image,
+  Font,
 } from '@react-pdf/renderer';
+
+// Register font so we can measure width
+Font.register({
+  family: "Helvetica",
+  fonts: [{ src: "/fonts/Helvetica.ttf" }]
+});
 
 // ---------------- STYLES ----------------
 const styles = StyleSheet.create({
@@ -38,7 +45,7 @@ const styles = StyleSheet.create({
 
   underlineRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     marginTop: 8,
     gap: 6,
   },
@@ -55,6 +62,25 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
+  sicknessColumn: {
+    flexGrow: 1,
+  },
+
+  sicknessRow: {
+    marginBottom: 6,
+  },
+
+  sicknessText: {
+    fontSize: 13,
+    lineHeight: 1.35,
+  },
+
+  sicknessUnderline: {
+    borderBottom: "1px solid #000",
+    width: "100%",
+    marginTop: 2,
+  },
+
   signatureBlock: {
     marginTop: 90,
     alignItems: 'flex-end',
@@ -69,11 +95,29 @@ const styles = StyleSheet.create({
   },
 });
 
+// ------------------- AUTO WRAP FUNCTION -------------------
+
+const wrapTextIntoLines = (text: string, maxChars: number) => {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let current = "";
+
+  words.forEach((word) => {
+    if ((current + " " + word).trim().length > maxChars) {
+      lines.push(current.trim());
+      current = word; // start next line
+    } else {
+      current += " " + word;
+    }
+  });
+
+  if (current.trim() !== "") lines.push(current.trim());
+  return lines;
+};
+
 // ---------------- COMPONENT ----------------
 
 export default function MedicalCertificatePDF({ data }: { data: any }) {
-
-  console.log({ data });
   const patient_name = data.patient_name || '';
   const icNo = data.icNo || '';
   const sickness = data.sickness || '';
@@ -84,16 +128,18 @@ export default function MedicalCertificatePDF({ data }: { data: any }) {
   const issued_date = data.issued_date || '';
   const doctorDetails = data.doctorDetails;
 
+  // Auto-wrap sickness text (approx width = 75 chars)
+  const sicknessLines = wrapTextIntoLines(sickness, 75);
+  const descriptionLines = wrapTextIntoLines(description, 75);
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {/* Header */}
+
         <Image src="/certificate_header.png" style={styles.headerImage} />
 
-        {/* Title */}
         <Text style={styles.title}>Medical Certificate</Text>
 
-        {/* Date Right Side */}
         <View style={styles.rightAligned}>
           <Text>
             Date / Tarikh:{' '}
@@ -103,33 +149,35 @@ export default function MedicalCertificatePDF({ data }: { data: any }) {
           </Text>
         </View>
 
-        {/* ---- MAIN CONTENT EXACTLY LIKE YOUR HTML ---- */}
-
-        {/* Line 1 */}
         <View style={styles.underlineRow}>
           <Text style={styles.label}>This is to certify that</Text>
           <Text style={styles.underline}>{patient_name}</Text>
         </View>
 
-        {/* Line 2 */}
         <View style={styles.underlineRow}>
           <Text style={styles.label}>of</Text>
           <Text style={styles.underline}>{icNo}</Text>
         </View>
 
-        {/* Line 3 */}
+        {/* SICKNESS AUTO-WRAP + UNDERLINES */}
         <View style={styles.underlineRow}>
           <Text style={styles.label}>will be</Text>
-          <Text style={styles.underline}>{sickness}</Text>
+
+          <View style={styles.sicknessColumn}>
+            {sicknessLines.map((line, index) => (
+              <View key={index} style={styles.sicknessRow}>
+                <Text style={styles.sicknessText}>{line}</Text>
+                <View style={styles.sicknessUnderline} />
+              </View>
+            ))}
+          </View>
         </View>
 
-        {/* Line 4 */}
         <View style={styles.underlineRow}>
           <Text style={styles.label}>for</Text>
           <Text style={styles.underline}>{totalRestDays + ' days'}</Text>
         </View>
 
-        {/* Line 5 */}
         <View style={styles.underlineRow}>
           <Text style={styles.label}>From</Text>
           <Text style={styles.underline}>{rest_from}</Text>
@@ -138,19 +186,24 @@ export default function MedicalCertificatePDF({ data }: { data: any }) {
           <Text style={styles.underline}>{rest_to}</Text>
         </View>
 
-        {/* Line 6 */}
         <View style={styles.underlineRow}>
           <Text style={styles.label}>Doctor on duty</Text>
           <Text style={styles.underline}>Dr.{doctorDetails?.name || ''}</Text>
         </View>
 
-        {/* Line 7 */}
         <View style={styles.underlineRow}>
           <Text style={styles.label}>Details</Text>
-          <Text style={styles.underline}>{description}</Text>
+
+          <View style={styles.sicknessColumn}>
+            {descriptionLines.map((line:any, index:any) => (
+              <View key={index} style={styles.sicknessRow}>
+                <Text style={styles.sicknessText}>{line}</Text>
+                <View style={styles.sicknessUnderline} />
+              </View>
+            ))}
+          </View>
         </View>
 
-        {/* ---- SIGNATURE BLOCK ---- */}
         <View style={styles.signatureBlock}>
           <Text style={styles.signatureLine}>
             ______________________________
@@ -164,6 +217,7 @@ export default function MedicalCertificatePDF({ data }: { data: any }) {
             Phone: {doctorDetails?.details?.phone}
           </Text>
         </View>
+
       </Page>
     </Document>
   );

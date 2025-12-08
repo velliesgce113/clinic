@@ -62,7 +62,6 @@ export const MedicalCertificateForm = () => {
         setLoading(true);
 
         const appointment: any = await getAppointmentDetails(appointmentId);
-
         const patient: any = appointment?.patient;
         const doctor = appointment?.doctor;
         setDoctorDetails(doctor);
@@ -80,6 +79,10 @@ export const MedicalCertificateForm = () => {
         form.setValue('email', patient?.email);
         form.setValue('doctor_name', doctor?.name);
         form.setValue('specialization', doctor?.details?.specialization);
+        const diagnosisText = appointment.medical[0].diagnosis
+          .map((d: any) => d.diagnosis)
+          .join("\n\n");
+        form.setValue('sickness', diagnosisText);
       } catch (err) {
         console.error(err);
         toast.error('Failed to load appointment data');
@@ -120,9 +123,8 @@ export const MedicalCertificateForm = () => {
 
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = `medical-certificate_${
-        data.patient_name || 'patient'
-      }_${Date.now()}.pdf`;
+      link.download = `medical-certificate_${data.patient_name || 'patient'
+        }_${Date.now()}.pdf`;
       link.click();
       URL.revokeObjectURL(link.href);
       let mailData = {
@@ -145,10 +147,10 @@ export const MedicalCertificateForm = () => {
     const totalRestDays =
       values.rest_from && values.rest_to
         ? Math.ceil(
-            (new Date(values.rest_to).getTime() -
-              new Date(values.rest_from).getTime()) /
-              (1000 * 60 * 60 * 24),
-          ) + 1
+          (new Date(values.rest_to).getTime() -
+            new Date(values.rest_from).getTime()) /
+          (1000 * 60 * 60 * 24),
+        ) + 1
         : 0;
     const icNo = String(patientId).padStart(10, '0');
     const res = await createMedicalCertificate({
@@ -178,10 +180,10 @@ export const MedicalCertificateForm = () => {
     const totalRestDays =
       values.rest_from && values.rest_to
         ? Math.ceil(
-            (new Date(values.rest_to).getTime() -
-              new Date(values.rest_from).getTime()) /
-              (1000 * 60 * 60 * 24),
-          ) + 1
+          (new Date(values.rest_to).getTime() -
+            new Date(values.rest_from).getTime()) /
+          (1000 * 60 * 60 * 24),
+        ) + 1
         : 0;
     const icNo = String(patientId).padStart(10, '0');
     const pdfData = {

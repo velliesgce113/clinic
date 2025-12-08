@@ -381,7 +381,11 @@ export const MedicalCertificateFormSchema = z.object({
 
   specialization: z.string().min(0, 'Specialization is required'),
 
-  sickness: z.string().min(1, 'Sickness is required'),
+  sickness: z
+    .string()
+    .min(1, "Sickness is required")
+    .max(250, "Sickness cannot exceed 250 characters"),
+
 
   description: z.string().min(1, 'Description is required'),
 

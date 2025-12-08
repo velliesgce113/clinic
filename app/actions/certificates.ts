@@ -9,7 +9,12 @@ export async function getAppointmentDetails(appointmentId: number) {
     include: {
       patient: true,
       doctor: true,
-      medical: true,
+      medical: {
+        include: {
+          diagnosis: true,
+          vital_signs: true,
+        },
+      },
     },
   });
 }
