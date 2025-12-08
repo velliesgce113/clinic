@@ -113,7 +113,6 @@ export default function PatientForm({
       onSuccess?.(); // ✅ close modal when success
       router.refresh(); // refresh the server page
     } else {
-      console.log(res);
       toast.error('Failed to create patient');
     }
   };

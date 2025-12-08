@@ -23,6 +23,7 @@ interface DataProps {
   id: string | number;
   patientId: string | number;
   doctor_id: string | number;
+  userRole: string;
 }
 
 export const columns = [
@@ -33,7 +34,7 @@ export const columns = [
   { header: 'Instructions', key: 'instructions', className: 'hidden md:px-2 pb-2 lg:table-cell' },
 ];
 
-export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
+export const DrugContainer = ({ id, patientId, doctor_id, userRole }: DataProps) => {
   const [data, setData] = useState<any[]>([]);
   const [prescriptionData, setPrescriptionData] = useState<any>({});
   const [appointmentData, setAppointmentData] = useState<any[]>([]);
@@ -130,15 +131,19 @@ export const DrugContainer = ({ id, patientId, doctor_id }: DataProps) => {
           <div className="flex justify-between mb-4">
             <h1 className="font-semibold text-2xl">Prescription</h1>
             {
-              !data ? <Button onClick={() => openPrescriptionModal('create')}>
-                <Plus size={18} className="mr-2" />
-                Add Prescription
-              </Button> : <Button onClick={() => openPrescriptionModal('update', prescriptionData)}>
-                <Edit size={18} className="mr-2" />
-                Edit Prescription
-              </Button>
+              userRole === "DOCTOR" ?
+                <> {
+                  !data ? <Button onClick={() => openPrescriptionModal('create')}>
+                    <Plus size={18} className="mr-2" />
+                    Add Prescription
+                  </Button> : <Button onClick={() => openPrescriptionModal('update', prescriptionData)}>
+                    <Edit size={18} className="mr-2" />
+                    Edit Prescription
+                  </Button>
+                }
+                </>
+                : <></>
             }
-
           </div>
           <div className="mt-4 rounded-md border px-2">
             <Table columns={columns} data={data} renderRow={renderRow} />

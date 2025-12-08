@@ -18,9 +18,10 @@ import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 
 export const AppointmentQuickLinks = ({
-  staffId,
+  staffId, appointmentStatus
 }: {
   staffId?: string | any;
+  appointmentStatus?: string
 }) => {
   const router = useRouter();
   const params = useParams();
@@ -59,7 +60,7 @@ export const AppointmentQuickLinks = ({
   return (
     <Card className="w-full rounded-xl shadow-none">
 
-      {userRole.toUpperCase() === 'DOCTOR' && (
+      {userRole.toUpperCase() === 'DOCTOR' && appointmentStatus === "SCHEDULED" && (
         <div className="flex justify-center mt-4">
           <Button
             variant="outline"
@@ -69,7 +70,7 @@ export const AppointmentQuickLinks = ({
             }}
             className="bg-green-500 text-white hover:bg-green-600 px-4 py-2 rounded-lg shadow-md"
           >
-            Complete Appointment
+            Complete Appointment{appointmentStatus}
           </Button>
         </div>
       )}

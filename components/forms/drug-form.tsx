@@ -184,6 +184,7 @@ export function DrugForm({
                   instructions: "",
                   frequency: "",
                   duration: undefined,
+                  durationUnit: 'days',
                 })
               }
             >

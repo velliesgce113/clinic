@@ -13,6 +13,7 @@ import { Payments } from '@/components/payments';
 import { VitalSignsCard } from '@/components/vitals-signs-card';
 import { isAuthenticatedUser } from '@/utils/is-authenticated';
 import { getAppointmentWithMedicalRecordById } from '@/utils/services/appointment';
+import { getRole } from '@/utils/roles';
 
 interface ParamsProps {
   params: Promise<{ id: string }>;
@@ -20,12 +21,13 @@ interface ParamsProps {
 }
 const Page = async (props: ParamsProps) => {
   await isAuthenticatedUser();
-
+ const userRole = await getRole();
   const searchParams = await props.searchParams;
   const params = await props.params;
   const { id } = params;
   const { data } = await getAppointmentWithMedicalRecordById(Number(id));
   const cat = (searchParams?.cat || 'charts') as String;
+
 
   return (
     <div className="px-0 md:p-2 flex flex-col-reverse lg:flex-row w-full min-h-screen gap-4">
@@ -60,6 +62,7 @@ const Page = async (props: ParamsProps) => {
             id={id}
             patientId={data?.patient_id!}
             doctor_id={data?.doctor_id!}
+            userRole={userRole}
           />
         )}
         {cat === 'refer' && <ReferDoctorForm />}
@@ -77,7 +80,7 @@ const Page = async (props: ParamsProps) => {
       </div>
 
       <div className="flex-1 space-y-6">
-        <AppointmentQuickLinks staffId={data?.doctor_id!} />
+        <AppointmentQuickLinks staffId={data?.doctor_id!} appointmentStatus={data?.status}/>
         <PatientDetailCard data={data?.patient as any} />
       </div>
     </div>
