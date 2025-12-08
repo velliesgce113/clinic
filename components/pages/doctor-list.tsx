@@ -110,7 +110,6 @@ export default function DoctorListClient({
 
   const renderRow = (item: any) => {
     
-    console.log({item});
     let specialization = item?.details?.specialization;
     let license_number = item?.details?.license_number;
     let activeDoctor = item?.AutoConsultation?.is_active;
