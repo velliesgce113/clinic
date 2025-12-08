@@ -35,7 +35,14 @@ export default function PaymentForm({
       payment_id: data?.id?.toString(),
       patient_id: data?.patient_id?.toString() || '',
       appointment_id: data?.appointment_id?.toString() || '',
-      total_amount: data?.total_amount?.toString() || '',
+      // total_amount: String(Number(data?.total_amount) - Number(data?.discount)).toString() || '',
+      // total_amount: data?.total_amount && data?.discount
+      //   ? (Number(data.total_amount) - Number(data.discount)).toString()
+      //   : "",
+
+      total_amount: (Number(data?.total_amount) - Number(data?.discount)).toString() || "0",
+
+
       discount: data?.discount?.toString() || '0',
       amount_paid: data?.total_amount?.toString(),
       payment_method: data?.payment_method || 'CASH',

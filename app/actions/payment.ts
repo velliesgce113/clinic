@@ -37,19 +37,19 @@ export const createPaymentAndDetails = async (data: any) => {
     }
 
     // ✅ Compute updated amount total
-    const newAmountPaid =
-      parseFloat(existingPayment.amount_paid.toString()) +
-      parseFloat(amount_paid);
+    // const newAmountPaid =
+    //   parseFloat(existingPayment.amount_paid.toString()) +
+    //   parseFloat(total_amount);
 
     // ✅ Update main payment record
     const updatedPayment = await db.payment.update({
       where: { id: Number(payment_id) },
       data: {
-        amount_paid: newAmountPaid,
+        amount_paid: total_amount,
         status:
           payment_method === 'INSURANCE'
             ? payment_method
-            : newAmountPaid >= parseFloat(total_amount)
+            : total_amount >= parseFloat(total_amount)
             ? 'PAID'
             : 'PART',
         updated_at: new Date(),
@@ -63,7 +63,7 @@ export const createPaymentAndDetails = async (data: any) => {
     await db.paymentDetails.create({
       data: {
         payment_id: updatedPayment.id,
-        amount: parseFloat(amount_paid),
+        amount: parseFloat(total_amount),
         method: payment_method,
       },
     });

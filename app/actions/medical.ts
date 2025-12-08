@@ -242,11 +242,13 @@ export async function generateBill(data: any, appointment_id: any, stock: any) {
       (Number(validatedData?.discount) / 100) *
       Number(validatedData?.total_amount);
 
+    let totalAmount = Number(validatedData?.total_amount) - Number(discountAmount)
+
     const res = await db.payment.update({
       data: {
         bill_date: new Date(validatedData?.bill_date),
         discount: discountAmount,
-        total_amount: Number(validatedData?.total_amount)!,
+        total_amount: totalAmount,
       },
       where: { id: Number(validatedData?.id) },
     });
