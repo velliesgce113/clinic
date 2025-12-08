@@ -51,16 +51,18 @@ export const AddBills = ({ isAdd, editData, id, appId, servicesData }: DataProps
     try {
 
       setIsLoading(true);
-      const res = isAdd ? await addNewBill(values) : await editBill(editData?.id, values);
+      
+      console.log({ values });
+      // const res = isAdd ? await addNewBill(values) : await editBill(editData?.id, values);
 
-      if (res.success) {
-        toast.success('Patient bill added successfully!');
-        setOpen(false);
-        form.reset();
-        router.refresh();
-      } else if (res.error) {
-        toast.error(res.msg);
-      }
+      // if (res.success) {
+      //   toast.success('Patient bill added successfully!');
+      //   setOpen(false);
+      //   form.reset();
+      //   router.refresh();
+      // } else if (res.error) {
+      //   toast.error(res.msg);
+      // }
     } catch (error) {
       console.log(error);
       toast.error('Something went wrong. Please try again.');

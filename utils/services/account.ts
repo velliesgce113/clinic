@@ -349,7 +349,7 @@ export async function getPaymentDetails({
         include: {
           payment: {
             include: {
-              patient: { select: { first_name: true, last_name: true } },
+              patient: { select: { first_name: true, last_name: true, phone: true, email: true, gender: true, } },
             },
           },
         },

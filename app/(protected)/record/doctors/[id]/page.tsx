@@ -1,7 +1,7 @@
 import { BsCalendarDateFill } from "react-icons/bs";
 import { FaBriefcaseMedical, FaCalendarDays } from "react-icons/fa6";
 import { IoTimeSharp } from "react-icons/io5";
-import { MdEmail, MdLocalPhone } from "react-icons/md";
+import { MdEmail, MdLocalPhone, MdHome } from "react-icons/md";
 import { availableDays } from "@/components/available-doctors";
 import { ProfileImage } from "@/components/profile-image";
 import { RecentAppointments } from "@/components/tables/recent-appointment";
@@ -59,7 +59,10 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
                   <MdLocalPhone className="text-lg" />
                   <span className="flex-1">{data?.phone || '-'}</span>
                 </div>
-                
+                <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2">
+                  <MdHome className="text-lg" />
+                  <span className="flex-1">{data?.details?.hospital_name || 'N/A'}</span>
+                </div>
 
                 {isAdmin && (
                   <div className="w-full md:w-1/3 lg:w-full 2xl:w-1/3 flex items-center gap-2 border-red-400">
@@ -113,7 +116,7 @@ const DoctorDetails = async (props: { params: Promise<{ id: string }> }) => {
           <RecentAppointments data={data?.doctorAppointments as any} />
         </div>
       </div>
-     </Card>
+    </Card>
   );
 };
 

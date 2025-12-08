@@ -58,6 +58,7 @@ export default function DoctorForm({
       phone: data?.phone || '',
       email: data?.email || '',
       license_number: data?.details?.license_number || '',
+      hospital_name: data?.details?.hospital_name || "",
       address: data?.details?.address || '',
       department: data?.department || '',
       img: data?.img || '',
@@ -97,15 +98,15 @@ export default function DoctorForm({
       const res =
         type === 'update'
           ? await updateDoctor(data?.id, {
-              ...values,
-              work_schedule: workSchedule,
-            })
+            ...values,
+            work_schedule: workSchedule,
+          })
           : await createDoctor({ ...values, work_schedule: workSchedule });
 
       if (res.success) {
         toast.success(
           res.msg ||
-            `${type === 'update' ? 'Updated' : 'Created'} successfully`,
+          `${type === 'update' ? 'Updated' : 'Created'} successfully`,
         );
         form.reset();
         setWorkSchedule([]);
@@ -156,14 +157,6 @@ export default function DoctorForm({
             />
           </div>
 
-          <CustomInput
-            type="input"
-            control={form.control}
-            name="license_number"
-            placeholder="AN-347834786"
-            label="License Number"
-          />
-
           <div className="flex items-center gap-2">
             <CustomInput
               type="input"
@@ -178,6 +171,23 @@ export default function DoctorForm({
               name="phone"
               placeholder="+609876543234"
               label="Contact Number"
+            />
+          </div>
+
+          <div className="flex items-center gap-2">
+            <CustomInput
+              type="input"
+              control={form.control}
+              name="hospital_name"
+              placeholder="Hospital Name"
+              label="Hospital Name"
+            />
+            <CustomInput
+              type="input"
+              control={form.control}
+              name="license_number"
+              placeholder="AN-347834786"
+              label="License Number"
             />
           </div>
 

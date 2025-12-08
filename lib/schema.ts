@@ -115,6 +115,7 @@ export const DoctorSchema = z.object({
     .max(500, 'Address must be at most 500 characters'),
   specialization: z.string().min(2, 'Specialization is required.'),
   license_number: z.string().min(2, 'License number is required'),
+  hospital_name: z.string().optional(),
   type: z.enum(['FULL', 'PART'], { message: 'Type is required.' }),
   department: z.string().min(2, 'Department is required.'),
   img: z.string().optional(),
@@ -254,7 +255,7 @@ export const PaymentSchema = z.object({
 
 export const PatientBillSchema = z.object({
   payment_id: z.string(),
-  service_name: z.string(),
+  service_name: z.string().min(1, 'Please select service'),
   service_date: z.string(),
   appointment_id: z.string(),
   quantity: z.string({ message: 'Quantity is required' }),
