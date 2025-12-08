@@ -190,11 +190,11 @@ export function calculateAge(dob: Date): string {
 export function formatPhoneNumber(phoneNumber: string): string {
   const cleaned = phoneNumber.replace(/\D/g, "");
 
-  if (cleaned.length > 10) return phoneNumber;
+  if (cleaned.length > 5) return phoneNumber;
 
-  if (cleaned.length !== 10) {
-    throw new Error("Phone number must be 10 digits long.");
-  }
+  // if (cleaned.length !== 10) {
+  //   throw new Error("Phone number must be 10 digits long.");
+  // }
 
   const formattedNumber = `(${cleaned.substring(0, 3)}) ${cleaned.substring(
     3,
