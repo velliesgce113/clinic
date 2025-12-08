@@ -48,6 +48,15 @@ export async function getAllDoctors({
           details: true, // contains department, specialization, etc.
           WorkingDays: true,
           created_at: true,
+          AutoConsultation: {
+            select: {
+              id: true,
+              is_active: true,
+              current_token: true,
+              started_at: true,
+              stopped_at: true,
+            },
+          },
         },
         skip: SKIP,
         take: LIMIT,

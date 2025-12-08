@@ -109,8 +109,11 @@ export default function DoctorListClient({
   );
 
   const renderRow = (item: any) => {
+    
+    console.log({item});
     let specialization = item?.details?.specialization;
     let license_number = item?.details?.license_number;
+    let activeDoctor = item?.AutoConsultation?.is_active;
 
     return (
       <tr
@@ -126,7 +129,13 @@ export default function DoctorListClient({
           />
 
           <div>
-            <h3 className="font-semibold uppercase">{item?.name}</h3>
+            <h3 className="font-semibold uppercase flex items-center gap-2">
+              <span
+                className={`h-2 w-2 rounded-full ${activeDoctor ? "bg-green-500" : "bg-gray-500"
+                  }`}
+              ></span>
+              {item?.name}
+              </h3>
             <span className="text-sm capitalize text-gray-500">
               {specialization}
             </span>
